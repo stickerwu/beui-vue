@@ -1,8 +1,8 @@
+**English** · [简体中文](https://github.com/stickerwu/beui-vue/blob/main/vue/packages/ui/README.zh-CN.md)
+
 # beui-vue
 
 **Animated Vue 3 components and UI blocks, the Vue port of [beUI](https://beui.dev).** 160 components for Vite and Nuxt SSR, built with motion-v and TypeScript.
-
-beUI 动效组件与界面区块的 Vue 3 实现，由 stickerwu 独立维护。
 
 [Docs](https://beui.stickerwu.net/en/) · [中文文档](https://beui.stickerwu.net/) · [All components](https://beui.stickerwu.net/en/catalog) · [GitHub](https://github.com/stickerwu/beui-vue)
 

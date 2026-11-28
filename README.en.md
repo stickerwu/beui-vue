@@ -148,7 +148,7 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 [`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) includes Vue implementations of all 160 public web items. The motion of the 172 demos is reviewed per variant, and the catalog tracks each one. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
 
-The Vue components, demos and docs live in [`vue/`](./vue). The [development guide](./vue/README.md) covers local builds, Vite and Nuxt install tests, and screenshot comparisons.
+The Vue components, demos and docs live in [`vue/`](./vue). The [development guide](./vue/README.en.md) covers local builds, Vite and Nuxt install tests, and screenshot comparisons.
 
 ## 🙏 Credits and license
 

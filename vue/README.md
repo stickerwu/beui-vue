@@ -1,3 +1,5 @@
+**简体中文** · [English](./README.en.md)
+
 # beui-vue 开发与发布
 
 Vue 3.5 + TypeScript 组件库。工作目录为 `vue/`。使用 Node 24 LTS 和 pnpm 10.28.2。
