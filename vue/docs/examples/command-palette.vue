@@ -37,5 +37,5 @@ const items = [
 .palette-open:hover { border-color: color-mix(in srgb, var(--beui-foreground) 20%, transparent); }
 .palette-open:active { transform: scale(.97); }
 .palette-note { margin: 0; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
-.palette-note kbd { border: 1px solid var(--beui-border); border-radius: .25rem; background: var(--beui-card); padding: .125rem .375rem; font-family: var(--font-mono, "Geist Mono Variable", ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: var(--beui-foreground); }
+.palette-note kbd { border: 1px solid var(--beui-border); border-radius: .25rem; background: var(--beui-card); padding: .125rem .375rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: var(--beui-foreground); }
 </style>

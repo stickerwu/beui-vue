@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-const revision = 'c0a936f59eb767e263c0e81b93dd323511dc9b6b'
+const revision = '321394f86e9757b3f5a0166313bd11cce2021b92'
 const repository = fileURLToPath(new URL('../../', import.meta.url))
 const destination = new URL('../packages/ui/src/charts/models/', import.meta.url)
 const models = ['treemap', 'sankey-chart', 'liquidity-heatmap', 'volume-profile']

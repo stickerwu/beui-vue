@@ -119,7 +119,7 @@ const valueText = computed(() => focus.value ? t('valueText', {
 </template>
 
 <style scoped>
-.tick, .tag { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); }
+.tick, .tag { font-family: var(--font-mono, ui-monospace, monospace); }
 .plot { position: relative; width: 100%; cursor: crosshair; touch-action: pan-y; user-select: none; border-radius: 12px; outline: none; }
 .plot:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 12%, transparent); }
 .svg { position: absolute; inset: 0; overflow: visible; }

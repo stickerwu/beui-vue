@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { localizePage, localizeSection, pages, sections } from './catalog'
 import { useLocale } from './i18n'
 import PreviewTile from './PreviewTile.vue'
-import ProBlockLinks from './ProBlockLinks.vue'
 
 const { category } = defineProps<{ category?: string }>()
 const { isZh, t, href } = useLocale()
@@ -56,7 +55,6 @@ const groups = computed(() => agentGroups.value.map(group => ({
           <PreviewTile v-for="item in recent" :key="item.path" :page="item" detailed />
         </div>
       </section>
-      <ProBlockLinks v-if="category" :page-key="category" category />
       <section class="beui-category-section">
         <h2>{{ section?.allLabel ?? t('All components') }}</h2>
         <div class="beui-category-grid">

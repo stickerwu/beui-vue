@@ -14,6 +14,6 @@ const { rows, first, last, conversion, formatValue, unit, t } = useFunnelChart()
 <style scoped>
 .summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--beui-border); font-size: 12px; line-height: 16px; }
 .overall { display: flex; align-items: center; gap: 8px; }
-.figure { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; }
+.figure { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; }
 .muted { color: var(--beui-muted-foreground); }
 </style>

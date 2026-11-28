@@ -7,7 +7,9 @@ import { expectedExamples } from './acceptance.mjs'
 import { componentRoutes } from './routes.mjs'
 import { apiDocs } from './api-docs.mjs'
 
-const baseline = 'c0a936f59eb767e263c0e81b93dd323511dc9b6b'
+// The repository commit that synced the root to upstream beUI d269e400 (2026-11-28). Pin our own
+// commit rather than upstream's: it is in this repository's history, so CI checkouts have it.
+const baseline = '321394f86e9757b3f5a0166313bd11cce2021b92'
 const root = new URL('../', import.meta.url)
 const repo = fileURLToPath(new URL('../', root))
 const ports = await readPorts()
@@ -36,9 +38,11 @@ const moduleURL = source => `data:text/javascript;base64,${Buffer.from(source).t
 const guides = moduleURL(pinnedModule('lib/agent-guides.ts'))
 const registryModule = moduleURL(pinnedModule('lib/registry.ts').replace('@/lib/agent-guides', guides))
 const {registry, INSTALL_SLUGS} = await import(registryModule)
-const entries = registry.flatMap(category => category.components.flatMap(page => {
+// Sections with their own top-level path (/charts, /micro-interactions, ...) instead of /components/<category>.
+const {categoryPath} = await import(moduleURL(pinnedModule('lib/component-paths.ts')))
+const upstreamEntries = registry.flatMap(category => category.components.flatMap(page => {
   const variants = page.examples?.filter(example => example.installSlug) ?? []
-  const section = ['charts', 'casino'].includes(category.slug) ? category.slug : `components/${category.slug}`
+  const section = categoryPath(category.slug).slice(1)
   return (variants.length ? variants : [page]).map(item => ({
     slug: item.installSlug || page.slug, category: category.slug, title: item.name,
     page: `https://beui.dev/${section}/${page.slug}`, source: item.file,
@@ -46,10 +50,15 @@ const entries = registry.flatMap(category => category.components.flatMap(page =>
     examples: (variants.length ? [item] : page.examples ?? []).map(example => ({slug: example.slug, title: example.name, source: example.previewFile, previewKey: example.previewKey, credit: example.credit || null})),
   }))
 }))
-if (entries.length !== 160 || new Set(entries.map(entry => entry.slug)).size !== 160 || JSON.stringify(entries.map(item => item.slug)) !== JSON.stringify(INSTALL_SLUGS)) throw Error('Pinned registry mismatch')
+if (new Set(upstreamEntries.map(entry => entry.slug)).size !== upstreamEntries.length || JSON.stringify(upstreamEntries.map(item => item.slug)) !== JSON.stringify(INSTALL_SLUGS)) throw Error('Pinned registry mismatch')
 for (const slug of Object.keys(ports)) if (!INSTALL_SLUGS.includes(slug)) throw Error(`Unknown port: ${slug}`)
+// `entries` are the install slugs with a Vue port: the docs, registry, sitemap and tests cover
+// exactly these. `pending` lists the baseline's install slugs that have no Vue port yet, so a
+// baseline bump shows what is left to port instead of hiding it.
+const entries = upstreamEntries.filter(entry => ports[entry.slug])
+const pending = upstreamEntries.filter(entry => !ports[entry.slug]).map(entry => entry.slug)
 const snapshotURL = new URL('catalog.json', root)
-const snapshot = JSON.stringify({baseline, entries}, null, 2) + '\n'
+const snapshot = JSON.stringify({baseline, pending, entries}, null, 2) + '\n'
 if (process.argv.includes('--snapshot')) await writeFile(snapshotURL, snapshot)
 else if (snapshot !== await readFile(snapshotURL, 'utf8')) throw Error('Run catalog.mjs --snapshot to review baseline changes')
 
@@ -126,7 +135,7 @@ if (process.argv.includes('--docs')) {
   const creditOf = credit => credit ? {name: credit.name, url: credit.url, avatar: credit.avatar ?? null} : null
   // Home tiles show what beui.dev's LandingComponentCard shows: the page-level preview
   // (`<category>/<page slug>`) when one exists, otherwise the first example.
-  const previewKeys = new Set([...execFileSync('git', ['show', `${baseline}:components/previews/index.tsx`], {cwd: repo, encoding: 'utf8'}).matchAll(/^\s*"([a-z]+\/[a-z0-9-]+)":/gm)].map(match => match[1]))
+  const previewKeys = new Set([...execFileSync('git', ['show', `${baseline}:components/previews/index.tsx`], {cwd: repo, encoding: 'utf8'}).matchAll(/^\s*"([a-z-]+\/[a-z0-9-]+)":/gm)].map(match => match[1]))
   const tileOf = (category, page, group) => {
     const examples = group.flatMap(entry => (entry.examples ?? []).map(example => ({slug: entry.slug, variant: entry.examples.length > 1 ? example.slug : null, key: example.previewKey})))
     const pageKey = `${category}/${page.slug}`
@@ -139,6 +148,7 @@ if (process.argv.includes('--docs')) {
     if (!files.length) return null
     return execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], {cwd: repo, encoding: 'utf8'}).trim() || null
   }
+  const portedPages = new Set([...routeGroups.keys()].map(path => path.split('/').at(-1)))
   const pages = [...routeGroups].map(([path, group]) => {
     const page = registry.flatMap(category => category.components).find(page => page.slug === path.split('/').at(-1))
     const registryCategory = registry.find(category => category.components.includes(page)).slug
@@ -164,7 +174,8 @@ if (process.argv.includes('--docs')) {
       slug: page.slug, title: page.name, description,
       zh: {...(pagesZh[page.slug] ?? {description}), ...(guidesZh[page.slug] ? {guide: guidesZh[page.slug]} : {})},
       category: group[0].category, path,
-      relatedSlugs: relatedComponents(group[0].category, page.slug, 3).map(item => item.slug),
+      // Upstream's three related pages, skipping any that have no Vue port yet.
+      relatedSlugs: relatedComponents(group[0].category, page.slug, 24).filter(item => portedPages.has(item.slug)).slice(0, 3).map(item => item.slug),
       launchedAt: page.launchedAt ?? null,
       isNew: isNewBadge(page),
       credit: creditOf(pageCredit), sharedCredit: Boolean(sharedCredit), creditGroups,
@@ -355,4 +366,4 @@ ${body}
   await mkdir(new URL('en/', docs), { recursive: true })
   await writeFile(new URL('en/catalog.md', docs), '---\ntitle: Component library\ndescription: Browse the complete beui-vue library, with live Vue previews, TypeScript examples and API references.\ncategoryPage: all\n---\n')
 }
-console.log(`${entries.length} pinned install targets, ${Object.keys(ports).length} Vue ports registered`)
+console.log(`${upstreamEntries.length} install targets at ${baseline.slice(0, 8)}: ${entries.length} ported, ${pending.length} pending`)

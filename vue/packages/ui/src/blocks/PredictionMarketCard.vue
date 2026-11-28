@@ -197,7 +197,7 @@ function hideTip(wait = 0) {
 .be-pmc-mark :deep(img) { display: block; width: 100%; height: 100%; }
 .be-pmc-heading { min-width: 0; flex: 1; }
 /* Explicit resets: a host stylesheet's heading and paragraph rules must not reshape the card. */
-.be-pmc-title { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; font-family: var(--beui-font-display, inherit); font-size: 1rem; line-height: 1.375; font-weight: 500; letter-spacing: -.025em; color: inherit; }
+.be-pmc-title { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; font-family: var(--beui-font-display, var(--font-display, inherit)); font-size: 1rem; line-height: 1.375; font-weight: 500; letter-spacing: -.025em; color: inherit; }
 .be-pmc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin: .25rem 0 0; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .be-pmc-status { display: inline-flex; align-items: center; gap: .375rem; }
 .be-pmc-status.is-live { color: oklch(64.5% .246 16.439); }

@@ -296,7 +296,7 @@ function onKeyDown(event: KeyboardEvent) {
 .be-cp-input::placeholder { color: var(--beui-muted-foreground); opacity: 1; }
 /* iOS zooms the page in on a focused field under 16px, and the zoom outlives the palette. */
 .be-cp-input.is-touch { font-size: 1rem; line-height: 1.5rem; }
-.be-cp-esc, .be-cp-hint { border: 1px solid var(--beui-border); border-radius: .25rem; background: var(--beui-background); padding: .125rem .375rem; font-family: var(--font-mono, "Geist Mono Variable", ui-monospace, monospace); font-size: 10px; color: var(--beui-muted-foreground); }
+.be-cp-esc, .be-cp-hint { border: 1px solid var(--beui-border); border-radius: .25rem; background: var(--beui-background); padding: .125rem .375rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; color: var(--beui-muted-foreground); }
 .be-cp-esc { display: none; }
 @media (min-width: 640px) { .be-cp-esc { display: inline-block; } }
 .be-cp-list { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; padding: .5rem; scrollbar-width: none; -ms-overflow-style: none; }

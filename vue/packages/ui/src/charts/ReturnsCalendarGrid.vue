@@ -90,12 +90,12 @@ const yearEnd = (y: number) => yearSpan.value ? y === yearSpan.value.lo || y ===
 .grid { position: relative; display: grid; grid-template-columns: 32px repeat(12, 1fr) 52px; gap: 4px; }
 .head { padding-bottom: 4px; text-align: center; font-size: 10px; line-height: 1.5; color: var(--beui-muted-foreground); transition: color .2s; }
 .head.hot, .year-label.hot { color: var(--beui-foreground); }
-.year-label { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s; }
+.year-label { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s; }
 .cell { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; transition: opacity .2s; }
 .total { position: relative; display: block; transition: opacity .2s; }
 .hit { position: absolute; inset: -2px; display: block; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; outline: none; cursor: pointer; }
 .hit:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 12%, transparent); }
-.face { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 4px; pointer-events: none; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
+.face { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 4px; pointer-events: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
 .face.year { font-size: 11px; }
 .ring { position: absolute; inset: 0; border: 1.5px solid; border-radius: inherit; pointer-events: none; }
 .ring-enter-active, .ring-leave-active { transition: opacity .12s cubic-bezier(.16, 1, .3, 1); }

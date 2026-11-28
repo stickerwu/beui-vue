@@ -118,7 +118,7 @@ const glide = computed(() => reduce.value || touching.value ? { duration: 0 } : 
 .plot { min-width: 0; }
 .plot > * + * { margin-top: 12px; }
 .head, .axis { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
-.mono { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); }
+.mono { font-family: var(--font-mono, ui-monospace, monospace); }
 .box { position: relative; height: 16rem; }
 @media (min-width: 640px) { .box { height: 20rem; } }
 .box:has(:focus-visible) { outline: 2px solid color-mix(in srgb, var(--beui-foreground) 12%, transparent); outline-offset: 4px; }
@@ -138,7 +138,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tip-dot { flex: none; width: 6px; height: 6px; border-radius: 9999px; }
 .tip-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tip-value { flex: none; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--beui-muted-foreground); font-variant-numeric: tabular-nums; }
-.tip-share { flex: none; width: 3rem; text-align: right; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.tip-share { flex: none; width: 3rem; text-align: right; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .tip-missing { display: block; font-size: 12px; color: var(--beui-muted-foreground); }
 :deep(.ws) { white-space: pre; }
 </style>

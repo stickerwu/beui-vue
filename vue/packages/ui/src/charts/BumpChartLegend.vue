@@ -28,6 +28,6 @@ const gainTitle = (gain: number | null) => gain == null ? t('changeUnavailable')
 .legend button.pinned { background: color-mix(in srgb, var(--beui-muted) 60%, transparent); }
 .swatch { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; }
-.last { margin-left: auto; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
-.gain { min-width: 20px; text-align: right; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 10px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.last { margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.gain { min-width: 20px; text-align: right; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 </style>

@@ -71,7 +71,7 @@ async function loadMore() {
 .gallery-head p { margin: 0; }
 .gallery-title { font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--beui-foreground); }
 .gallery-hint { margin-top: .125rem !important; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
-.gallery-count { font-family: var(--font-mono, "Geist Mono Variable", "Geist Mono", ui-monospace, monospace); font-size: .75rem; line-height: 1rem; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.gallery-count { font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .gallery-masonry { height: 34rem; }
 .card { margin: 0; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1rem; background: var(--beui-card); }
 .card-photo { position: relative; width: 100%; overflow: hidden; }

@@ -130,7 +130,7 @@ function onTouch(event: PointerEvent, key: string) { if (event.pointerType === '
 .canvas { position: relative; }
 .canvas svg { display: block; width: 100%; overflow: visible; }
 .grid { stroke: var(--beui-border); }
-.period { fill: var(--beui-muted-foreground); font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 10px; }
+.period { fill: var(--beui-muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; }
 .name { font-size: 10px; font-weight: 500; }
 .points { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .slot { position: absolute; width: 0; height: 0; }
@@ -138,7 +138,7 @@ function onTouch(event: PointerEvent, key: string) { if (event.pointerType === '
 .dot { position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9999px; background: transparent; cursor: pointer; font: inherit; }
 .dot:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .halo { position: absolute; inset: 0; border-radius: 9999px; background: currentColor; }
-.chip { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 9999px; background: var(--beui-background); font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; }
+.chip { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 9999px; background: var(--beui-background); font-family: var(--font-mono, ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>
 
@@ -147,6 +147,6 @@ function onTouch(event: PointerEvent, key: string) { if (event.pointerType === '
 .chart-tip .bump-tip { display: block; min-width: 156px; padding: 2px 0; font-size: 12px; line-height: calc(4 / 3); }
 .chart-tip .bump-tip .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--beui-muted-foreground); }
 .chart-tip .bump-tip .rank-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 8px; }
-.chart-tip .bump-tip .rank { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 18px; line-height: 1.5556; font-weight: 500; }
+.chart-tip .bump-tip .rank { font-family: var(--font-mono, ui-monospace, monospace); font-size: 18px; line-height: 1.5556; font-weight: 500; }
 .chart-tip .bump-tip .previous { display: block; margin-top: 4px; font-size: 10px; color: var(--beui-muted-foreground); }
 </style>

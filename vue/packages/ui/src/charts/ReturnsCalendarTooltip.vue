@@ -44,5 +44,5 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document
 <style>
 .chart-tip .returns-tip { display: flex; align-items: center; gap: 6px; text-align: left; line-height: calc(4 / 3); white-space: nowrap; }
 .chart-tip .returns-tip .muted { color: var(--beui-muted-foreground); }
-.chart-tip .returns-tip .value { display: inline-flex; align-items: center; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.chart-tip .returns-tip .value { display: inline-flex; align-items: center; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 </style>

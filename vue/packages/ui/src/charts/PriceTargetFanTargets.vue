@@ -36,5 +36,5 @@ function onTouch(event: PointerEvent, index: number) {
 .target.dim { opacity: .3; }
 .target.still { transition: none; }
 .target:focus-visible { outline: none; }
-.value { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.value { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>

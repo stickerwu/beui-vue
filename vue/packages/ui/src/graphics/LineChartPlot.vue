@@ -228,7 +228,7 @@ function nativeInput(event: Event) {
 .drawing { position: absolute; inset: 0; overflow: visible; }
 .axis,.value-tick,.tick { color: var(--beui-chart-muted, var(--beui-muted-foreground)); }
 .axis-labels { position: absolute; inset: 0; pointer-events: none; }
-.value-tick { position: absolute; top: 0; left: 0; white-space: nowrap; font: 11px/1.5 var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.value-tick { position: absolute; top: 0; left: 0; white-space: nowrap; font: 11px/1.5 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .tick-y { display: block; text-align: right; transform: translateY(-50%); }
 .centered { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 14px; line-height: 20px; color: var(--beui-muted-foreground); }
 .loading { position: absolute; left: 44px; right: 16px; top: 12px; bottom: 8px; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 12px; line-height: 1.3333; color: var(--beui-muted-foreground); }

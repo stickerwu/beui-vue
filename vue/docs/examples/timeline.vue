@@ -104,7 +104,7 @@ const likes = (id: string) => EVENTS.find(event => event.id === id)?.likes
 .tile { border: 1px solid var(--beui-border); border-radius: .75rem; background: var(--beui-background); }
 .keys { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; }
 .kbds { display: flex; gap: .375rem; }
-kbd { display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--beui-border); border-radius: .75rem; background: var(--beui-background); font-family: var(--font-geist, ui-sans-serif, system-ui, sans-serif); font-size: 1.125rem; line-height: 1.75rem; color: var(--beui-foreground); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+kbd { display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid var(--beui-border); border-radius: .75rem; background: var(--beui-background); font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 1.125rem; line-height: 1.75rem; color: var(--beui-foreground); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
 .line.wide { width: 7rem; }
 .release { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: var(--beui-foreground); color: var(--beui-background); }
 .release span { font-size: 3rem; line-height: 1; font-weight: 500; letter-spacing: -.05em; }

@@ -1,5 +1,5 @@
 import { computed, inject, provide, shallowRef, useId, watchEffect, type InjectionKey } from 'vue'
-import { buildTreemap, layoutTreemap, TREEMAP_COLORS, type TreemapNode } from './models/treemap'
+import { buildTreemap, layoutTreemap, TREEMAP_COLORS, type TreemapItem, type TreemapNode } from './models/treemap'
 import { interpolate, useHoverCapable, readonlyView } from './plot-utils'
 
 /** English defaults. Override per instance with `labels`. */
@@ -30,11 +30,22 @@ export type TreemapEmit = {
 
 const defaultFormat = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
+/** A node with its resolved color and value. Mirrors the model file's own (unexported) shape, so this file's declarations can name it. */
+export interface TreemapResolvedNode {
+  id: string
+  label: string
+  value: number
+  color: string
+  children: TreemapResolvedNode[]
+  item: TreemapItem | null
+}
+interface TreemapModelData { nodes: TreemapResolvedNode[]; items: TreemapItem[]; total: number }
+
 export function useTreemapModel(props: TreemapProps, emit: TreemapEmit) {
   const t = (key: keyof TreemapMessages, values?: Record<string, string | number>) => interpolate(props.labels?.[key] ?? treemapMessages[key], values)
   const label = computed(() => props.label ?? t('label'))
   const formatValue = (value: number) => (props.formatValue ?? defaultFormat)(value)
-  const model = computed(() => buildTreemap(props.data, props.colors ?? TREEMAP_COLORS, props.textColor ?? '#ffffff'))
+  const model = computed<TreemapModelData>(() => buildTreemap(props.data, props.colors ?? TREEMAP_COLORS, props.textColor ?? '#ffffff'))
   const size = shallowRef({ width: 1000, height: 625 })
   const tiles = computed(() => layoutTreemap(model.value.nodes, size.value.width, size.value.height))
   const canHover = useHoverCapable()

@@ -84,16 +84,16 @@ onBeforeUnmount(() => clearTimeout(timer))
 .plot button { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; outline: none; transition: background-color .15s; }
 .plot button:hover { background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
 .plot button:focus-visible { box-shadow: inset 0 0 0 2px var(--beui-ring); }
-.plot button span { padding: 4px 8px; border-radius: 4px; background: color-mix(in srgb, var(--beui-background) 85%, transparent); font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.plot button span { padding: 4px 8px; border-radius: 4px; background: color-mix(in srgb, var(--beui-background) 85%, transparent); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; }
 .key { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
-.pct { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 10px; line-height: calc(4 / 3); color: var(--beui-muted-foreground); }
+.pct { font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; line-height: calc(4 / 3); color: var(--beui-muted-foreground); }
 </style>
 
 <!-- Tooltip content is teleported to the body, so its rules cannot be scoped. -->
 <style>
 .chart-tip .funnel-tip { display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: calc(4 / 3); padding: 2px 0; }
 .chart-tip .funnel-tip .muted { color: var(--beui-muted-foreground); }
-.chart-tip .funnel-tip .mono { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); }
+.chart-tip .funnel-tip .mono { font-family: var(--font-mono, ui-monospace, monospace); }
 </style>

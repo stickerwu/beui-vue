@@ -11,7 +11,6 @@ import HomePage from './HomePage.vue'
 import AgentGuidePage from './guides/AgentGuidePage.vue'
 import MotionGuidePage from './guides/MotionGuidePage.vue'
 import Icon from './Icon.vue'
-import ProBlockLinks from './ProBlockLinks.vue'
 import ResourcesAside from './ResourcesAside.vue'
 import SiteFooter from './SiteFooter.vue'
 import SiteHeader from './SiteHeader.vue'
@@ -120,7 +119,6 @@ ${location.href}`
           <Icon name="arrow-right" class="beui-native-arrow" />
           <span class="beui-sr-only">{{ t('(opens in a new tab)') }}</span>
         </a>
-        <ProBlockLinks v-if="currentPage" :page-key="currentPage.path.replace('/components/', '')" />
         <section v-if="related.length" class="beui-related" aria-labelledby="beui-related-title">
           <h2 id="beui-related-title">{{ t('Related components') }}</h2>
           <div class="beui-related-grid">

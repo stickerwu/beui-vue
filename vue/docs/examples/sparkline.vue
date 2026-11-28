@@ -59,7 +59,7 @@ const cards = computed(() => [
 .card { min-width: 0; padding: 16px; border: 1px solid var(--beui-border); border-radius: 12px; background: var(--beui-card); }
 .card > * + * { margin-top: 12px; }
 .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.figure { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
+.figure { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
 .card > .hint { margin: 0; }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

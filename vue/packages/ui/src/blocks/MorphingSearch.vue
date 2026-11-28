@@ -441,7 +441,7 @@ const positionStyle = computed(() => ({ top: `${anchorRect.value.top}px`, left: 
 .be-msearch-face.is-locked { z-index: 120; }
 .be-msearch-icon { color: var(--beui-muted-foreground); width: 1rem; height: 1rem; flex: none; fill: none; stroke: var(--beui-muted-foreground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .be-msearch-placeholder { min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
-.be-msearch-kbd { display: flex; height: 1.75rem; flex: none; align-items: center; box-sizing: border-box; padding-inline: .5rem; border: 1px solid var(--ms-border); border-radius: .375rem; font-family: var(--font-mono, "Geist Mono Variable", ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
+.be-msearch-kbd { display: flex; height: 1.75rem; flex: none; align-items: center; box-sizing: border-box; padding-inline: .5rem; border: 1px solid var(--ms-border); border-radius: .375rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .be-msearch-kbd.is-key { min-width: 1.75rem; justify-content: center; }
 
 .be-msearch-layer { pointer-events: none; position: fixed; left: 0; top: 0; z-index: 110; width: 0; height: 0; color: var(--beui-foreground); font-size: 1rem; line-height: 1.5; }

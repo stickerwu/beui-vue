@@ -199,7 +199,7 @@ const band = computed(() => ({
 .muted { color: var(--beui-muted-foreground); }
 .foreground { color: var(--beui-foreground); }
 .empty { display: flex; height: 100%; margin: 0; align-items: center; justify-content: center; font-size: 14px; line-height: 20px; color: var(--beui-muted-foreground); }
-.value-tick { position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.value-tick { position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .tick-y { display: block; text-align: right; transform: translateY(-50%); }
 .tick-x { display: block; transform: translateX(-50%); }
 .row-label { position: absolute; top: 0; left: 0; overflow: hidden; padding-right: 12px; box-sizing: border-box; text-align: right; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; font-size: 12px; color: var(--beui-muted-foreground); }

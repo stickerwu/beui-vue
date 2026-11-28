@@ -31,5 +31,5 @@ function onKeydown(event: KeyboardEvent) {
 .text { display: grid; gap: 2px; min-width: 0; }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--beui-muted-foreground); }
 .value { font-variant-numeric: tabular-nums; }
-.mono { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); }
+.mono { font-family: var(--font-mono, ui-monospace, monospace); }
 </style>

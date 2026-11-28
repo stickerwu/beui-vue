@@ -166,8 +166,8 @@
 }
 
 .home-button-primary {
-  color: var(--primary-foreground, #fff);
-  background: var(--primary, #0285f7);
+  color: var(--primary-foreground, #fafafa);
+  background: var(--primary, #171717);
 }
 
 .home-button-outline {
@@ -272,7 +272,7 @@
   border-radius: 8px;
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-mono, "Geist Mono Variable", monospace);
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 13px;
   /* text-[13px] keeps text-sm leading (20/14) upstream. */
   line-height: calc(1.25 / .875);
@@ -416,7 +416,7 @@
 .home-section-label {
   margin: 0;
   color: var(--muted-foreground);
-  font-family: var(--font-mono, "Geist Mono Variable", monospace);
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.14em;
@@ -880,13 +880,13 @@
 }
 
 .home-page :is(a, button, summary, pre, [tabindex]):focus-visible {
-  outline: 2px solid var(--primary, #0285f7);
+  outline: 2px solid var(--primary, #171717);
   outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .home-button-primary:hover {
-    background: color-mix(in srgb, var(--primary, #0285f7) 90%, transparent);
+    background: color-mix(in srgb, var(--primary, #171717) 90%, transparent);
   }
 
   .home-button-outline:hover,

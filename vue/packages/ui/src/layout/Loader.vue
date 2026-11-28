@@ -340,15 +340,15 @@ const pulse = (values: Record<string, unknown>, delay = 0) => ({
 .be-loader-bar { display: block; flex: none; border-radius: 99px; background: currentColor; }
 .be-loader-grid { display: grid; }
 .be-loader-cell { display: block; background: currentColor; }
-.be-loader-ascii { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; white-space: pre; }
-.be-loader-scramble { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-weight: 500; letter-spacing: .2em; font-variant-numeric: tabular-nums; white-space: pre; }
+.be-loader-ascii { font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; white-space: pre; }
+.be-loader-scramble { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; letter-spacing: .2em; font-variant-numeric: tabular-nums; white-space: pre; }
 .be-loader-comet { position: relative; display: block; }
 .be-loader-comet-spin { position: absolute; inset: 0; display: block; }
 .be-loader-comet-dot { position: absolute; top: 50%; left: 50%; display: block; border-radius: 50%; background: currentColor; }
 .be-loader-helix { position: relative; display: block; }
 .be-loader-helix .be-loader-dot { position: absolute; }
 .be-loader-percent { display: flex; flex-direction: column; align-items: center; }
-.be-loader-percent-text { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; }
+.be-loader-percent-text { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; }
 .be-loader-percent-track { display: block; width: 100%; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, currentColor 15%, transparent); }
 .be-loader-percent-fill { display: block; height: 100%; border-radius: 99px; background: currentColor; }
 </style>

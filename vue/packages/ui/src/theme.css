@@ -7,8 +7,9 @@
   --beui-muted-foreground: oklch(50% 0 0);
   --beui-border: oklch(15% 0 0 / 0.06);
   --beui-border-strong: oklch(15% 0 0 / 0.12);
-  --beui-primary: #0285f7;
-  --beui-primary-foreground: white;
+  /* Near-black emphasis; white in dark mode (beUI v2). */
+  --beui-primary: #171717;
+  --beui-primary-foreground: #fafafa;
   --beui-accent: oklch(72% 0.18 195);
   --beui-ring: var(--beui-border-strong);
   --beui-destructive: oklch(62% 0.22 25);
@@ -21,5 +22,7 @@
   --beui-border: rgb(255 255 255 / 0.05);
   --beui-border-strong: rgb(255 255 255 / 0.1);
   --beui-accent: oklch(80% 0.18 195);
+  --beui-primary: #f5f5f5;
+  --beui-primary-foreground: #151515;
   --beui-ring: var(--beui-border-strong);
 }

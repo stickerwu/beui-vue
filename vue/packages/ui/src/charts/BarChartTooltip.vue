@@ -56,7 +56,7 @@ const anchorPoint = computed(() => {
 .bar-tip-row { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: calc(4 / 3); }
 .bar-tip-dot { flex: none; width: 4px; height: 10px; border-radius: 9999px; }
 .bar-tip-name { min-width: 0; flex: 1; overflow: hidden; padding-right: 12px; text-overflow: ellipsis; white-space: nowrap; color: var(--beui-muted-foreground); }
-.bar-tip-value { flex: none; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.bar-tip-value { flex: none; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .bar-tip-value .ws { white-space: pre; }
 .bar-tip-row.total { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--beui-border); }
 .bar-tip-row.total .bar-tip-name { padding-right: 0; }

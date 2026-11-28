@@ -26,7 +26,7 @@ const { head, headPct, t } = usePriceTargetFan()
 <style scoped>
 .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4px; padding: 0 4px; }
 .head-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.head-line :deep(.price) { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.025em; color: var(--beui-foreground); }
-.pct { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.head-line :deep(.price) { font-family: var(--font-mono, ui-monospace, monospace); font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.025em; color: var(--beui-foreground); }
+.pct { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .name { font-size: 12px; line-height: 16px; color: var(--beui-muted-foreground); }
 </style>

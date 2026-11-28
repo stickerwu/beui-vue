@@ -163,7 +163,7 @@
   border-radius: 16px;
   background: var(--card, var(--beui-card));
   color: var(--foreground, var(--beui-foreground));
-  font-family: var(--font-geist-mono, "Geist Mono", ui-monospace, monospace);
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 13px;
 }
 
@@ -375,7 +375,7 @@
   border-radius: 999px;
   background: var(--background, var(--beui-background));
   color: var(--foreground, var(--beui-foreground));
-  font-family: var(--font-geist-sans, "Geist", sans-serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
@@ -398,7 +398,7 @@
   width: 320px;
   padding-top: 16px;
   color: var(--foreground, var(--beui-foreground));
-  font-family: var(--font-geist-sans, "Geist", sans-serif);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
 }
 
 .beui-resources-sticky {
@@ -441,7 +441,7 @@
 }
 
 .beui-platform-option.is-active {
-  background: var(--primary, #0285f7);
+  background: var(--primary, #171717);
   color: #fff;
 }
 
@@ -531,7 +531,7 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--primary, #0285f7);
+  background: var(--primary, #171717);
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -684,7 +684,7 @@
 .beui-resource-link:focus-visible,
 .beui-resource-footer-link:focus-visible,
 .beui-upstream-credit a:focus-visible {
-  outline: 2px solid var(--primary, #0285f7);
+  outline: 2px solid var(--primary, #171717);
   outline-offset: 3px;
 }
 
@@ -696,7 +696,7 @@
   }
 
   .beui-source-button:hover {
-    background: color-mix(in srgb, var(--primary, #0285f7) 88%, #fff);
+    background: color-mix(in srgb, var(--primary, #171717) 88%, #fff);
   }
 
   .beui-resource-link:hover .beui-resource-link-title,
@@ -859,7 +859,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--foreground, var(--beui-foreground));
-  font-family: var(--font-geist-mono, "Geist Mono", monospace);
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 13px;
   line-height: 20px;
   white-space: pre;
@@ -923,7 +923,7 @@
 
 .beui-install-command-viewport:focus-visible,
 .beui-install-note a:focus-visible {
-  outline: 2px solid var(--primary, #0285f7);
+  outline: 2px solid var(--primary, #171717);
   outline-offset: 3px;
 }
 

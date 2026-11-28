@@ -38,7 +38,7 @@ const { label } = model
 </template>
 
 <style scoped>
-.be-ob { box-sizing: border-box; width: 100%; max-width: 560px; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 16px; background: var(--beui-background); color: var(--beui-foreground); font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; }
+.be-ob { box-sizing: border-box; width: 100%; max-width: 560px; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 16px; background: var(--beui-background); color: var(--beui-foreground); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; }
 </style>
 
 <style>

@@ -35,7 +35,7 @@ const legendItems = computed(() => {
 </template>
 
 <style scoped>
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; }
 .legend > * { margin: 0; }
 .legend .item { display: flex; gap: 4px; }
 .legend .item > * { margin: 0; }

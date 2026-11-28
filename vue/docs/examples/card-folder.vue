@@ -43,7 +43,7 @@ const detailsVisible = ref(false)
 </template>
 
 <style scoped>
-.card-folder-stage { --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace; display: flex; min-height: 18rem; width: 100%; align-items: center; justify-content: center; box-sizing: border-box; padding: 2.25rem 1.5rem; }
+.card-folder-stage { display: flex; min-height: 18rem; width: 100%; align-items: center; justify-content: center; box-sizing: border-box; padding: 2.25rem 1.5rem; }
 .art { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(135deg, #383a38 0%, #202120 48%, #111211 100%); color: #fff; }
 .art-contours { position: absolute; inset: 0; width: 100%; height: 100%; }
 .art-glow { position: absolute; inset: 0; background: radial-gradient(circle at 78% 8%, rgb(255 255 255 / .11), transparent 32%); }

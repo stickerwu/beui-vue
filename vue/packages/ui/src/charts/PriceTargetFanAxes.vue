@@ -29,6 +29,6 @@ const axisLabels = computed(() => {
 </template>
 
 <style scoped>
-.tick, .axis { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 9px; fill: var(--beui-muted-foreground); }
+.tick, .axis { font-family: var(--font-mono, ui-monospace, monospace); font-size: 9px; fill: var(--beui-muted-foreground); }
 .tick { font-variant-numeric: tabular-nums; }
 </style>

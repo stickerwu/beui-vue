@@ -23,6 +23,6 @@ const { summary, formatPrice, formatSize, baseSymbol, quoteSymbol, t } = useOrde
 
 <style scoped>
 .summary { font-size: 12px; line-height: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 40px; margin: 0; padding: 8px 16px; border-top: 1px solid var(--beui-border); color: var(--beui-muted-foreground); }
-.placeholder { font-family: var(--font-geist, var(--font-sans, ui-sans-serif, system-ui, sans-serif)); }
+.placeholder { font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); }
 .fg { color: var(--beui-foreground); }
 </style>

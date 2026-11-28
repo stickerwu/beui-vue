@@ -38,6 +38,6 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document
 .chart-tip .ptf-tip .metrics { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .chart-tip .ptf-tip .metric { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
 .chart-tip .ptf-tip .metric .k { font-weight: 500; color: var(--beui-foreground); }
-.chart-tip .ptf-tip .metric .v { font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
+.chart-tip .ptf-tip .metric .v { font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
 .chart-tip .ptf-tip .metric.accent { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--beui-border); }
 </style>

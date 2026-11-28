@@ -40,6 +40,6 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document
 <!-- Tooltip content is teleported to the body, so its rules cannot be scoped. -->
 <style>
 .chart-tip .tip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; text-align: left; line-height: calc(4 / 3); }
-.chart-tip .tip .count { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-geist-mono, 'Geist Mono Variable', ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.chart-tip .tip .count { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .chart-tip .tip .muted { color: var(--beui-muted-foreground); }
 </style>

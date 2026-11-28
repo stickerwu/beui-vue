@@ -30,7 +30,7 @@ const value = computed(() => (revealed.value ? CARD_NUMBER : MASKED_NUMBER))
 .swap-demo { display: flex; width: 20rem; flex-direction: column; gap: 1.25rem; }
 .swap-field { display: flex; flex-direction: column; gap: .5rem; }
 .swap-label { font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-muted-foreground); }
-:deep(.swap-number) { font-family: var(--font-mono, 'Geist Mono Variable', ui-monospace, monospace); font-size: 1.125rem; line-height: 1.75rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+:deep(.swap-number) { font-family: var(--font-mono, ui-monospace, monospace); font-size: 1.125rem; line-height: 1.75rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 :deep(.swap-off) { color: var(--beui-muted-foreground); }
 /* After swap-off so the suffix (which carries both classes) stays foreground, like tailwind-merge upstream. */
 :deep(.swap-on) { color: var(--beui-foreground); }
