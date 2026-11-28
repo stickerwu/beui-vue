@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface NumberTickerProps {
+  /** Number to show. Digits roll to it when it changes. */
   value: number;
   /** Digits to pad to (left). */
   pad?: number;
@@ -21,18 +22,22 @@ export interface NumberTickerProps {
   stagger?: number;
   /** Render only after the element enters the viewport. */
   startOnView?: boolean;
+  /** Static text before the number, such as "$". */
   prefix?: string;
+  /** Static text after the number, such as "%". */
   suffix?: string;
   /** Add a small blur during digit rolls. */
   blur?: boolean;
+  /** Classes merged onto the root element. */
   className?: string;
+  /** Classes merged onto each rolling digit. */
   digitClassName?: string;
   /**
    * Insert locale group separators. `true` uses the `LocaleProvider` locale
    * (or the runtime default without one); a BCP 47 tag such as `"de-DE"` pins it.
    */
   locale?: boolean | string;
-  /** Custom formatter. Client-only — server components must use `locale` instead. */
+  /** Custom formatter. Client-only - server components must use `locale` instead. */
   format?: (value: number) => string;
 }
 
@@ -88,7 +93,7 @@ export function NumberTicker({
   const readableText = `${prefix ?? ""}${text}${suffix ?? ""}`;
 
   // Stagger is an entrance flourish. Once the reveal has played, value
-  // changes roll every digit immediately — a per-digit delay on live updates
+  // changes roll every digit immediately - a per-digit delay on live updates
   // reads as lag.
   const [entered, setEntered] = useState(false);
   useEffect(() => {

@@ -30,6 +30,8 @@ import { createPortal } from "react-dom";
 import { usePopoverPortalPosition } from "@/components/motion/popover-position";
 import { EASE_OUT } from "@/lib/ease";
 import { FOCUSABLE_SELECTOR } from "@/lib/focusable";
+import { useDismiss } from "@/lib/hooks/use-dismiss";
+import { mergeRefs } from "@/lib/merge-refs";
 import { cn } from "@/lib/utils";
 
 type Side = "top" | "bottom";
@@ -41,7 +43,7 @@ type MorphContextValue = {
   toggle: () => void;
   triggerId: string;
   contentId: string;
-  /** The element the panel measures against — see `registerTrigger`. */
+  /** The element the panel measures against - see `registerTrigger`. */
   triggerRef: React.MutableRefObject<HTMLElement | null>;
   registerTrigger: (node: HTMLElement | null) => void;
   contentRef: React.MutableRefObject<HTMLDivElement | null>;
@@ -65,7 +67,9 @@ export interface MorphPopoverProps {
   open?: boolean;
   /** Uncontrolled initial open state. */
   defaultOpen?: boolean;
+  /** Called with the new open state when the panel opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Classes merged onto the wrapper around the trigger. */
   className?: string;
 }
 
@@ -127,8 +131,8 @@ export function MorphPopover({
   useEffect(() => () => disarmRef.current?.abort(), []);
 
   // A trigger normally registers itself through MorphPopoverTrigger. It can't
-  // when something else already clones the element — a Tooltip wrapping the
-  // button, say — and an unregistered trigger leaves the panel with nothing to
+  // when something else already clones the element - a Tooltip wrapping the
+  // button, say - and an unregistered trigger leaves the panel with nothing to
   // measure against, so it renders permanently invisible. The root boxes the
   // trigger exactly (the content portals out of it), so it stands in until a
   // real trigger registers, and stands in again if that one unmounts. Both are
@@ -141,7 +145,7 @@ export function MorphPopover({
   // The panel is a `role="dialog"` and goes inert the moment it closes, so
   // focus cannot be left sitting inside it: a dismissal hands it back to the
   // trigger, the way the ARIA dialog pattern asks. A pointer dismissal takes
-  // the focus onward itself when it lands on something focusable — this only
+  // the focus onward itself when it lands on something focusable - this only
   // catches the case where it would otherwise be stranded. When no trigger has
   // registered, the root anchor stands in only if it can actually hold focus;
   // there is nowhere better than where the keyboard already is, so leave it.
@@ -155,25 +159,14 @@ export function MorphPopover({
     restore?.focus();
   }, [root, setOpen, trigger]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (
-        root &&
-        !root.contains(target) &&
-        !contentRef.current?.contains(target)
-      )
-        close();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open, root, close]);
+  // Inside is the root anchor and the portaled panel. Until the root mounts
+  // there is nothing to measure "outside" against, so nothing dismisses.
+  const insidePopover = useCallback(
+    (target: Element) =>
+      !root || root.contains(target) || Boolean(contentRef.current?.contains(target)),
+    [root],
+  );
+  useDismiss(open, close, null, { ignore: insidePopover });
 
   const ctx = useMemo<MorphContextValue>(
     () => ({
@@ -202,16 +195,6 @@ export function MorphPopover({
 
 export interface MorphPopoverTriggerProps {
   children: ReactElement;
-}
-
-function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") ref(node);
-      else if (ref && typeof ref === "object")
-        (ref as React.MutableRefObject<T | null>).current = node;
-    }
-  };
 }
 
 /** Wraps a single element, toggling the popover on click. */
@@ -286,11 +269,13 @@ function clipAt(side: Side, align: Align, radius: number, inset: number) {
 
 export interface MorphPopoverContentProps {
   children: ReactNode;
+  /** Preferred side of the trigger. Flips when there is no room. Default: "bottom" */
   side?: Side;
+  /** Lines the panel up with the trigger's start or end edge. Default: "end" */
   align?: Align;
   /** Gap between trigger and panel, in px. Default 8. */
   sideOffset?: number;
-  /** Panel corner radius, in px. Default 16. */
+  /** Panel corner radius, in px. Default 16 (rounded-2xl), like every floating panel. */
   radius?: number;
   /** Draw the surface shadow. Default true. */
   shadow?: boolean;
@@ -305,6 +290,7 @@ export interface MorphPopoverContentProps {
    * pointer open does not move focus. Ignored with `onOpenAutoFocus`.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** Classes merged onto the panel surface. */
   className?: string;
 }
 
@@ -417,7 +403,7 @@ function MorphPopoverSurface({
   // `safeToRemove` is a new function on every render: AnimatePresence
   // rebuilds its context each time its parent renders. Read it through a ref
   // so a render during the exit (a consumer's state change, a list streaming
-  // in) does not restart the exit from where it got to — restarted every
+  // in) does not restart the exit from where it got to - restarted every
   // render, it would close in ever smaller steps and never report completion,
   // leaving an inert, invisible panel mounted for good.
   const safeToRemoveRef = useRef(safeToRemove);

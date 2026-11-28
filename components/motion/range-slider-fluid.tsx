@@ -20,6 +20,7 @@ export interface FluidSliderProps extends SliderOptions {
   label?: string;
   /** Formats the value shown on the right. */
   format?: (value: number) => string;
+  /** Classes merged onto the slider track, the root element. */
   className?: string;
 }
 
@@ -75,7 +76,7 @@ export function FluidSlider({
         className,
       )}
     >
-      {/* uncovered label — sits on the muted track */}
+      {/* uncovered label - sits on the muted track */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-5 text-sm font-medium text-foreground">
         {row}
       </div>
@@ -84,13 +85,13 @@ export function FluidSlider({
           as the fill covers it and lines up glyph for glyph with the copy
           underneath. The clip's rounded right edge is the liquid cap. */}
       <motion.div className="absolute inset-0" style={{ clipPath }}>
-        <div className="absolute inset-0 bg-foreground" />
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-5 text-sm font-medium text-background">
+        <div className="absolute inset-0 bg-primary" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-5 text-sm font-medium text-primary-foreground">
           {row}
         </div>
       </motion.div>
 
-      {/* focusable, keyboard-controlled handle surface. The ring is inset — an
+      {/* focusable, keyboard-controlled handle surface. The ring is inset - an
           outset one is clipped away by the track's overflow-hidden. */}
       <button
         type="button"

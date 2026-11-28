@@ -31,7 +31,7 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      // clipboard may be unavailable (insecure context) — swap anyway
+      // clipboard may be unavailable (insecure context) - swap anyway
     }
     setCopied(true);
     window.clearTimeout(timer.current);
@@ -47,7 +47,7 @@ export function CopyButton({
         copy();
       }}
       className={cn(
-        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground",
+        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground",
         className,
       )}
     >

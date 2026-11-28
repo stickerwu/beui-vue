@@ -37,35 +37,55 @@ export const morphingTabsMessages = {
 export type MorphingTabsMessages = typeof morphingTabsMessages;
 
 export type MorphingTabsItem = {
+  /** Unique key for the tab, used in `value` and the order. */
   id: string;
+  /** Text shown in the tab and used in its close button's name. */
   label: string;
+  /** Icon shown before the label. */
   icon?: ReactNode;
+  /** Panel content shown while this tab is active. */
   content: ReactNode;
+  /** Blocks selecting and reordering this tab. */
   disabled?: boolean;
 };
 
 export type MorphingTabsClassNames = {
+  /** Classes for the outer wrapper. */
   root?: string;
+  /** Classes for the bar that holds the tabs. */
   rail?: string;
+  /** Classes for each tab button. */
   tab?: string;
+  /** Classes for the shaped surface behind the active tab. */
   activeTab?: string;
+  /** Classes for the wrapper around each tab icon. */
   icon?: string;
+  /** Classes for each tab label. */
   label?: string;
+  /** Classes for each close button, shown when `onClose` is set. */
   close?: string;
+  /** Classes for the panel under the tabs. */
   content?: string;
 };
 
 export interface MorphingTabsProps {
+  /** Tabs to show, each with an id, label and panel content. */
   items: MorphingTabsItem[];
+  /** The active tab id, for controlled use. */
   value?: string | null;
+  /** The initial tab id when uncontrolled. Defaults to the first enabled tab. */
   defaultValue?: string | null;
+  /** Called with the tab id, or `null` when none is left, when the active tab changes. */
   onValueChange?: (id: string | null) => void;
   /** Called once after a pointer drag or keyboard reorder completes. */
   onOrderChange?: (ids: string[]) => void;
   /** Enables the close affordance on every tab when provided. */
   onClose?: (id: string) => void;
+  /** Accessible name for the tab list. Default: "Tabs" */
   ariaLabel?: string;
+  /** Classes merged onto the root element. */
   className?: string;
+  /** Classes for each part: root, rail, tab, active tab, icon, label, close and content. */
   classNames?: MorphingTabsClassNames;
   /** Override any built-in string. */
   labels?: Partial<MorphingTabsMessages>;
@@ -378,7 +398,7 @@ export function MorphingTabs({
   // to fit the panel instead, in that order of sacrifice:
   //   1. the design width, down to a floor where a truncated label still reads;
   //   2. the gap between slots, so the floor survives one panel narrower;
-  //   3. the floor itself — a cramped tab is still tappable, a clipped one is
+  //   3. the floor itself - a cramped tab is still tappable, a clipped one is
   //      not reachable at all.
   // Every tier fits inside the panel by construction, so no tab is ever cut off
   // and the notch never has to be clamped away from the tab that cut it.
@@ -801,8 +821,8 @@ export function MorphingTabs({
                 onPointerMove={moveDrag}
                 onPointerUp={(event) => finishDrag(event.pointerId)}
                 onPointerCancel={(event) => finishDrag(event.pointerId)}
-                // A touch is implicitly captured by whatever it landed on —
-                // here the label inside the tab — so the moment the drag takes
+                // A touch is implicitly captured by whatever it landed on -
+                // here the label inside the tab - so the moment the drag takes
                 // the capture for the tab itself, that child *loses* it, and
                 // the notification bubbles straight back up to this handler.
                 // Ending the drag on it kills the gesture on the frame it

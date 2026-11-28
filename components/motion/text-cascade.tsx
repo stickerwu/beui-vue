@@ -5,11 +5,12 @@ import { ActionSwapText } from "./action-swap";
 export interface TextCascadeProps {
   /** Current text. Changing it cascades the letters to the new value. */
   text: string;
+  /** Classes merged onto the root element. */
   className?: string;
 }
 
 /**
- * Letter-by-letter slot roll for standalone text — the old letters drop away
+ * Letter-by-letter slot roll for standalone text - the old letters drop away
  * as the new ones land, left to right. Same motion as the action-swap
  * cascade variant, with a text-first API.
  */

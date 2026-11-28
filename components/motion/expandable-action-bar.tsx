@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverGesture } from "@/lib/hooks/use-hover-gesture";
 import { useTapGesture } from "@/lib/hooks/use-tap-gesture";
@@ -21,34 +22,57 @@ import { cn } from "@/lib/utils";
 export type ExpandableActionBarSize = "sm" | "md";
 
 export type ExpandableActionBarItem = {
+  /** Unique key, matched against `activeId`. */
   id: string;
+  /** Text shown beside the icon while expanded. A string also becomes the tooltip. */
   label: ReactNode;
+  /** Icon shown in the button at all times. */
   icon: ReactNode;
+  /** Called when the action runs, before the bar's `onAction`. */
   onClick?: () => void;
+  /** Dims the button and blocks presses. */
   disabled?: boolean;
+  /** Marks the item active and applies `classNames.activeItem`. */
   active?: boolean;
+  /** Small count or marker on the button. Pinned to the corner while collapsed. */
   badge?: ReactNode;
+  /** Keyboard hint shown after the label while expanded, on wider screens. */
   shortcut?: ReactNode;
 };
 
 export type ExpandableActionBarClassNames = {
+  /** Classes for the outer wrapper. */
   root?: string;
+  /** Classes for the pill that holds the buttons. */
   track?: string;
+  /** Classes for every action button. */
   item?: string;
+  /** Classes added to the active action button. */
   activeItem?: string;
+  /** Classes for the icon wrapper. */
   icon?: string;
+  /** Classes for the expanding label. */
   label?: string;
+  /** Classes for the badge. */
   badge?: string;
+  /** Classes for the shortcut hint. */
   shortcut?: string;
 };
 
 export interface ExpandableActionBarProps {
+  /** Actions shown as icon buttons, in order. */
   items: ExpandableActionBarItem[];
+  /** Whether labels are shown, for controlled use. */
   expanded?: boolean;
+  /** Whether the bar starts expanded when uncontrolled. Default: false */
   defaultExpanded?: boolean;
+  /** Called with the new state when the bar expands or collapses. */
   onExpandedChange?: (expanded: boolean) => void;
+  /** Id of the item to mark active. Falls back to an item's own `active` flag. */
   activeId?: string;
+  /** Called with the item after its own `onClick` when an action runs. */
   onAction?: (item: ExpandableActionBarItem) => void;
+  /** Height and spacing of the bar. Default: "md" */
   size?: ExpandableActionBarSize;
   /**
    * Expand when a pointer that hovers rests on the bar. Default true. It also
@@ -57,26 +81,21 @@ export interface ExpandableActionBarProps {
    * Set false to make every tap and click act immediately.
    */
   expandOnHover?: boolean;
+  /** Expand when keyboard focus moves into the bar. Default: true */
   expandOnFocus?: boolean;
+  /** Wait before collapsing after the pointer or focus leaves, in ms. Default: 90 */
   collapseDelay?: number;
+  /** Classes merged onto the root element. */
   className?: string;
+  /** Classes for each inner part, keyed by slot. */
   classNames?: ExpandableActionBarClassNames;
+  /** Replaces an item's icon, label, badge and shortcut with custom content. */
   renderItem?: (item: ExpandableActionBarItem, state: { expanded: boolean; active: boolean }) => ReactNode;
 }
 
-const ITEM_TRANSITION: Transition = {
-  type: "spring",
-  stiffness: 460,
-  damping: 34,
-  mass: 0.62,
-};
+const ITEM_TRANSITION: Transition = SPRING_SWAP;
 
-const LABEL_TRANSITION: Transition = {
-  type: "spring",
-  stiffness: 380,
-  damping: 32,
-  mass: 0.7,
-};
+const LABEL_TRANSITION: Transition = SPRING_LAYOUT;
 
 const SIZE_CLASS: Record<ExpandableActionBarSize, string> = {
   sm: "min-h-9 gap-1 p-1 text-xs",
@@ -141,7 +160,7 @@ export function ExpandableActionBar({
   });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   // Set by the tap that expands the bar, and the reason the outside-tap
-  // dismisser exists at all — a hovering pointer has its own way out.
+  // dismisser exists at all - a hovering pointer has its own way out.
   const [tapExpanded, setTapExpanded] = useState(false);
   const collapseTimer = useRef<number | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -173,7 +192,7 @@ export function ExpandableActionBar({
   useEffect(() => clearCollapseTimer, [clearCollapseTimer]);
 
   // A collapse from outside takes the labels with it, so the arm the tap that
-  // expanded the bar left behind has to go too — otherwise the next tap runs
+  // expanded the bar left behind has to go too - otherwise the next tap runs
   // an action whose label nobody can read. Only on the way down from expanded:
   // a controlled bar that declined to expand at all keeps its arm, which is
   // what lets its second tap act.
@@ -185,7 +204,7 @@ export function ExpandableActionBar({
 
   // A finger never hovers and Safari does not focus a button on tap, so a bar a
   // tap expanded would have nothing to close it. The tap that lands elsewhere
-  // stands in for the pointer leaving — and it is consumed rather than passed
+  // stands in for the pointer leaving - and it is consumed rather than passed
   // through, because the labelled bar is exactly the kind of surface people
   // dismiss by tapping just past it, over whatever control is there.
   useDismiss(tapExpanded && isExpanded, close, trackRef, {
@@ -224,7 +243,7 @@ export function ExpandableActionBar({
         // Pointer events, not the mouse pair: a tap fires compatibility
         // mouseenter/mouseleave that carry no pointerType, and the bar growing
         // under a stationary finger fired the leave before the click ever
-        // landed — so one tap expanded, collapsed and ran nothing.
+        // landed - so one tap expanded, collapsed and ran nothing.
         onPointerEnter={onRootPointerEnter}
         onPointerLeave={onRootPointerLeave}
         onFocus={onRootFocus}
@@ -236,7 +255,7 @@ export function ExpandableActionBar({
           ref={trackRef}
           layout="size"
           className={cn(
-            // Labelled actions can outgrow the space the bar sits in — the pill
+            // Labelled actions can outgrow the space the bar sits in - the pill
             // stays inside it and scrolls its rail rather than running off the
             // edge, where the last action is unreachable.
             "scrollbar-hide relative inline-flex max-w-full items-center overflow-x-auto overflow-y-hidden rounded-full border border-border bg-card/90 shadow-2xl backdrop-blur-xl",
@@ -366,7 +385,7 @@ export function ExpandableActionBar({
                         }}
                         transition={LABEL_TRANSITION}
                         className={cn(
-                          "hidden overflow-hidden whitespace-nowrap text-[10px] text-muted-foreground sm:inline-block",
+                          "hidden overflow-hidden whitespace-nowrap text-[11px] text-muted-foreground sm:inline-block",
                           classNames?.shortcut,
                         )}
                       >
@@ -377,7 +396,7 @@ export function ExpandableActionBar({
                     {item.badge ? (
                       <span
                         className={cn(
-                          "ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none text-primary-foreground",
+                          "ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] leading-none text-primary-foreground",
                           !isExpanded && "absolute right-0.5 top-0.5",
                           classNames?.badge,
                         )}

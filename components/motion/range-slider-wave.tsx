@@ -11,12 +11,13 @@ import { cn } from "@/lib/utils";
 const SPRING_BAR = { type: "spring", stiffness: 420, damping: 20, mass: 0.5 } as const;
 /** Bar count that reads as a wave without turning into a stripe pattern. */
 const BARS = 32;
-/** Width of the crest in bars — bigger spreads the bell wider. */
+/** Width of the crest in bars - bigger spreads the bell wider. */
 const SPREAD = 2.6;
 
 export interface WaveSliderProps extends SliderOptions {
   /** Number of bars drawn across the track. */
   bars?: number;
+  /** Classes merged onto the slider track. */
   className?: string;
 }
 
@@ -29,7 +30,7 @@ export function WaveSlider({ bars = BARS, className, ...options }: WaveSliderPro
   const reduce = useReducedMotion();
   const { percent, dragging, trackProps, sliderProps } = useSlider(options);
 
-  // Keys only change when the bar count does — the list never reorders.
+  // Keys only change when the bar count does - the list never reorders.
   const keys = useMemo(() => Array.from({ length: bars }, (_, i) => `bar-${i}`), [bars]);
 
   const head = (percent / 100) * (bars - 1);
@@ -63,7 +64,7 @@ export function WaveSlider({ bars = BARS, className, ...options }: WaveSliderPro
             "h-14 flex-1 origin-center rounded-full",
             // /45 keeps the unfilled track above the 3:1 non-text contrast
             // floor in both themes (measured 4.16 dark / 3.13 light)
-            lane.filled ? "bg-foreground" : "bg-foreground/45",
+            lane.filled ? "bg-primary" : "bg-foreground/45",
           )}
           animate={{
             scaleY: reduce ? 0.4 : 0.22 + lane.crest * (dragging ? 0.78 : 0.6),
@@ -79,7 +80,7 @@ export function WaveSlider({ bars = BARS, className, ...options }: WaveSliderPro
       <button
         type="button"
         {...sliderProps}
-        className="absolute inset-0 touch-none rounded-xl outline-none ring-foreground/30 focus-visible:ring-4"
+        className="absolute inset-0 touch-none rounded-2xl outline-none ring-foreground/30 focus-visible:ring-4"
       />
     </div>
   );

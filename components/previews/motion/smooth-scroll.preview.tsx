@@ -5,7 +5,7 @@ import { ArrowUp } from "lucide-react";
 import { SmoothScroll, useSmoothScroll } from "@/components/motion/smooth-scroll";
 
 // In production <SmoothScroll> wraps the page (root). Here it runs in contained
-// mode (root={false}) so the box itself smooth-scrolls — the same engine, and
+// mode (root={false}) so the box itself smooth-scrolls - the same engine, and
 // the button uses the useSmoothScroll() hook to glide back to the top.
 const SECTIONS = Array.from({ length: 16 }, (_, i) => i + 1);
 
@@ -33,7 +33,7 @@ export function SmoothScrollPreview() {
         {SECTIONS.map((n) => (
           <div
             key={`section-${n}`}
-            className="rounded-lg bg-muted/60 px-3 py-4 text-sm text-muted-foreground"
+            className="rounded-2xl bg-muted/60 px-3 py-4 text-sm text-muted-foreground"
           >
             Section {n}
           </div>

@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
+import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_OUT } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,7 @@ type Translate = (
 export type Team = {
   name: string;
   /**
-   * Any square image URL — club crest, org mark, player photo. Wins over `code`.
+   * Any square image URL - club crest, org mark, player photo. Wins over `code`.
    * Drawn as-is on the card surface, so a transparent-background mark inked for
    * one theme disappears in the other: ship artwork that reads on both, or pick
    * the URL yourself from your theme state.
@@ -47,29 +48,35 @@ export type Team = {
 export type MatchSide = {
   /** null renders a TBD slot with a shield icon. */
   team: Team | null;
+  /** Goals or points shown beside the team. null leaves it blank for an unplayed match. */
   score: number | null;
-  /** Present on both sides to render Google-style shootout scores — 1 (3). */
+  /** Present on both sides to render Google-style shootout scores - 1 (3). */
   penalties?: number | null;
 };
 
 export type Match = {
+  /** Unique key for the match card. */
   id: string;
   /** Kick-off day, already formatted. Omit it and the card drops the date row. */
   date?: string;
+  /** Kick-off time, already formatted, shown after the date. */
   time?: string;
   /** Omit it and a match with a `winner` counts as finished. */
   status?: "finished" | "upcoming";
+  /** The team and score on the card's top row. */
   home: MatchSide;
+  /** The team and score on the card's bottom row. */
   away: MatchSide;
   /** Decides the marker and which side dims. */
   winner?: "home" | "away";
-  /** Replaces the derived result chip ("FT", "FT (P)") — e.g. "AET", "BO5", "Forfeit". */
+  /** Replaces the derived result chip ("FT", "FT (P)") - e.g. "AET", "BO5", "Forfeit". */
   badge?: string;
 };
 
 export type Round = {
-  /** Shown as the column header — "Round of 32", "Upper bracket final", "Last 8". */
+  /** Shown as the column header - "Round of 32", "Upper bracket final", "Last 8". */
   name: string;
+  /** Matches in this column, top to bottom, half as many as the round before. */
   matches: Match[];
 };
 
@@ -89,16 +96,17 @@ export interface KnockoutBracketProps {
   thirdPlaceLabel?: string;
   /** Override any built-in string. */
   labels?: Partial<KnockoutBracketMessages>;
+  /** Classes merged onto the root scroll container. */
   className?: string;
 }
 
 
-// Card geometry drives the whole computed layout — every later match sits at the
+// Card geometry drives the whole computed layout - every later match sits at the
 // exact vertical midpoint of its two feeders, so pairs line up with connectors.
 // Keep CARD_H in sync with the card's internal spacing.
 const CARD_W = 250;
 const CARD_H = 124;
-// Pocket (20) + stem (20) — matches the CSS `]` connector geometry.
+// Pocket (20) + stem (20) - matches the CSS `]` connector geometry.
 const GAP_X = 40;
 const GAP_Y = 20;
 const COL_W = CARD_W + GAP_X;
@@ -133,7 +141,7 @@ const REFLOW_OPACITY = {
 const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, n));
 
-// Column x-offset and window test — shared by the render pass and the memoized
+// Column x-offset and window test - shared by the render pass and the memoized
 // layout so the two can't drift. Module-level (stable identity) so the layout
 // memo can call them without widening its dependency list.
 const colX = (r: number, page: number) => PAD_X + (r - page) * COL_W;
@@ -142,7 +150,7 @@ const isInWindow = (r: number, page: number, visibleCols: number) =>
 
 type Connector = {
   key: string;
-  /** Feeder card right edge — left of the `]` pocket. */
+  /** Feeder card right edge - left of the `]` pocket. */
   x: number;
   /** Top feeder center Y. */
   y: number;
@@ -152,7 +160,7 @@ type Connector = {
 };
 
 // CSS `]` pocket + stem: border-y/border-r + a hairline to the child.
-// Transform/opacity only — no SVG path morph, so paging stays flicker-free.
+// Transform/opacity only - no SVG path morph, so paging stays flicker-free.
 function BracketConnector({
   connector,
   transition,
@@ -190,7 +198,7 @@ function BracketConnector({
 const crestSrc = (team: Team) =>
   team.logo ?? (team.code ? `https://flagcdn.com/w80/${team.code}.png` : null);
 
-/** Two-letter stand-in when a team has no artwork — "Real Madrid" → RM.
+/** Two-letter stand-in when a team has no artwork - "Real Madrid" → RM.
  * Spread, not `word[0]`: an emoji or astral first character is a surrogate pair
  * and indexing it renders a replacement glyph. */
 const initials = (name: string) =>
@@ -213,8 +221,7 @@ function TeamCrest({ team }: { team: Team | null }) {
   return (
     <span className="flex h-5 w-7 shrink-0 items-center justify-center">
       {src ? (
-        // Plain <img> — flags come from flagcdn.com, logos from wherever you host them.
-        // biome-ignore lint/performance/noImgElement: remote asset, no next/image benefit
+        // Flags come from flagcdn.com, logos from wherever you host them.
         <img
           src={src}
           alt=""
@@ -231,8 +238,8 @@ function TeamCrest({ team }: { team: Team | null }) {
         />
       ) : team ? (
         // text-foreground, not muted: the /10 tint lifts the disc toward the
-        // muted ramp, leaving 4.44:1 light and 3.55:1 dark — both under AA.
-        <span className="grid size-5 place-items-center rounded-full bg-foreground/10 text-[10px] font-semibold leading-none text-foreground">
+        // muted ramp, leaving 4.44:1 light and 3.55:1 dark - both under AA.
+        <span className="grid size-5 place-items-center rounded-full bg-foreground/10 text-[11px] font-medium leading-none text-foreground">
           {initials(team.name)}
         </span>
       ) : (
@@ -386,13 +393,13 @@ export function KnockoutBracket({
   const reduce = useReducedMotion();
   const visibleCols = Math.min(VISIBLE_COLS, rounds.length);
   // The last page shows the final two rounds (semi-finals + final), not a full
-  // window — so paging continues past the QF/SF/Final view down to SF + Final.
+  // window - so paging continues past the QF/SF/Final view down to SF + Final.
   const maxPage = Math.max(0, rounds.length - Math.min(2, rounds.length));
   const [rawPage, setPage] = useState(initialRound);
   // Clamped in render: `rounds` can shrink after mount.
   const page = clamp(rawPage, 0, maxPage);
 
-  // Shared reflow — cards, connectors, headers and stage height page together.
+  // Shared reflow - cards, connectors, headers and stage height page together.
   // Height springs with the same token (layout morph is the product feel for
   // collapsing rounds); opacity uses a short ease so fades don't lag the glide.
   const transition = reduce
@@ -426,7 +433,7 @@ export function KnockoutBracket({
         if (top == null) {
           // A round with more matches than its feeders allow (an odd draw, a bye
           // left out) stacks a full row under the last card placed in this
-          // round — a fixed rhythm from the top can land on top of a midpoint.
+          // round - a fixed rhythm from the top can land on top of a midpoint.
           const prev = row[k - 1];
           row[k] = prev == null ? PAD_Y + CARD_H / 2 : prev + ROW;
         } else {
@@ -515,7 +522,7 @@ export function KnockoutBracket({
                   opacity: isInWindow(r, page, visibleCols) ? 1 : 0,
                 }}
                 transition={transition}
-                className="absolute left-0 top-0 flex h-full items-center justify-center text-sm font-bold text-foreground"
+                className="absolute left-0 top-0 flex h-full items-center justify-center text-sm font-medium text-foreground"
                 style={{ width: CARD_W }}
               >
                 {round.name}
@@ -523,37 +530,41 @@ export function KnockoutBracket({
             ))}
           </div>
           {page > 0 && (
-            <button
-              type="button"
-              onClick={() => setPage((p) => clamp(clamp(p, 0, maxPage) - 1, 0, maxPage))}
-              aria-label={t("previousRound")}
-              // Inset by PAD_X so the hover fill clears the scroll clip; 44px
-              // button is the tap target, the inner circle the visible affordance.
-              style={{ left: PAD_X }}
-              className="group absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none"
-            >
-              <span className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors group-hover:bg-foreground/10 group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring">
-                <ChevronLeft className="size-5" />
-              </span>
-            </button>
+            <Tooltip content={t("previousRound")} side="right">
+              <button
+                type="button"
+                onClick={() => setPage((p) => clamp(clamp(p, 0, maxPage) - 1, 0, maxPage))}
+                aria-label={t("previousRound")}
+                // Inset by PAD_X so the hover fill clears the scroll clip; 44px
+                // button is the tap target, the inner circle the visible affordance.
+                style={{ left: PAD_X }}
+                className="group absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none"
+              >
+                <span className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors group-hover:bg-foreground/10 group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                  <ChevronLeft className="size-5" />
+                </span>
+              </button>
+            </Tooltip>
           )}
           {page < maxPage && (
-            <button
-              type="button"
-              onClick={() => setPage((p) => clamp(clamp(p, 0, maxPage) + 1, 0, maxPage))}
-              aria-label={t("nextRound")}
-              style={{ right: PAD_X }}
-              className="group absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none"
-            >
-              <span className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors group-hover:bg-foreground/10 group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring">
-                <ChevronRight className="size-5" />
-              </span>
-            </button>
+            <Tooltip content={t("nextRound")} side="left">
+              <button
+                type="button"
+                onClick={() => setPage((p) => clamp(clamp(p, 0, maxPage) + 1, 0, maxPage))}
+                aria-label={t("nextRound")}
+                style={{ right: PAD_X }}
+                className="group absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none"
+              >
+                <span className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors group-hover:bg-foreground/10 group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                  <ChevronRight className="size-5" />
+                </span>
+              </button>
+            </Tooltip>
           )}
         </div>
 
         {/* Stage height springs with REFLOW so the bracket collapses as one
-            piece with the cards — layout property is intentional here. */}
+            piece with the cards - layout property is intentional here. */}
         <motion.div
           className="relative overflow-hidden"
           initial={false}
@@ -600,7 +611,7 @@ export function KnockoutBracket({
           })}
         </motion.div>
 
-        {/* Outside the bracket stage — it feeds off the semi-finals rather than
+        {/* Outside the bracket stage - it feeds off the semi-finals rather than
             into the final, so it gets its own rule instead of a column. */}
         {thirdPlace && (
           <div

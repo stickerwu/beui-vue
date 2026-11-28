@@ -40,12 +40,19 @@ export interface HoldActionButtonProps extends Omit<
   | "onKeyUp"
 > {
   children: ReactNode;
+  /** Fill rises from the bottom or sweeps in from the left. Default: "vertical" */
   type?: "vertical" | "horizontal";
+  /** Label shown while the button is held. Default: "Keep holding" */
   holdingLabel?: ReactNode;
+  /** Label shown once the hold completes. Default: "Done" */
   completeLabel?: ReactNode;
+  /** How long the button must be held to complete (ms). Default: 1600 */
   holdDuration?: number;
+  /** Called once when the fill finishes while still held. */
   onHoldComplete?: () => void;
+  /** Classes merged onto the fill layer, e.g. to change its color. */
   fillClassName?: string;
+  /** Classes merged onto the label wrapper. */
   labelClassName?: string;
   /** Override any built-in string. */
   labels?: Partial<HoldActionButtonMessages>;
@@ -106,7 +113,7 @@ export const HoldActionButton = forwardRef<
   const handlePointerLeave = (event: PointerEvent<HTMLButtonElement>) => {
     // Only reached when the capture below was refused: a captured pointer gets
     // no boundary events at all. A finger does not get this reading either way
-    // — WebKit fires leave repeatedly for a touch that never moved, which
+    // - WebKit fires leave repeatedly for a touch that never moved, which
     // would cancel every hold on the frame it started.
     if (event.pointerType !== "touch") cancelHold();
   };
@@ -115,7 +122,7 @@ export const HoldActionButton = forwardRef<
     // Leaving the button abandons the hold, and while the pointer is captured
     // nothing announces that: no boundary events, and `touch-none` means a
     // finger sliding off cannot scroll and so cannot cancel either. Measure it
-    // instead — off the button ends the hold, wherever the pointer then goes.
+    // instead - off the button ends the hold, wherever the pointer then goes.
     if (!holding) return;
 
     const rect = event.currentTarget.getBoundingClientRect();
@@ -179,7 +186,7 @@ export const HoldActionButton = forwardRef<
       transition={SPRING_PRESS}
       className={cn(
         "relative inline-grid h-16 min-w-72 touch-none place-items-center overflow-hidden rounded-[var(--hold-radius)] bg-primary px-8 text-primary-foreground",
-        "[--hold-radius:22px]",
+        "[--hold-radius:9999px]",
         TOUCH_GESTURE_CLASS,
         "outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-50",

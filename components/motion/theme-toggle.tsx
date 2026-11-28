@@ -33,6 +33,7 @@ export interface ThemeToggleProps
   variant?: ThemeVariant;
   /** Origin direction for the reveal. Default: "bottom-up". */
   start?: RectStart;
+  /** Classes merged onto the sun and moon icons. */
   iconClassName?: string;
   /** Override any built-in string. */
   labels?: Partial<ThemeToggleMessages>;
@@ -44,6 +45,7 @@ const VT_STYLE_ID = "beui-theme-toggle-vt";
 // either EASE_OUT_CSS or a keyword. The circle variants keep the Material
 // standard curve because their reveal expands symmetrically rather than
 // decelerating. Durations differ per variant to match native OS mode switches.
+const CIRCLE_EASE_CSS = "cubic-bezier(0.4, 0, 0.2, 1)";
 const VT_CSS = `
 html[data-beui-vt="rect"]::view-transition-old(root) {
   animation: none;
@@ -60,11 +62,11 @@ html[data-beui-vt="circle-blur"]::view-transition-old(root) {
 }
 html[data-beui-vt="circle"]::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: beui-circle-reveal 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: beui-circle-reveal 700ms ${CIRCLE_EASE_CSS};
 }
 html[data-beui-vt="circle-blur"]::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: beui-circle-blur-reveal 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: beui-circle-blur-reveal 700ms ${CIRCLE_EASE_CSS};
 }
 html[data-beui-vt="blinds"]::view-transition-old(root) {
   animation: none;
@@ -72,7 +74,7 @@ html[data-beui-vt="blinds"]::view-transition-old(root) {
 }
 /* Slats: a masked band widens inside every 72px tile, so the new theme opens
    across the page like a shutter. The band edge has to be a registered custom
-   property — mask-image itself is not animatable, but it re-resolves every
+   property - mask-image itself is not animatable, but it re-resolves every
    frame the property ticks. mask-size fixes the tile at 72px rather than
    letting a repeating gradient's last stop define it, which is what keeps the
    20px soft edge from dragging the tile wider than the slat and leaving a
@@ -135,7 +137,12 @@ const CIRCLE_ORIGIN: Record<RectStart, string> = {
 export function useThemeToggle({
   variant = "rectangle",
   start = "bottom-up",
-}: { variant?: ThemeVariant; start?: RectStart } = {}) {
+}: {
+  /** Shape of the view transition reveal. Default: "rectangle" */
+  variant?: ThemeVariant;
+  /** Where the reveal starts. Ignored by "blinds". Default: "bottom-up" */
+  start?: RectStart;
+} = {}) {
   const { setTheme, resolvedTheme } = useTheme();
   const reduce = useReducedMotion() ?? false;
   const [mounted, setMounted] = useState(false);
