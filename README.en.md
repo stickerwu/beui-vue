@@ -1,5 +1,7 @@
 <div align="center">
 
+[简体中文](./README.md) · **English**
+
 <a href="https://beui.stickerwu.net/en/"><img src="./vue/docs/public/brand/logo.svg" width="96" height="96" alt="beui-vue"></a>
 
 # beui-vue
@@ -15,7 +17,7 @@ Copy-paste components built with Vue 3 and motion-v. 160 components, TypeScript 
 [![npm](https://img.shields.io/npm/v/beui-vue/next?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
 [![shadcn-vue registry](https://img.shields.io/badge/shadcn--vue-registry-0a0a0a?style=flat-square)](https://beui.stickerwu.net/en/install#shadcn-vue)
 
-[Docs](https://beui.stickerwu.net/en/) · [All components](https://beui.stickerwu.net/en/catalog) · [Installation](https://beui.stickerwu.net/en/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue) · [中文](./README.md)
+[Docs](https://beui.stickerwu.net/en/) · [All components](https://beui.stickerwu.net/en/catalog) · [Installation](https://beui.stickerwu.net/en/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue)
 
 <a href="https://beui.stickerwu.net/en/"><img src="./.github/readme/hero-en.png" alt="The beui-vue homepage" width="860"></a>
 

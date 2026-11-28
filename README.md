@@ -1,5 +1,7 @@
 <div align="center">
 
+**简体中文** · [English](./README.en.md)
+
 <a href="https://beui.stickerwu.net/"><img src="./vue/docs/public/brand/logo.svg" width="96" height="96" alt="beui-vue"></a>
 
 # beui-vue
@@ -15,7 +17,7 @@
 [![npm](https://img.shields.io/npm/v/beui-vue/next?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
 [![shadcn-vue registry](https://img.shields.io/badge/shadcn--vue-registry-0a0a0a?style=flat-square)](https://beui.stickerwu.net/install#shadcn-vue)
 
-[官网文档](https://beui.stickerwu.net/) · [全部组件](https://beui.stickerwu.net/catalog) · [安装指南](https://beui.stickerwu.net/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue) · [English](./README.en.md)
+[官网文档](https://beui.stickerwu.net/) · [全部组件](https://beui.stickerwu.net/catalog) · [安装指南](https://beui.stickerwu.net/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue)
 
 <a href="https://beui.stickerwu.net/"><img src="./.github/readme/hero-zh.png" alt="beui-vue 官网首页" width="860"></a>
 
