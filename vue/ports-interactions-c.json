@@ -1,0 +1,8 @@
+{
+  "delete-button": {"name":"DeleteButton","api":"`on-delete` 在确认后执行，返回 Promise 时保持加载状态，被拒绝则退回垃圾桶；`disabled` 禁用，`labels` 覆盖文案。取消按钮、Esc 或焦点离开都会取消确认。"},
+  "share-button": {"name":"ShareButton","api":"`actions` 替换默认的复制链接、邮件和消息动作，`on-action` 接收动作 `id`；返回 Promise 时落定后显示对勾，被拒绝则保持展开。方向键在动作间移动，Esc 或点击外部收起。`labels` 覆盖文案。"},
+  "mute-toggle": {"name":"MuteToggle","api":"`v-model:muted` 受控，`default-muted` 设置非受控的初始值，按下时触发 `@muted-change`。按钮属性和事件原样透传，在 `@click` 中调用 `preventDefault()` 可阻止切换，`labels` 覆盖文案。"},
+  "status-icon": {"name":"StatusIcon","api":"`status` 取 `idle`、`syncing`、`success`、`warning` 或 `error`，图标在状态之间形变；`size` 单位为像素，`decorative` 将图标对辅助技术隐藏，`labels` 覆盖文案。"},
+  "confetti": {"name":"confetti","api":"在任意处理函数里调用 `confetti(options)`，返回最后一片落完后 resolve 的 Promise。`origin`（元素或视口坐标）、`count`、`colors`、`angle`、`spread` 和 `power` 均可选；减弱动态效果时不绘制。"},
+  "click-burst": {"name":"ClickBurst","api":"默认插槽放置可点击元素，点击时从点击位置迸出星星和圆点。`enabled` 控制是否触发，`origin` 取 `pointer` 或 `center`，`count`、`spread` 和 `colors` 调整粒子。"}
+}

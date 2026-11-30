@@ -28,12 +28,17 @@ const activeSearchId = shallowRef<string | null>(null)
 const themePreference = shallowRef<ThemePreference>('dark')
 const shortcutLabel = shallowRef('⌘K')
 const pressedOutside = new WeakMap<HTMLDialogElement, boolean>()
-const navItems = computed(() => ['motion', 'blocks', 'agents', 'charts', 'casino'].flatMap((slug) => {
+// Header labels, as upstream's Chrome.header copy: Micro Interactions reads "Interactions" there.
+const HEADER_LABELS: Record<string, string> = { 'micro-interactions': 'Interactions' }
+const navItems = computed(() => ['motion', 'blocks', 'agents', 'charts', 'micro-interactions', 'sounds', 'casino'].flatMap((slug) => {
   const found = sections.find((item) => item.slug === slug)
   if (!found) return []
   const section = localizeSection(found, isZh.value ? 'zh' : 'en')
-  return [{ label: section.name, path: section.path }]
+  return [{ slug, label: HEADER_LABELS[slug] ? t(HEADER_LABELS[slug]) : section.name, path: section.path }]
 }))
+// Upstream's desktop header keeps Casino inside its Components menu, so it is not a top-level
+// link there; the mobile menu and the footer still list it.
+const headerItems = computed(() => navItems.value.filter(item => item.slug !== 'casino'))
 /** Both locales are prerendered, so switching just swaps the `/en` prefix. */
 const localeOptions = computed(() => {
   const clean = route.path.replace(/\.html$/, '').replace(/^\/en(?=\/)/, '') || '/'
@@ -271,7 +276,7 @@ onBeforeUnmount(() => {
         </a>
         <nav class="beui-header-nav" :aria-label="t('Main navigation')">
           <a
-            v-for="item in navItems"
+            v-for="item in headerItems"
             :key="item.path"
             :href="href(item.path)"
             :aria-current="isCurrent(item.path) ? 'page' : undefined"

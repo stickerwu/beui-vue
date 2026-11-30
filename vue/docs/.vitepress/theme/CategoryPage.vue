@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { localizePage, localizeSection, pages, sections } from './catalog'
 import { useLocale } from './i18n'
+import InteractionGallery from './InteractionGallery.vue'
 import PreviewTile from './PreviewTile.vue'
+import SoundGallery from './SoundGallery.vue'
 
 const { category } = defineProps<{ category?: string }>()
 const { isZh, t, href } = useLocale()
@@ -22,6 +24,9 @@ const agentGroups = computed(() => [
   { id: 'tools', title: t('Tool and code components'), description: t('Present execution outcomes, generated source, and file changes with bounded streaming, stable highlighting, and inspectable completion states.'), slugs: ['tool-result', 'code-block', 'file-diff'] },
   { id: 'human-control', title: t('Human-in-the-loop components'), description: t('Pause agent work for a scoped permission, clarification, review, or decision, then preserve the resolved outcome in the run history.'), slugs: ['tool-approval', 'approval-card'] },
 ])
+// Micro Interactions and Sounds are galleries (upstream CategoryPage): a centred heading with one
+// line under it, no breadcrumb and no platform switch, then the gallery itself.
+const gallery = computed(() => (category === 'micro-interactions' || category === 'sounds' ? category : undefined))
 const groups = computed(() => agentGroups.value.map(group => ({
   ...group,
   entries: group.slugs.flatMap(slug => categoryPages.value.filter(item => item.slug === slug)),
@@ -29,7 +34,15 @@ const groups = computed(() => agentGroups.value.map(group => ({
 </script>
 
 <template>
-  <article class="beui-category-page">
+  <article v-if="gallery" class="beui-gallery-page">
+    <header class="beui-gallery-header">
+      <h1>{{ section?.heading }}</h1>
+      <p>{{ section?.subheading }}</p>
+    </header>
+    <InteractionGallery v-if="gallery === 'micro-interactions'" :pages="[...recent, ...remaining]" />
+    <SoundGallery v-else />
+  </article>
+  <article v-else class="beui-category-page">
     <nav class="beui-breadcrumb" :aria-label="t('Breadcrumb')">
       <span>{{ section?.name ?? t('Components') }}</span>
     </nav>

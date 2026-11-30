@@ -486,5 +486,297 @@
  "not-found": {
   "title": "Animated 404 Page Templates for Vue",
   "description": "Five animated 404 pages for Vue and Nuxt: glitch, magnetic digits, cursor spotlight, card stack and terminal. Free source, install with shadcn-vue."
+ },
+ "delete-button": {
+  "title": "Vue Delete Button with Confirm Animation",
+  "description": "Free Vue delete button with confirm: the bin opens into a cross and a tick, then a spinner and a drawn Deleted check. Accessible, shadcn-vue install."
+ },
+ "share-button": {
+  "title": "Vue Share Button with Fan Out Menu",
+  "description": "Free Vue share button that fans its actions out on an arc, each springing out in turn, with names on hover and a check when chosen. shadcn-vue install."
+ },
+ "mute-toggle": {
+  "title": "Vue Mute Toggle with Animated Speaker",
+  "description": "Free Vue mute toggle: the waves fold into the speaker as a slash cuts through, and spring back out on unmute. Accessible toggle, shadcn-vue install."
+ },
+ "status-icon": {
+  "title": "Vue Animated Status Icon: Sync to Success",
+  "description": "Free Vue status icon: a spinning sync arc closes into a ring as a check, exclamation or cross draws in. Accessible, reduced motion, shadcn-vue install."
+ },
+ "confetti": {
+  "title": "Vue Confetti Burst for Success Moments",
+  "description": "Free Vue confetti: call confetti() from any handler for a burst from a button. One canvas only while it plays, respects reduced motion, shadcn-vue install."
+ },
+ "click-burst": {
+  "title": "Vue Click Burst: Sparkle Particles on Click",
+  "description": "Free Vue click burst: wrap a checkbox, like or save button and each click throws stars and dots from the click point. Reduced motion, shadcn-vue install."
+ },
+ "like-button": {
+  "title": "Vue Like Button with Heart Animation",
+  "description": "Free Vue like button: the heart pops, throws a ring of sparks and rolls its count up. Controlled or uncontrolled, reduced-motion safe. shadcn-vue install."
+ },
+ "upvote-button": {
+  "title": "Vue Upvote Button with Rolling Count",
+  "description": "Free Vue upvote button: it fills from the bottom, the arrow shoots up, a +1 floats away and the count rolls. Vertical or pill layout, shadcn-vue install."
+ },
+ "add-to-cart": {
+  "title": "Vue Add to Cart Button with Stepper",
+  "description": "Free Vue add to cart button that turns into a quantity stepper with a rolling count, and back on the last remove. shadcn-vue install."
+ },
+ "notification-bell": {
+  "title": "Vue Notification Bell with Badge",
+  "description": "Free Vue notification bell: it swings with ring waves, the badge pops and bumps its count, and tucks away when read. Accessible, shadcn-vue install."
+ },
+ "star-rating": {
+  "title": "Vue Star Rating Component, Animated",
+  "description": "Free Vue star rating: a new score waves down the row, stars hop and fill, the chosen one pops with sparks. Accessible radio group, shadcn-vue install."
+ },
+ "poll-vote": {
+  "title": "Vue Poll Component with Animated Results",
+  "description": "Free Vue poll: your pick fills with a check, the bars fill in a wave and the percentages count up. Accessible, shadcn-vue install."
+ },
+ "reaction-picker": {
+  "title": "Vue Reaction Picker, Animated",
+  "description": "Free Vue reaction picker: a colourful tray grows out of the button and your pick arcs onto it with a burst as the count rolls. Keyboard ready, shadcn-vue install."
+ },
+ "text-morph": {
+  "title": "Vue Text Morph Animation",
+  "description": "Free Vue text morph: letters two strings share glide into place while the rest shrink away or grow in. Built for button labels. shadcn-vue install."
+ },
+ "copy-button": {
+  "title": "Vue Copy to Clipboard Button, Animated",
+  "description": "Free Vue copy button: copies text and swaps the icon to a check, announces Copied to screen readers, then settles back. shadcn-vue install."
+ },
+ "bookmark-button": {
+  "title": "Vue Bookmark Button, Animated Save",
+  "description": "Free Vue bookmark button: a filled ribbon drops into the icon, a check cuts in and Save morphs to Saved. Accessible toggle, shadcn-vue install."
+ },
+ "follow-button": {
+  "title": "Vue Follow Button with Unfollow Hover",
+  "description": "Free Vue follow button: the pill closes into a circle with a spinner, a check draws in, then it opens into Following. Accessible, shadcn-vue install."
+ },
+ "download-button": {
+  "title": "Vue Download Button with Progress Fill",
+  "description": "Free Vue download button where the button is the progress bar: colour sweeps across, the label inverts as it passes, then it folds into a check. shadcn-vue install."
+ },
+ "send-button": {
+  "title": "Vue Send Button with Paper Plane",
+  "description": "Free Vue send button: the paper plane takes off with a contrail, dots bounce, then a check as Send morphs to Sent. shadcn-vue install."
+ },
+ "refresh-button": {
+  "title": "Vue Refresh Button, Animated",
+  "description": "Free Vue refresh button: the arrows wind back, spin up, coast to land upright, then hand over to a check as Refresh morphs to Updated. shadcn-vue install."
+ },
+ "message-status": {
+  "title": "Vue Message Status Badges, Animated",
+  "description": "Free Vue chat delivery status: a progress ring closes into a check badge, a second slides out, both fill when read. Accessible, shadcn-vue install."
+ },
+ "lock-toggle": {
+  "title": "Vue Lock Toggle with Padlock Animation",
+  "description": "Free Vue lock toggle: the shackle drops home with a knock, the body fills and the key turns, then it swings open on unlock. shadcn-vue install."
+ },
+ "wave-reveal": {
+  "title": "Vue Wave Transition: Reveal the Next Screen",
+  "description": "Free Vue screen transition: a colourful wave leaves the pressed button, bends the card and reveals the next screen. Reduced motion, motion-v, shadcn-vue install."
+ },
+ "voice-note": {
+  "title": "Vue Voice Note Recorder for Chat and AI Apps",
+  "description": "Free Vue voice note: a mic button opens into a recording bar with timer, live waveform, discard and send. You own the recording. motion-v, shadcn-vue install."
+ },
+ "sound-kit": {
+  "title": "UI Sound Effects for Vue, Web Audio Kit",
+  "description": "48 interface sounds for Vue, synthesized live with Web Audio: tap, press, toggle, success, error, notify, bell and more. No audio files. Install with shadcn-vue."
+ },
+ "tap-sound": {
+  "title": "Tap Sound Effect for Vue UI",
+  "description": "A light glass tap sound for Vue clicks, synthesized with Web Audio. No audio file, a useSound hook and app-wide mute. Install with shadcn-vue."
+ },
+ "press-sound": {
+  "title": "Button Press Sound Effect for Vue",
+  "description": "A soft button press sound for Vue: a low thump with a bright click, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "type-sound": {
+  "title": "Keyboard Typing Sound Effect for Vue",
+  "description": "A keystroke sound for Vue inputs with random pitch per key, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "select-sound": {
+  "title": "Select and Tab Switch Sound for Vue",
+  "description": "A crisp select sound for Vue tabs, menus and segmented controls, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "toggle-sound": {
+  "title": "Toggle Switch Sound Effect for Vue",
+  "description": "On and off toggle sounds for Vue switches and checkboxes, a rising and falling snap made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "open-sound": {
+  "title": "Menu and Modal Open Sound for Vue",
+  "description": "A short rising swish for Vue menus, popovers and dialogs opening, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "close-sound": {
+  "title": "Menu and Modal Close Sound for Vue",
+  "description": "A quick falling swish for Vue menus, dialogs and toasts closing, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "navigate-sound": {
+  "title": "Page Transition Swish Sound for Vue",
+  "description": "An airy swish for moving between pages, steps and slides in Vue, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "success-sound": {
+  "title": "Success Chime Sound Effect for Vue",
+  "description": "A two-note success chime for saves and completed tasks in Vue, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "error-sound": {
+  "title": "Error Sound Effect for Vue UI",
+  "description": "A soft two-note error sound for failed actions in Vue, synthesized with Web Audio. Clear, not harsh, no audio file. Install with shadcn-vue."
+ },
+ "warning-sound": {
+  "title": "Warning Alert Sound Effect for Vue",
+  "description": "A calm two-note warning sound for Vue alerts and confirmations, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "notify-sound": {
+  "title": "Notification Bell Sound for Vue",
+  "description": "A small bell notification sound for Vue toasts and messages, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "copy-sound": {
+  "title": "Copy to Clipboard Sound Effect for Vue",
+  "description": "Two quick rising ticks for copy buttons in Vue, synthesized with Web Audio. No audio file, app-wide mute. Install with shadcn-vue."
+ },
+ "delete-sound": {
+  "title": "Delete and Trash Sound Effect for Vue",
+  "description": "A short crumple sound for deleting items in Vue, synthesized with Web Audio. No audio file, app-wide mute. Install with shadcn-vue."
+ },
+ "drop-sound": {
+  "title": "Drag and Drop Sound Effect for Vue",
+  "description": "A soft thud with a small bounce for drag and drop in Vue, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "tick-sound": {
+  "title": "Slider and Picker Tick Sound for Vue",
+  "description": "A tiny tick for Vue sliders, pickers, counters and loading steps, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "bell-sound": {
+  "title": "Bell Chime Sound Effect for Vue UI",
+  "description": "A resonant brass bell chime for Vue timers, alarms and reminders, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "bubble-sound": {
+  "title": "Bubble Pop Sound Effect for Vue Chat",
+  "description": "A liquid bubble pop sound for Vue messages, comments and reactions, synthesized live with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "burst-sound": {
+  "title": "Celebration Burst Sound Effect for Vue",
+  "description": "A celebratory triple-pop sparkle for Vue rewards and confetti animations, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "buzz-sound": {
+  "title": "Haptic Buzz Error Sound Effect for Vue",
+  "description": "A subtle low haptic buzz sound for Vue form errors and boundary collision feedback, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "camera-sound": {
+  "title": "Camera Shutter Sound Effect for Vue",
+  "description": "A mechanical two-stroke camera shutter click for Vue photo and capture flows, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "check-sound": {
+  "title": "Task Checkmark Sound Effect for Vue Todo Lists",
+  "description": "A satisfying tactile checkmark stroke and knock for Vue task completion, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "chime-sound": {
+  "title": "Chime Arpeggio Sound Effect for Vue",
+  "description": "A three-note ascending bell chime arpeggio for Vue milestones and achievements, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "coin-sound": {
+  "title": "Coin Ring Sound Effect for Vue Games and Rewards",
+  "description": "A bright metallic coin ring sound for Vue transactions, game rewards and coins, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "collapse-sound": {
+  "title": "Collapse Panel Sound Effect for Vue Accordions",
+  "description": "An inward folding acoustic tone for Vue panels and accordions closing, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "connect-sound": {
+  "title": "Device and Integration Connect Sound for Vue",
+  "description": "A positive connection chord for Vue wallets, integrations and bluetooth devices, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "disconnect-sound": {
+  "title": "Disconnect and Unlink Sound Effect for Vue",
+  "description": "A gentle downward release pop for Vue disconnect flows and unlinking accounts, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "dismiss-sound": {
+  "title": "Dismiss Toast Sound Effect for Vue",
+  "description": "A quick airy flick sound for dismissing Vue toasts, banners and notifications, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "dock-sound": {
+  "title": "Magnetic Dock Sound Effect for Vue Windows",
+  "description": "A cushioned magnetic dock thump for Vue sidebars, toolbars and panels, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "expand-sound": {
+  "title": "Expand Accordion Sound Effect for Vue",
+  "description": "A gentle blooming whoosh sound for Vue expanding accordions, drawers and sheets, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "heart-sound": {
+  "title": "Heart Like Sound Effect for Vue Favorites",
+  "description": "A warm two-beat acoustic pulse for Vue like buttons, favorites and bookmark reactions, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "lift-sound": {
+  "title": "Drag and Drop Lift Sound Effect for Vue",
+  "description": "A light surface separation click for picking up and dragging Vue items, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "lock-sound": {
+  "title": "Mechanical Lock Sound Effect for Vue",
+  "description": "A solid mechanical latch click and tumbler thud for Vue security and lock toggles, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "ping-sound": {
+  "title": "High Bell Ping Sound Effect for Vue Notifications",
+  "description": "A crystalline high bell ping for Vue user mentions, badges and live alerts, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "pop-sound": {
+  "title": "Pop Sound Effect for Vue Badges and Chips",
+  "description": "A rounded bubbly pop sound for Vue tags, chips, badges and tooltips, synthesized live with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "receive-sound": {
+  "title": "Incoming Message Sound Effect for Vue Chat",
+  "description": "Two soft descending mallet notes for incoming Vue chat messages and direct replies, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "refresh-sound": {
+  "title": "Pull to Refresh Sound Effect for Vue Feeds",
+  "description": "A springy upward swirl with a release chime for Vue pull-to-refresh feeds, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "reveal-sound": {
+  "title": "Reveal Content Sound Effect for Vue Passwords",
+  "description": "A soft upward glass flourish for revealing Vue hidden passwords and secret keys, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "send-sound": {
+  "title": "Send Message Sound Effect for Vue Chat",
+  "description": "An airy upward whoosh with a release tap for sending Vue messages and emails, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "shutter-sound": {
+  "title": "Camera Shutter Snap Sound Effect for Vue",
+  "description": "A rapid mechanical aperture leaf snap for Vue camera snapshots and photo captures, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "snap-sound": {
+  "title": "Magnetic Snap Sound Effect for Vue UI",
+  "description": "A sharp mechanical latch click for Vue magnetic grids, docking and snapping, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "star-sound": {
+  "title": "Star and Bookmark Sound Effect for Vue",
+  "description": "A bright crystalline sparkle chime for starring Vue items, projects and bookmarks, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "swipe-sound": {
+  "title": "Swipe Gesture Sound Effect for Vue Carousels",
+  "description": "An airy whoosh with subtle friction contact for Vue card swipes and carousels, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "switch-sound": {
+  "title": "Rocker Switch Sound Effect for Vue Toggles",
+  "description": "A tactile hardware rocker switch click for Vue toggle switches and settings, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "timer-sound": {
+  "title": "Woodblock Timer Sound Effect for Vue Countdowns",
+  "description": "A dry hollow woodblock pulse for Vue countdown timers, metronomes and intervals, made with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "trash-sound": {
+  "title": "Trash and Discard Sound Effect for Vue",
+  "description": "A wooden-metallic drop with a textured rustle for discarding Vue items, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "unlock-sound": {
+  "title": "Unlock Latch Sound Effect for Vue",
+  "description": "Two rising metallic clicks for Vue unlock flows and releasing locked states, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "whisper-sound": {
+  "title": "Subtle Tooltip Sound Effect for Vue Hover Hints",
+  "description": "An ultra-soft acoustic puff for subtle Vue hover hints, tooltips and badges, synthesized with Web Audio. No audio file. Install with shadcn-vue."
  }
 }

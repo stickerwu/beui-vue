@@ -8,7 +8,7 @@
 
 **beUI's motion components and UI blocks, rebuilt for Vue 3**
 
-Copy-paste components built with Vue 3 and motion-v. 160 components, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
+Copy-paste components built with Vue 3 and motion-v. 233 installable items, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
@@ -25,7 +25,7 @@ Copy-paste components built with Vue 3 and motion-v. 160 components, TypeScript 
 
 ## ✨ Features
 
-- **The whole library**: a Vue implementation of all 160 public beUI web items, across components, blocks, AI agents, charts and games, on 122 documentation pages.
+- **The whole library**: all 233 installable web items in the current baseline, across components, blocks, AI agents, charts, games, [micro-interactions](https://beui.stickerwu.net/en/micro-interactions) and [sounds](https://beui.stickerwu.net/en/sounds).
 - **Faithful motion**: spacing, type, spring settings and demo content are compared item by item with [beui.dev](https://beui.dev), and progress is tracked per variant.
 - **Two ways to install**: copy the source into your project with the shadcn-vue CLI and own the code, or install the npm package and import.
 - **Written for Vue**: `<script setup>` with TypeScript, `v-model` with controlled and uncontrolled use on larger components, and slots for composition.
@@ -146,10 +146,10 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 ## 🛠️ Releases and development
 
-[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) includes Vue implementations of all 160 public web items. The motion of the 172 demos is reviewed per variant, and the catalog tracks each one. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
+[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) includes the 160 items from the previous baseline. Preview newer items on the site or install them from the shadcn-vue registry. The motion of the 172 demos is reviewed per variant, and the catalog tracks each one. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
 
 The Vue components, demos and docs live in [`vue/`](./vue). The [development guide](./vue/README.en.md) covers local builds, Vite and Nuxt install tests, and screenshot comparisons.
 
 ## 🙏 Credits and license
 
-Maintained independently by [stickerwu](https://github.com/stickerwu). The original component and interaction designs come from [beUI](https://beui.dev/) ([starc007/ui-components](https://github.com/starc007/ui-components)) and its contributors. The Vue port is based on [`c0a936f`](https://github.com/starc007/ui-components/tree/c0a936f59eb767e263c0e81b93dd323511dc9b6b), and every component page keeps a link to the upstream source and the original design credit. Released under the [MIT license](./LICENSE).
+Maintained independently by [stickerwu](https://github.com/stickerwu). The original component and interaction designs come from [beUI](https://beui.dev/) ([starc007/ui-components](https://github.com/starc007/ui-components)) and its contributors. The Vue port is based on [`d269e400`](https://github.com/starc007/ui-components/tree/d269e400f4b83a444706486c0d49fdf48054faaf), and every component page keeps a link to the upstream source and the original design credit. Released under the [MIT license](./LICENSE).

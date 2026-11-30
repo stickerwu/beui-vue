@@ -1,0 +1,228 @@
+/* The Micro Interactions and Sounds galleries (upstream category-page.tsx, interaction-gallery.tsx,
+   sound-gallery.tsx). They run the full width without sidebars and end with the landing footer. */
+
+.beui-gallery-main {
+  min-width: 0;
+  padding: 16px 16px 32px;
+}
+
+.beui-gallery-page {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-top: 32px;
+}
+
+.beui-gallery-header {
+  max-width: 36rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.beui-gallery-header h1 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 36px;
+  letter-spacing: -0.025em;
+}
+
+.beui-gallery-header p {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+}
+
+/* ---- micro interactions ---- */
+.beui-interaction-gallery {
+  margin-top: 32px;
+}
+
+.beui-interaction-filters {
+  display: flex;
+  justify-content: center;
+}
+
+.beui-interaction-masonry {
+  margin-top: 24px;
+  columns: 1;
+  column-gap: 12px;
+}
+
+/* Border only, no fill: the component is the only thing in the card. */
+.beui-interaction-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  overflow: hidden;
+  break-inside: avoid;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
+
+.beui-interaction-card[hidden] {
+  display: none;
+}
+
+.beui-interaction-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A secondary pill: gray fill, no border, no icon. */
+.beui-interaction-name,
+.beui-interaction-play {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--beui-muted);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.beui-interaction-name {
+  padding-inline: 14px;
+  text-decoration: none;
+}
+
+.beui-interaction-play {
+  position: relative;
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.beui-interaction-name:hover,
+.beui-interaction-play:hover {
+  background: color-mix(in oklab, var(--beui-muted) 70%, transparent);
+}
+
+.beui-interaction-name:focus-visible,
+.beui-interaction-play:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--beui-ring) 50%, transparent);
+}
+
+.beui-interaction-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.beui-interaction-glyph svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.beui-interaction-glyph svg.is-play {
+  margin-left: 1px;
+}
+
+/* Only devices that hover hide the controls until the card is hovered or focused; the play
+   button stays up while it plays, so it can always be paused. */
+@media (hover: hover) {
+  .beui-interaction-name,
+  .beui-interaction-play:not([data-playing]) {
+    opacity: 0;
+  }
+
+  .beui-interaction-card:hover .beui-interaction-name,
+  .beui-interaction-card:focus-within .beui-interaction-name,
+  .beui-interaction-card:hover .beui-interaction-play,
+  .beui-interaction-card:focus-within .beui-interaction-play {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  .beui-gallery-main {
+    padding-inline: 24px;
+  }
+
+  .beui-gallery-page {
+    padding-top: 56px;
+  }
+
+  .beui-gallery-header h1 {
+    font-size: 36px;
+    line-height: 40px;
+  }
+
+  .beui-interaction-masonry {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .beui-interaction-masonry {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1280px) {
+  .beui-gallery-main {
+    padding-inline: 32px;
+  }
+}
+
+/* ---- sounds ---- */
+.beui-sound-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.beui-sound-install {
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* One fixed-height slot, as upstream's keys hint. */
+.beui-sound-hint {
+  display: none;
+  align-items: center;
+  height: 32px;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+.beui-sound-board {
+  width: 100%;
+}
+
+.beui-sound-name {
+  border-radius: 2px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.beui-sound-name:hover {
+  text-decoration: underline;
+}
+
+.beui-sound-name:focus-visible {
+  box-shadow: 0 0 0 2px var(--beui-ring);
+}
+
+@media (min-width: 640px) {
+  .beui-sound-hint {
+    display: flex;
+  }
+}

@@ -242,13 +242,16 @@ for (const entry of entries) {
   const port = ports[entry.slug]
   if (!port) throw Error(`${entry.slug}: no Vue port is registered, so there is nothing to install`)
   const component = libraryExports.get(port.name)
-  if (!component?.endsWith('.vue')) throw Error(`${entry.slug}: no .vue file is exported as ${port.name}`)
+  // Most items are Vue components; a few (confetti) are functions shipped from a plain .ts file.
+  if (!component || !(/\.(?:vue|ts)$/.test(component))) throw Error(`${entry.slug}: no .vue or .ts file is exported as ${port.name}`)
   const page = pageEntries.get(entry.slug)
   if (!page) throw Error(`${entry.slug}: missing from docs/.vitepress/catalog-data.json`)
   if (!upstreamProps[entry.source]) throw Error(`${entry.slug}: upstream-props.json has no entry for ${entry.source}`)
   // Seeds: the component, its family, and the `extraFiles` upstream bundles with a page-level
   // install (chat-app lists the whole conversation suite there).
   const seeds = [component, ...[entry.source, ...page.extraFiles ?? [], ...composes[entry.slug] ?? []].flatMap(familyMembers)]
+  // Sound examples call useSound; installing the kit also installs every recipe it exports.
+  if (entry.category === 'sounds') seeds.push(path.join(source, 'sounds', entry.slug === 'sound-kit' ? 'index.ts' : 'use-sound.ts'))
 
   const {files, packages} = await closure(seeds)
   const code = files.map(({file, content}) => fileEntry(relative(file), content))
@@ -264,6 +267,10 @@ for (const entry of entries) {
   }
 
   const entryImport = `@/${targetRoot}/${relative(component)}`
+  // A component is a default export; a .ts utility (confetti) is a named one.
+  const usage = component.endsWith('.vue')
+    ? `import ${port.name} from '${entryImport}'`
+    : `import { ${port.name} } from '${entryImport}'`
   items.push({
     $schema: itemSchema,
     name: entry.slug,
@@ -275,7 +282,7 @@ for (const entry of entries) {
     files: itemFiles,
     meta: {page: new URL(page.path.slice(1), siteURL).href},
     // Printed by the CLI after the install. The alias assumes the usual `@` -> `src`.
-    docs: `Use it with: import ${port.name} from '${entryImport}'\nLoad the shared styles once in your app entry: import '@/${targetRoot}/${stylesEntry}'`,
+    docs: `Use it with: ${usage}\nLoad the shared styles once in your app entry: import '@/${targetRoot}/${stylesEntry}'`,
   })
 }
 

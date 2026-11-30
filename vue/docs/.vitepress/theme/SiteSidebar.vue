@@ -32,8 +32,9 @@ const guides = computed(() => [
 const localized = computed(() => sections.map(section => localizeSection(section, isZh.value ? 'zh' : 'en')))
 const normalizedPath = computed(() => route.path.replace(/^\/en(?=\/)/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/')
 const routeCategory = computed(() => sections.find((section) => normalizedPath.value === section.path || normalizedPath.value.startsWith(`${section.path}/`))?.slug)
-// Charts and Casino are their own sections: the sidebar lists only that section, without the filter.
-const ownSection = computed(() => routeCategory.value === 'charts' || routeCategory.value === 'casino' ? routeCategory.value : undefined)
+// Top-level sections (upstream TOP_LEVEL_CATEGORIES, plus Casino): the sidebar lists only that section, without the filter.
+const OWN_SECTIONS = ['charts', 'casino', 'micro-interactions', 'sounds']
+const ownSection = computed(() => routeCategory.value && OWN_SECTIONS.includes(routeCategory.value) ? routeCategory.value : undefined)
 const filter = shallowRef('all')
 const groups = computed(() => (ownSection.value ? [ownSection.value] : ['agents', 'motion', 'blocks']).flatMap((slug) => {
   const section = localized.value.find((item) => item.slug === slug)

@@ -8,6 +8,12 @@ Follows beUI v2 (upstream d269e400).
 - Monospace and sans text in the components reads `--font-mono` and `--font-sans` instead of the Geist variables, and Prediction Market Card titles read `--font-display`. beui.dev uses JetBrains Mono, Inter and Plus Jakarta Sans for these.
 - Treemap and Sankey Chart default palettes replace violet with green (`#4d7c0f`), as upstream.
 
+### New components and sounds
+
+- Explore 22 micro-interactions, including Like Button, Delete Button and Click Burst, in the new Micro Interactions gallery.
+- Use Wave Reveal for an animated screen transition and Voice Note for a recording and playback control.
+- Preview 48 synthesized interface sounds on the Sounds board. Install individual sounds or the complete Sound Kit, with `useSound` and `SoundProvider` for playback, mute and volume.
+
 ### Overlays and menus
 
 - Overlays stack: only the innermost one answers Escape and an outside press, a focus trap leaves focus in a menu opened on top of it, and page scroll unlocks after the last overlay closes, whatever the order.

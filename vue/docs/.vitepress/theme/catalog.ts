@@ -53,13 +53,15 @@ export interface CatalogSection {
   description: string
   /** Heading of the full list on the category page ("All animated components"). */
   allLabel: string
+  /** The line under a gallery section's heading (Micro Interactions, Sounds). */
+  subheading?: string
   entries: CatalogPage[]
 }
 
 export type Locale = 'zh' | 'en'
 
 type PageCopy = Record<string, { title?: string; description?: string }>
-type SectionCopy = Record<string, { name?: string; heading?: string; description?: string; allLabel?: string }>
+type SectionCopy = Record<string, { name?: string; heading?: string; description?: string; allLabel?: string; subheading?: string }>
 
 const pageCopy = pagesZh as PageCopy
 const sectionCopy = sectionsZh as SectionCopy
@@ -97,6 +99,7 @@ export function localizeSection(section: CatalogSection, locale: Locale): Catalo
     heading: copy.heading ?? section.heading,
     description: copy.description ?? section.description,
     allLabel: copy.allLabel ?? section.allLabel,
+    subheading: copy.subheading ?? section.subheading,
     entries: section.entries.map(page => localizePage(page, locale)),
   }
 }

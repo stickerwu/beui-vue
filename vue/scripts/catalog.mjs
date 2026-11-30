@@ -103,11 +103,14 @@ if (process.argv.includes('--docs')) {
   const sectionsZh = await readJson('.vitepress/theme/i18n/sections.zh.json')
   const {paths, groups: routeGroups} = componentRoutes(entries)
   const packageSource = new URL('packages/ui/src/', root)
+  const publishedSlugs = new Set(JSON.parse(execFileSync('git', ['show', '9bae42dfde55fc395bef50d159bcf1e6b62794ba:vue/catalog.json'], {cwd: repo, encoding: 'utf8'})).entries.map(entry => entry.slug)) // npm 0.1.0
   const exports = new Map()
   for (const filename of await readdir(packageSource, {recursive: true})) {
     if (!filename.endsWith('.ts')) continue
     const file = new URL(filename.replaceAll('\\', '/'), packageSource)
     const source = await readFile(file, 'utf8')
+    // Plain TypeScript install items (sound recipes and confetti) have named exports.
+    for (const match of source.matchAll(/^export (?:const|function) (\w+)\b/gm)) exports.set(match[1], file)
     for (const match of source.matchAll(/export \{\s*default as (\w+)\s*\} from '([^']+\.vue)'/g)) {
       exports.set(match[1], new URL(match[2], file))
     }
@@ -120,6 +123,8 @@ if (process.argv.includes('--docs')) {
     agents: ['AI Agents', '/components/agents', 'Animated AI agent components', 'Build clear, responsive AI experiences with open-source Vue components for agent reasoning, progress, tool activity, and conversation states.', 'All agent components'],
     charts: ['Charts', '/charts', 'Animated Vue charts', 'Explore interactive activity heatmaps, monthly returns, and price target charts. Copy the Vue source and customize it for your data.', 'All charts'],
     casino: ['Casino', '/casino', 'Animated Vue casino games', 'Explore animated crash, mines, plinko and slide games with fair built-in outcomes or server-decided results. Copy the Vue source and wire it to your own game logic.', 'All casino games'],
+    'micro-interactions': ['Micro Interactions', '/micro-interactions', 'Micro Interactions', 'Small animated controls for Vue: likes, votes, saves, follows, polls, reactions, sharing, downloads, deletes and more. Copy the source and drop them in.', 'All micro interactions', 'Small animated controls for Vue. Copy the source and drop them in.'],
+    sounds: ['Sounds', '/sounds', 'Sounds', 'Forty-eight interface sounds for Vue: tap, press, type, select, toggle, open, close, success, error, notify, check, send and more. Synthesized live with Web Audio, no audio files. Install one or all.', 'All sounds', 'Interface sounds for the web, synthesized live. Press one to hear it.'],
   }
   // Section <title>s, after beui.dev's ("Animated React Components: Free Framer Motion UI").
   const sectionSeo = {
@@ -128,6 +133,8 @@ if (process.argv.includes('--docs')) {
     agents: {en: 'AI Agent Components: Animated Vue AI Interfaces', zh: 'Vue AI Agent 组件：聊天与智能体界面'},
     charts: {en: 'Animated Vue Charts: Heatmaps, Candlesticks and More', zh: 'Vue 动画图表组件：热力图、K 线图等'},
     casino: {en: 'Animated Vue Casino Games: Crash, Mines, Plinko and Slide', zh: 'Vue 游戏组件：Crash、Mines、Plinko 与 Slide'},
+    'micro-interactions': {en: 'Vue Micro Interactions: Animated Like, Vote, Copy and Follow Buttons', zh: 'Vue 微交互组件：点赞、投票、复制与关注按钮'},
+    sounds: {en: 'UI Sound Effects for Vue: 48 Web Audio Interface Sounds', zh: 'Vue 界面音效：48 个 Web Audio 实时合成的 UI 声音'},
   }
   const guidesZh = await readJson('.vitepress/theme/i18n/guides.zh.json').catch(() => ({}))
   const {componentDates} = await import(moduleURL(pinnedModule('lib/component-dates.ts')))
@@ -194,8 +201,9 @@ if (process.argv.includes('--docs')) {
       })),
     }
   })
-  const sections = Object.entries(sectionCopy).map(([slug, [name, path, heading, description, allLabel]]) => ({
-    slug, name, path, heading, description, allLabel, zh: sectionsZh[slug] ?? {name, heading, description, allLabel}, entries: pages.filter(page => page.category === slug),
+  // A gallery section (Micro Interactions, Sounds) also has the one line shown under its heading.
+  const sections = Object.entries(sectionCopy).map(([slug, [name, path, heading, description, allLabel, subheading]]) => ({
+    slug, name, path, heading, description, allLabel, ...(subheading ? {subheading} : {}), zh: sectionsZh[slug] ?? {name, heading, description, allLabel}, entries: pages.filter(page => page.category === slug),
   }))
   await writeFile(new URL('.vitepress/catalog-data.json', docs), JSON.stringify({pages, sections}, null, 2) + '\n')
 
@@ -254,14 +262,18 @@ if (process.argv.includes('--docs')) {
       if (!port) continue
       const file = new URL(`examples/${entry.slug}.vue`, docs)
       const demo = await standaloneExample(await readFile(file, 'utf8'), file)
+      // Like upstream's usageFile: when the demo runs on preview-only plumbing (autoplay, pads),
+      // `<slug>.usage.vue` is the plain composition the Usage tab shows instead.
+      const usageFile = new URL(`examples/${entry.slug}.usage.vue`, docs)
+      const usage = await readFile(usageFile, 'utf8').then(text => standaloneExample(text, usageFile), error => { if (error.code === 'ENOENT') return demo; throw error })
       const component = exports.get(port.name)
       // The CLI tab shows the command for this install slug and the import path of the copied file.
       const sourcePath = component ? component.href.slice(packageSource.href.length) : ''
-      const installBlock = `<InstallationBlock import-name="${port.name}" install-slug="${entry.slug}"${sourcePath ? ` source-path="${sourcePath}"` : ''} />`
+      const installBlock = `<InstallationBlock import-name="${port.name}" install-slug="${entry.slug}"${publishedSlugs.has(entry.slug) ? '' : ' registry-only'}${sourcePath ? ` source-path="${sourcePath}"` : ''} />`
       const source = component ? await readFile(component, 'utf8') : demo
       const fileLabel = component ? fileURLToPath(component).split(/[\\/]/).pop() : `${port.name}.vue`
       imports.push(`import Demo${index} from '${prefix}examples/${entry.slug}.vue'`)
-      declarations.push(`const usage${index} = ${literal(demo.trim())}`, `const source${index} = ${literal(source.trim())}`)
+      declarations.push(`const usage${index} = ${literal(usage.trim())}`, `const source${index} = ${literal(source.trim())}`)
       const fallback = component ? fileURLToPath(component) : undefined
       const api = upstreamFile => {
         const {docs: apiDocsList, gaps} = apiDocs(upstreamFile, vueFileOf, fallback)

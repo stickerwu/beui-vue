@@ -1,0 +1,124 @@
+// Every sound the board and the section page list, in the order and with the keys of beui.dev's
+// components/previews/sounds/sound-list.ts.
+import type { Sound } from 'beui-vue'
+import {
+  bellSound,
+  bubbleSound,
+  burstSound,
+  buzzSound,
+  cameraSound,
+  checkSound,
+  chimeSound,
+  closeSound,
+  coinSound,
+  collapseSound,
+  connectSound,
+  copySound,
+  deleteSound,
+  disconnectSound,
+  dismissSound,
+  dockSound,
+  dropSound,
+  errorSound,
+  expandSound,
+  heartSound,
+  liftSound,
+  lockSound,
+  navigateSound,
+  notifySound,
+  openSound,
+  pingSound,
+  popSound,
+  pressSound,
+  receiveSound,
+  refreshSound,
+  revealSound,
+  selectSound,
+  sendSound,
+  shutterSound,
+  snapSound,
+  starSound,
+  successSound,
+  swipeSound,
+  switchSound,
+  tapSound,
+  tickSound,
+  timerSound,
+  toggleOffSound,
+  toggleOnSound,
+  trashSound,
+  typeSound,
+  unlockSound,
+  warningSound,
+  whisperSound,
+} from 'beui-vue'
+
+export interface SoundItem {
+  /** Registry slug of the sound's page. */
+  slug: string
+  name: string
+  /** Keyboard shortcut on the sound board. */
+  key?: string
+  /** Played in turn on each press; toggle alternates on and off. */
+  sounds: Sound[]
+}
+
+export const SOUND_ITEMS: SoundItem[] = [
+  // Numbers 1 to 0
+  { slug: 'tap-sound', name: 'Tap', key: '1', sounds: [tapSound] },
+  { slug: 'press-sound', name: 'Press', key: '2', sounds: [pressSound] },
+  { slug: 'type-sound', name: 'Type', key: '3', sounds: [typeSound] },
+  { slug: 'select-sound', name: 'Select', key: '4', sounds: [selectSound] },
+  { slug: 'toggle-sound', name: 'Toggle', key: '5', sounds: [toggleOnSound, toggleOffSound] },
+  { slug: 'open-sound', name: 'Open', key: '6', sounds: [openSound] },
+  { slug: 'close-sound', name: 'Close', key: '7', sounds: [closeSound] },
+  { slug: 'navigate-sound', name: 'Navigate', key: '8', sounds: [navigateSound] },
+  { slug: 'success-sound', name: 'Success', key: '9', sounds: [successSound] },
+  { slug: 'error-sound', name: 'Error', key: '0', sounds: [errorSound] },
+
+  // Letters Q to P
+  { slug: 'warning-sound', name: 'Warning', key: 'q', sounds: [warningSound] },
+  { slug: 'notify-sound', name: 'Notify', key: 'w', sounds: [notifySound] },
+  { slug: 'copy-sound', name: 'Copy', key: 'e', sounds: [copySound] },
+  { slug: 'delete-sound', name: 'Delete', key: 'r', sounds: [deleteSound] },
+  { slug: 'drop-sound', name: 'Drop', key: 't', sounds: [dropSound] },
+  { slug: 'tick-sound', name: 'Tick', key: 'y', sounds: [tickSound] },
+  { slug: 'shutter-sound', name: 'Shutter', key: 'u', sounds: [shutterSound] },
+  { slug: 'bell-sound', name: 'Bell', key: 'i', sounds: [bellSound] },
+  { slug: 'switch-sound', name: 'Switch', key: 'o', sounds: [switchSound] },
+  { slug: 'burst-sound', name: 'Burst', key: 'p', sounds: [burstSound] },
+
+  // Letters A to L
+  { slug: 'camera-sound', name: 'Camera', key: 'a', sounds: [cameraSound] },
+  { slug: 'lock-sound', name: 'Lock', key: 's', sounds: [lockSound] },
+  { slug: 'unlock-sound', name: 'Unlock', key: 'd', sounds: [unlockSound] },
+  { slug: 'coin-sound', name: 'Coin', key: 'f', sounds: [coinSound] },
+  { slug: 'chime-sound', name: 'Chime', key: 'g', sounds: [chimeSound] },
+  { slug: 'pop-sound', name: 'Pop', key: 'h', sounds: [popSound] },
+  { slug: 'trash-sound', name: 'Trash', key: 'j', sounds: [trashSound] },
+  { slug: 'heart-sound', name: 'Heart', key: 'k', sounds: [heartSound] },
+  { slug: 'buzz-sound', name: 'Buzz', key: 'l', sounds: [buzzSound] },
+
+  // Letters Z to M
+  { slug: 'swipe-sound', name: 'Swipe', key: 'z', sounds: [swipeSound] },
+  { slug: 'refresh-sound', name: 'Refresh', key: 'x', sounds: [refreshSound] },
+  { slug: 'snap-sound', name: 'Snap', key: 'c', sounds: [snapSound] },
+  { slug: 'bubble-sound', name: 'Bubble', key: 'v', sounds: [bubbleSound] },
+  { slug: 'expand-sound', name: 'Expand', key: 'b', sounds: [expandSound] },
+  { slug: 'collapse-sound', name: 'Collapse', key: 'n', sounds: [collapseSound] },
+  { slug: 'ping-sound', name: 'Ping', key: 'm', sounds: [pingSound] },
+
+  // Productivity & Interaction Pack
+  { slug: 'check-sound', name: 'Check', sounds: [checkSound] },
+  { slug: 'send-sound', name: 'Send', sounds: [sendSound] },
+  { slug: 'receive-sound', name: 'Receive', sounds: [receiveSound] },
+  { slug: 'star-sound', name: 'Star', sounds: [starSound] },
+  { slug: 'lift-sound', name: 'Lift', sounds: [liftSound] },
+  { slug: 'dock-sound', name: 'Dock', sounds: [dockSound] },
+  { slug: 'connect-sound', name: 'Connect', sounds: [connectSound] },
+  { slug: 'disconnect-sound', name: 'Disconnect', sounds: [disconnectSound] },
+  { slug: 'dismiss-sound', name: 'Dismiss', sounds: [dismissSound] },
+  { slug: 'reveal-sound', name: 'Reveal', sounds: [revealSound] },
+  { slug: 'timer-sound', name: 'Timer', sounds: [timerSound] },
+  { slug: 'whisper-sound', name: 'Whisper', sounds: [whisperSound] },
+]

@@ -8,7 +8,7 @@ import Icon from './Icon.vue'
 withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 const { isZh, t, href } = useLocale()
 const repository = 'https://github.com/stickerwu/beui-vue'
-const footerSections = computed(() => ['motion', 'blocks', 'agents', 'charts', 'casino'].flatMap((slug) => {
+const footerSections = computed(() => ['motion', 'blocks', 'agents', 'charts', 'micro-interactions', 'sounds', 'casino'].flatMap((slug) => {
   const found = sections.find((item) => item.slug === slug)
   if (!found) return []
   const section = localizeSection(found, isZh.value ? 'zh' : 'en')

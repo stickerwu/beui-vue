@@ -1,0 +1,11 @@
+{
+  "text-morph":{"name":"TextMorph","api":"默认插槽传入要显示的文字，文字变化时共有的字母滑到新位置，新字母逐个弹起，离开的字母下落淡出，宽度随之弹性过渡。"},
+  "copy-button":{"name":"CopyButton","api":"`value` 指定要复制的文字或返回文字的函数，`timeout` 设置“已复制”状态保持的毫秒数，`show-label` 显示 Copy / Copied 文字；写入剪贴板后触发 `@copy`。"},
+  "bookmark-button":{"name":"BookmarkButton","api":"`v-model:saved` 受控同步收藏状态，或用 `default-saved` 设初值；`show-label` 控制 Save / Saved 文字，`name` 用于无障碍名称“Save {name}”。"},
+  "follow-button":{"name":"FollowButton","api":"`v-model:following` 受控同步关注状态，或用 `default-following` 设初值；`name` 用于无障碍名称“Follow {name}”，支持悬停的设备上指向 Following 会显示 Unfollow。"},
+  "download-button":{"name":"DownloadButton","api":"`on-download` 接收 `report(progress)` 回调，按 0 到 1 汇报进度，返回 Promise 时等它结束；不传则自动演示填充。`labels` 覆盖文案。"},
+  "send-button":{"name":"SendButton","api":"`on-send` 执行发送，返回 Promise 时一直显示 Sending 直到结束，随后显示 Sent 并复位；`labels` 覆盖文案。"},
+  "refresh-button":{"name":"RefreshButton","api":"`on-refresh` 执行刷新，返回 Promise 时箭头持续旋转直到结束，随后落定并显示 Updated；`labels` 覆盖文案。"},
+  "message-status":{"name":"MessageStatus","api":"`status` 取 sending、sent、delivered 或 read，向前推进时徽标依次动画；`show-label` 在徽标旁显示状态文字，`labels` 覆盖文案。"},
+  "lock-toggle":{"name":"LockToggle","api":"`v-model:locked` 受控同步锁定状态，或用 `default-locked` 设初值（默认锁定）；`show-label` 控制 Locked / Unlocked 文字。"}
+}

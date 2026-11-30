@@ -1,0 +1,9 @@
+{
+  "like-button":{"name":"LikeButton","api":"`v-model:liked` 控制点赞状态（也可用 `defaultLiked` 做非受控初值），`count` 为其他人的点赞数，自己的点赞会叠加在上面并用 DigitSwap 滚动。点赞时爱心下沉回弹、填充从中心绽开并迸出一圈火花，取消时填充收回中心。`labels` 覆盖内置文案；支持 `disabled` 和原生 `@click`（可 `preventDefault` 取消）。"},
+  "upvote-button":{"name":"UpvoteButton","api":"`v-model:voted` 控制投票状态（`defaultVoted` 为非受控初值），`count` 为其他人的票数，自己的一票叠加在上面。`orientation` 选择 `vertical`（默认）或 `horizontal` 排布。投票时颜色自下而上填满、箭头从顶部射出，`+1` 飘走，数字滚动；取消则反向收回。`labels` 覆盖内置文案。"},
+  "add-to-cart":{"name":"AddToCart","api":"`v-model:quantity` 控制购物车数量（`defaultQuantity` 为非受控初值），0 时显示添加按钮，大于 0 时展开为减、数量、加的步进器。`max` 限制数量上限（默认 99），`disabled` 禁用，`morphWidth` 关闭后药丸宽度不再随内容变化。数量减到 1 时减号变为垃圾桶。`labels` 覆盖内置文案。"},
+  "notification-bell":{"name":"NotificationBell","api":"`v-model:count` 控制未读数（`defaultCount` 为非受控初值），`max` 超过后显示 `9+`。每来一条新通知铃铛摆动、波纹扩散，徽标弹出或弹跳并滚动数字；点击铃铛清零，徽标缩回并轻点一下头。`labels` 覆盖内置文案，支持原生 `@click`。"},
+  "star-rating":{"name":"StarRating","api":"`v-model` 控制评分（0 为未评分，`defaultValue` 为非受控初值），`max` 设置星数（默认 5），`size` 为星的像素大小，`readOnly` 只展示、`disabled` 禁用。语义为单选组：方向键、Home、End 在星之间移动并直接选中。新评分会沿星列扫过，星依次跳起并填色，选中的星带火花；调低则从右向左退色。`labels` 覆盖内置文案。"},
+  "poll-vote":{"name":"PollVote","api":"`options` 提供选项（`id`、`label`、`votes`），`v-model` 为当前投票的选项 id（未投为 `null`，`defaultValue` 为非受控初值）。点选后圆环填满并画出对勾，所选条先涨、其余条依次跟上，百分比与总票数数字滚动；改投时所有条一起移动。`labels` 覆盖内置文案，投票结果通过 `aria-live` 播报。"},
+  "reaction-picker":{"name":"ReactionPicker","api":"`v-model` 为所选表情 id（`null` 表示未选，`defaultValue` 为非受控初值），`reactions` 自定义表情（`id`、`label`、`icon`、`color`、`tint`、`tintText`），默认是赞、爱心、大笑、火焰和庆祝，`count` 为其他人的数量。点按钮从其中长出托盘，悬停表情时上浮并显示名称；选中的表情沿弧线飞到按钮上并迸出火花，再次点击同一个则取消。Esc 和点击外部关闭，方向键在托盘内移动。`labels` 覆盖内置文案。"}
+}

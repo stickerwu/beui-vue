@@ -17,5 +17,6 @@
   "reasoning-text": {"name":"ReasoningText","api":"`phrases`、`interval` 设定轮换文案，`variant` 支持 cascade、swap、scramble，`#indicator` 替换前导图标。"},
   "agent-progress": {"name":"AgentProgress","api":"`label` 标记活动，`initialSeconds` 初始化内部计时器，`running` 暂停或恢复，`elapsedSeconds` 切换为外部控制。"},
   "ai-sidebar": {"name":"AISidebar","api":"`defaultItems` 或 `v-model:items` 提供树，`v-model:active-id` 同步选择。支持方向键、F2 重命名、拖放和 Alt+Shift+方向键移动。`onMove`、`onRename` 可返回 Promise，失败时恢复原数据。"},
-  "chat-app": {"name":"ChatApp","api":"`#sidebar` 与默认插槽组成聊天外壳。插槽提供 `open`、`setOpen`，主内容另有 `toggle`。`sidebarWidth`、`collapseSidebarBelow` 控制停靠宽度，`v-model:open` 交给调用方管理。"}
+  "chat-app": {"name":"ChatApp","api":"`#sidebar` 与默认插槽组成聊天外壳。插槽提供 `open`、`setOpen`，主内容另有 `toggle`。`sidebarWidth`、`collapseSidebarBelow` 控制停靠宽度，`v-model:open` 交给调用方管理。"},
+  "voice-note": {"name":"VoiceNote","api":"录音由调用方负责：`@record-start` 时启动录音器，把 0 到 1 的电平以数值或 MotionValue 传给 `level`。丢弃按钮和 Escape 触发 `@discard`，发送触发 `@send`（时长毫秒）。`maxDuration` 到时自动发送，`disabled` 禁止开始录音，`labels` 替换文案。"}
 }

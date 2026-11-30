@@ -21,6 +21,9 @@ const route = useRoute()
 const { isZh, t, href } = useLocale()
 const locale = computed(() => (isZh.value ? 'zh' : 'en'))
 const isHome = computed(() => frontmatter.value.layout === 'home')
+// Galleries drop both sidebars so their content runs the full width, and end with the
+// landing's footer (upstream FULL_WIDTH_PAGES in components/app/chrome/site-frame.tsx).
+const isGallery = computed(() => ['micro-interactions', 'sounds'].includes(frontmatter.value.categoryPage))
 const currentPage = computed(() => {
   const found = findPage(route.path)
   return found ? localizePage(found, locale.value) : undefined
@@ -69,6 +72,10 @@ ${location.href}`
   <SiteHeader />
   <main v-if="isHome" id="main-content" tabindex="-1">
     <HomePage />
+    <SiteFooter />
+  </main>
+  <main v-else-if="isGallery" id="main-content" class="beui-gallery-main" tabindex="-1">
+    <CategoryPage :category="frontmatter.categoryPage" />
     <SiteFooter />
   </main>
   <div v-else class="beui-docs-layout">

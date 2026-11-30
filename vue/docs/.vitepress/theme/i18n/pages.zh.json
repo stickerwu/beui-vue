@@ -486,5 +486,297 @@
   "not-found": {
     "title": "404 / Not Found",
     "description": "五种风格的 404 页面动画：故障乱码、磁吸数字、光标聚光、扇形展开的卡片堆和打字机终端。"
+  },
+  "delete-button": {
+    "title": "Delete Button",
+    "description": "先确认再删除的垃圾桶按钮：垃圾桶展开为叉和对勾，确认后显示加载圈，再画出对勾并显示“已删除”，随后恢复原样。胶囊宽度随每一步弹性变化。"
+  },
+  "share-button": {
+    "title": "Share Button",
+    "description": "圆形分享按钮，把各个操作沿弧线依次弹出，悬停时显示名称，选中后变为对勾。每个操作做什么由你决定。"
+  },
+  "mute-toggle": {
+    "title": "Mute Toggle",
+    "description": "静音时扬声器回弹，声波向内折叠，再被一道斜线切开；取消静音时声波重新弹出，并泛起一圈涟漪。"
+  },
+  "status-icon": {
+    "title": "Status Icon",
+    "description": "状态图标在状态之间形变而不是替换：同步时呼吸的圆弧不停旋转，完成后圆弧扫过并闭合成圆环，再填充为绿色、琥珀色或红色，白色的对勾、感叹号或叉随之画出。"
+  },
+  "confetti": {
+    "title": "Confetti",
+    "description": "成功时刻的彩纸，像 toast 一样调用：在任何处理函数里调用 confetti()，就从按钮或某个坐标抛出一阵彩纸。只有彩纸在空中时才存在一块画布。"
+  },
+  "click-burst": {
+    "title": "Click Burst",
+    "description": "包裹任意可点击的元素，每次点击都从点击位置迸出一小束星星和圆点，为勾选、点赞或收藏添一点愉悦感。"
+  },
+  "like-button": {
+    "title": "Like Button",
+    "description": "点赞时爱心弹起、迸出一圈火花并滚动计数，取消时安静地收回。"
+  },
+  "upvote-button": {
+    "title": "Upvote Button",
+    "description": "投票时颜色自下而上填满，箭头从顶部射出，+1 飘走，计数向上滚动。"
+  },
+  "add-to-cart": {
+    "title": "Add to Cart",
+    "description": "加入购物车按钮会变形为数量步进器：胶囊随内容伸缩，减号和加号从中间展开，数量滚动变化。"
+  },
+  "notification-bell": {
+    "title": "Notification Bell",
+    "description": "铃铛从顶部摆动，带出波纹和滞后的铃舌；徽标从肩部弹出，每来一条新通知就跳一下，读完后收回。"
+  },
+  "star-rating": {
+    "title": "Star Rating",
+    "description": "新评分会沿星列扫过：星星依次跳起并填色，选中的那颗迸出火花，调低时从右向左退色。"
+  },
+  "poll-vote": {
+    "title": "Poll Vote",
+    "description": "一点即投的投票：你选的圆环填满并画出对勾，你的进度条带着其余条依次涨到各自占比，百分比和总票数随之滚动。"
+  },
+  "reaction-picker": {
+    "title": "Reaction Picker",
+    "description": "表情回应按钮，彩色托盘从按钮里长出；选中的表情沿弧线飞回按钮，按钮接住时迸出火花，计数滚动。"
+  },
+  "text-morph": {
+    "title": "Text Morph",
+    "description": "在两段文字之间变形：共有的字母滑到新位置，新字母逐个弹起，离开的字母下落淡出，适合按钮状态文字。"
+  },
+  "copy-button": {
+    "title": "Copy Button",
+    "description": "复制文字并给出确认：按钮着色，图标模糊切换成描边绘出的对勾，Copy 逐字母变成 Copied。"
+  },
+  "bookmark-button": {
+    "title": "Bookmark Button",
+    "description": "收藏切换按钮：实心书签从上方落入图标，切出对勾，标签从 Save 变成 Saved。"
+  },
+  "follow-button": {
+    "title": "Follow Button",
+    "description": "分三拍完成关注：胶囊收成带加载圈的圆，对勾自行绘出，再展开成 Following。"
+  },
+  "download-button": {
+    "title": "Download Button",
+    "description": "整个按钮就是进度条：颜色带着流动条纹扫过，填充经过处文字变白，完成后收成圆形对勾徽标。"
+  },
+  "send-button": {
+    "title": "Send Button",
+    "description": "看得见的发送：纸飞机蓄力后带着尾迹起飞，发送中圆点跳动，对勾弹出，随后纸飞机绕回来。"
+  },
+  "refresh-button": {
+    "title": "Refresh Button",
+    "description": "箭头先回拉，再加速转成呼吸的加载弧，最后滑行停正并交给对勾，Refresh 变成 Updated。"
+  },
+  "message-status": {
+    "title": "Message Status",
+    "description": "聊天消息的送达徽标：进度环闭合成对勾徽标，第二枚徽标从后方滑出，已读时两枚都填充强调色。"
+  },
+  "lock-toggle": {
+    "title": "Lock Toggle",
+    "description": "挂锁切换：锁梁带着一记敲击落下，锁身填实、钥匙转动；解锁时锁梁弹起并转开。"
+  },
+  "wave-reveal": {
+    "title": "Wave Reveal",
+    "description": "一轮彩色波浪把一屏带进下一屏：卡片向按下的按钮收紧，波浪从那里出发，途经之处弯折画面，颜色在边缘停留。起点可选纵向、横向或中心；开启减少动态效果时改为淡入切换。"
+  },
+  "voice-note": {
+    "title": "Voice Note",
+    "description": "麦克风按钮展开为录音条，带计时、实时波形、丢弃与发送。录音由调用方负责：开始录音时触发 record-start，并通过 level 传入 0 到 1 的电平。发送或丢弃后录音条折回麦克风。"
+  },
+  "sound-kit": {
+    "title": "Sound Kit",
+    "description": "一次安装全部 beUI 音效，附带 useSound 组合式函数，以及用于全局音量与静音的 SoundProvider。"
+  },
+  "tap-sound": {
+    "title": "Tap Sound",
+    "description": "指尖敲在玻璃上的声音：清脆的接触声、轻微的玻璃回响和柔和的闷响，适合点按与普通点击。"
+  },
+  "press-sound": {
+    "title": "Press Sound",
+    "description": "实体按钮的声音：开关咔哒声叠加柔和的闷响和一点外壳回响，适合按钮。"
+  },
+  "type-sound": {
+    "title": "Type Sound",
+    "description": "键盘敲击声：咔哒、弹簧和柔和的闷响，每次音高略有随机，适合文本框、搜索和聊天输入。"
+  },
+  "select-sound": {
+    "title": "Select Sound",
+    "description": "清脆的定位声，像旋钮卡进凹槽，适合标签页、分段控件和菜单选项。"
+  },
+  "toggle-sound": {
+    "title": "Toggle Sound",
+    "description": "像真实开关一样的两段式咔哒声：打开时上扬，关闭时下落，适合开关和复选框。"
+  },
+  "open-sound": {
+    "title": "Open Sound",
+    "description": "轻柔上扬的呼啸声，最后落在一声轻触玻璃的声音上，适合菜单、弹出层和对话框打开。"
+  },
+  "close-sound": {
+    "title": "Close Sound",
+    "description": "下落的呼啸声，比打开音稍快，以一声轻点收尾，适合各种关闭操作。"
+  },
+  "navigate-sound": {
+    "title": "Navigate Sound",
+    "description": "轻快通透的滑动声，像一页纸从手下划过，适合页面、步骤和幻灯片之间的切换。"
+  },
+  "success-sound": {
+    "title": "Success Sound",
+    "description": "木质音条上两声柔和的槌音，上行五度，适合保存或完成的操作。"
+  },
+  "error-sound": {
+    "title": "Error Sound",
+    "description": "两声低沉的木质敲击，音高下落，各带一点柔和的拍音，适合失败的操作。"
+  },
+  "warning-sound": {
+    "title": "Warning Sound",
+    "description": "小玻璃块上均匀的两下轻敲，提醒用户留意，适合需要看一眼的提示。"
+  },
+  "notify-sound": {
+    "title": "Notify Sound",
+    "description": "一声小铃被敲响，带缓慢的闪烁余音，适合新消息或 Toast。"
+  },
+  "copy-sound": {
+    "title": "Copy Sound",
+    "description": "两下快速上行的玻璃嘀嗒声，适合复制到剪贴板。"
+  },
+  "delete-sound": {
+    "title": "Delete Sound",
+    "description": "一声短促的纸张揉皱声并迅速落下，适合移除或丢弃条目。"
+  },
+  "drop-sound": {
+    "title": "Drop Sound",
+    "description": "一声柔和的闷响带一点轻弹，适合把拖动的条目放到位。"
+  },
+  "tick-sound": {
+    "title": "Tick Sound",
+    "description": "极小的干脆金属嘀嗒声，适合计数器、滑块、选择器和加载步骤。"
+  },
+  "bell-sound": {
+    "title": "Bell Sound",
+    "description": "带丰富自然泛音的铜铃共鸣声，适合闹钟、计时器和提醒。"
+  },
+  "bubble-sound": {
+    "title": "Bubble Sound",
+    "description": "圆润的水滴冒泡声，适合聊天气泡、表情回应和评论。"
+  },
+  "burst-sound": {
+    "title": "Burst Sound",
+    "description": "庆祝感的三连爆裂闪烁声，适合奖励、彩带庆祝和升级。"
+  },
+  "buzz-sound": {
+    "title": "Buzz Sound",
+    "description": "短促低沉的触感嗡鸣，适合被拒绝的输入、校验错误或碰到边界。"
+  },
+  "camera-sound": {
+    "title": "Camera Sound",
+    "description": "两段式机械快门声：先是反光镜翻起的咔嗒，再是后帘的一击。"
+  },
+  "check-sound": {
+    "title": "Check Sound",
+    "description": "清脆的触感划勾声，加一声温暖上扬的敲击，适合勾选任务。"
+  },
+  "chime-sound": {
+    "title": "Chime Sound",
+    "description": "调音铃上的三音上行琶音，适合里程碑和完成提示。"
+  },
+  "coin-sound": {
+    "title": "Coin Sound",
+    "description": "明亮的金属硬币声，高音的接触声后跟着悠长的泛音。"
+  },
+  "collapse-sound": {
+    "title": "Collapse Sound",
+    "description": "向内折叠的音色，落在一声轻点上，适合收起面板和关闭抽屉。"
+  },
+  "connect-sound": {
+    "title": "Connect Sound",
+    "description": "积极的两步连接和弦，适合连接集成、钱包和设备。"
+  },
+  "disconnect-sound": {
+    "title": "Disconnect Sound",
+    "description": "轻柔下行的释放声，适合取消关联账号或断开设备。"
+  },
+  "dismiss-sound": {
+    "title": "Dismiss Sound",
+    "description": "快速而通透的一拂，随即落下，适合关闭 Toast 和通知。"
+  },
+  "dock-sound": {
+    "title": "Dock Sound",
+    "description": "带缓冲的磁吸停靠闷响，适合固定侧边栏和最小化窗口。"
+  },
+  "expand-sound": {
+    "title": "Expand Sound",
+    "description": "向外绽开的柔和呼啸声，适合展开手风琴、卡片和面板。"
+  },
+  "heart-sound": {
+    "title": "Heart Sound",
+    "description": "温暖的两拍声学脉动，适合点赞、收藏和书签。"
+  },
+  "lift-sound": {
+    "title": "Lift Sound",
+    "description": "轻柔的拾起咔哒声，带上扬的共鸣，适合拿起或开始拖动条目。"
+  },
+  "lock-sound": {
+    "title": "Lock Sound",
+    "description": "结实的机械锁扣咬合，带锁芯咔哒声和低沉的锁体闷响。"
+  },
+  "ping-sound": {
+    "title": "Ping Sound",
+    "description": "纯净、高亢的水晶铃声，适合提及、徽标和实时活动提醒。"
+  },
+  "pop-sound": {
+    "title": "Pop Sound",
+    "description": "圆润的气泡声，音高迅速上扬，适合标签、徽标和通知。"
+  },
+  "receive-sound": {
+    "title": "Receive Sound",
+    "description": "两声轻柔下行的槌音，适合收到的聊天消息和回复。"
+  },
+  "refresh-sound": {
+    "title": "Refresh Sound",
+    "description": "带弹性的上行旋转声，以一声轻柔的释放铃音收尾，适合下拉刷新和信息流更新。"
+  },
+  "reveal-sound": {
+    "title": "Reveal Sound",
+    "description": "柔和上行、玻璃质感的一扬，适合显示隐藏内容、密码和密钥。"
+  },
+  "send-sound": {
+    "title": "Send Sound",
+    "description": "上行的通透呼啸声，以干净的释放轻点收尾，适合发送消息和邮件。"
+  },
+  "shutter-sound": {
+    "title": "Shutter Sound",
+    "description": "快速的机械光圈叶片咔嗒声，带金属机身回响，适合拍照。"
+  },
+  "snap-sound": {
+    "title": "Snap Sound",
+    "description": "锐利的机械锁扣咔嗒声，适合磁吸、网格吸附和停靠到位。"
+  },
+  "star-sound": {
+    "title": "Star Sound",
+    "description": "明亮的水晶般闪烁铃声，适合标星仓库和书签。"
+  },
+  "swipe-sound": {
+    "title": "Swipe Sound",
+    "description": "通透的呼啸声，带细微的摩擦接触感，适合手势滑动、轮播和翻页。"
+  },
+  "switch-sound": {
+    "title": "Switch Sound",
+    "description": "有触感的硬件摇臂开关声，带双重微咔嗒，适合切换开关。"
+  },
+  "timer-sound": {
+    "title": "Timer Sound",
+    "description": "干燥空洞的木鱼脉冲声，适合倒计时、节拍器和轮次计数。"
+  },
+  "trash-sound": {
+    "title": "Trash Sound",
+    "description": "空洞的木金属坠落声，带一小段质感沙沙声，适合丢弃条目。"
+  },
+  "unlock-sound": {
+    "title": "Unlock Sound",
+    "description": "两下快速上行的金属咔嗒声，像锁芯弹开，适合解锁。"
+  },
+  "whisper-sound": {
+    "title": "Whisper Sound",
+    "description": "极轻的声学吐气声，适合悬停提示、Tooltip 和小徽标。"
   }
 }

@@ -9,5 +9,6 @@
   "scroll-progress": {"name":"ScrollProgress","api":"`variant` 选择 `bar` 或 `circle`。默认跟踪页面，使用 `container` 指定滚动元素或 `progress` 传入 0 到 1 的数值或 MotionValue。支持 `spring`、`fixed`、`height`、`size` 和 `thickness`。"},
   "parallax": {"name":"Parallax","api":"默认插槽随滚动偏移。`speed` 可为负数，`axis` 选择 `x` 或 `y`，`container` 指定滚动区域，`spring` 控制平滑跟随。"},
   "scroll-to": {"name":"ScrollTo","api":"`to` 接收选择器、元素或像素位置。`container` 指定滚动区域，`offset` 留出固定栏空间，`duration` 指定秒数。默认插槽为按钮内容。"},
-  "thinking-shimmer": {"name":"ThinkingShimmer","api":"默认插槽或 `labels.thinking` 定制思考提示，默认 `duration` 为 1.8 秒，`paused` 可暂停。"}
+  "thinking-shimmer": {"name":"ThinkingShimmer","api":"默认插槽或 `labels.thinking` 定制思考提示，默认 `duration` 为 1.8 秒，`paused` 可暂停。"},
+  "wave-reveal": {"name":"WaveReveal","api":"默认插槽是第一屏，`#revealedContent` 是新屏。切换 `revealed` 播放波浪，切回时反向再播一次。`type` 选 vertical、horizontal 或 center，`sourceRef` 指定波浪起点，`duration`、`colors`、`distortion` 调整效果，每次结束触发 `@reveal-complete`。"}
 }

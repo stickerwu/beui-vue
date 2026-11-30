@@ -9,9 +9,7 @@
 // add a short, low body under a thump, never a melody, so nothing reads as
 // a synth.
 
-// One AudioContext per shelf. Browsers cap concurrent contexts, and it is
-// created on first use, so a silent shelf never touches Web Audio.
-type Output = { master: GainNode; white: AudioBuffer; friction: AudioBuffer }
+import { getAudioContext, playerGain, retainAudioContext } from '../core/audio-context'
 
 const MASTER_GAIN = 0.2
 // Running the pointer quickly along the spines riffles them, but not faster
@@ -24,19 +22,11 @@ const LAND_AT = 0.2
 // seats the book about here.
 const SEAT_AT = 0.22
 
-let output: Output | null = null
-let context: AudioContext | null = null
+type Output = { master: GainNode; white: AudioBuffer; friction: AudioBuffer }
 
-function getContext(): AudioContext | null {
-  if (!context) {
-    if (typeof window === 'undefined') return null
-    const Ctor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!Ctor) return null
-    context = new Ctor()
-  }
-  if (context.state === 'suspended') void context.resume().catch(() => undefined)
-  return context
-}
+// The context is shared page-wide (core/audio-context.ts). The noise buffers belong to it, so they
+// are rebuilt if it was closed and recreated.
+const buffers = new WeakMap<AudioContext, Omit<Output, 'master'>>()
 
 function whiteNoise(ctx: AudioContext, seconds: number) {
   const length = Math.ceil(ctx.sampleRate * seconds)
@@ -67,15 +57,14 @@ function frictionNoise(ctx: AudioContext, seconds: number) {
 }
 
 function ensureOutput() {
-  const ctx = getContext()
+  const ctx = getAudioContext()
   if (!ctx) return null
-  if (output?.master.context !== ctx) {
-    const master = ctx.createGain()
-    master.gain.value = MASTER_GAIN
-    master.connect(ctx.destination)
-    output = { master, white: whiteNoise(ctx, 0.5), friction: frictionNoise(ctx, 0.6) }
+  let noise = buffers.get(ctx)
+  if (!noise) {
+    noise = { white: whiteNoise(ctx, 0.5), friction: frictionNoise(ctx, 0.6) }
+    buffers.set(ctx, noise)
   }
-  return { ctx, ...output }
+  return { ctx, master: playerGain(ctx, 'book', MASTER_GAIN), ...noise }
 }
 
 /**
@@ -151,8 +140,12 @@ export interface BookSounds {
   dispose: () => void
 }
 
-/** Lazily-initialized bookshelf sounds. Nothing is created until the first call. */
+/**
+ * Lazily-initialized bookshelf sounds on the page's shared AudioContext. Nothing is created until
+ * the first call. Safe during SSR and without Web Audio: every call becomes a silent no-op.
+ */
 export function createBookSounds(): BookSounds {
+  const release = retainAudioContext()
   let disposed = false
   let lastTap = Number.NEGATIVE_INFINITY
   const live = () => (disposed ? null : ensureOutput())
@@ -200,11 +193,7 @@ export function createBookSounds(): BookSounds {
     dispose() {
       if (disposed) return
       disposed = true
-      output = null
-      if (context) {
-        void context.close().catch(() => undefined)
-        context = null
-      }
+      release()
     },
   }
 }

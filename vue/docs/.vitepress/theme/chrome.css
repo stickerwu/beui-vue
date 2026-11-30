@@ -863,6 +863,14 @@
   color: var(--foreground);
 }
 
+/* Seven section links since Interactions and Sounds joined: tighter links until the header
+   has room for the full padding. */
+@media (max-width: 1439px) {
+  .beui-header-nav a {
+    padding-inline: 8px;
+  }
+}
+
 @media (max-width: 1399px) {
   .beui-header-guide {
     display: none;

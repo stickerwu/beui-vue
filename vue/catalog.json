@@ -1,80 +1,6 @@
 {
   "baseline": "321394f86e9757b3f5a0166313bd11cce2021b92",
-  "pending": [
-    "wave-reveal",
-    "like-button",
-    "bookmark-button",
-    "upvote-button",
-    "copy-button",
-    "text-morph",
-    "follow-button",
-    "star-rating",
-    "add-to-cart",
-    "delete-button",
-    "download-button",
-    "send-button",
-    "refresh-button",
-    "message-status",
-    "notification-bell",
-    "reaction-picker",
-    "share-button",
-    "mute-toggle",
-    "lock-toggle",
-    "poll-vote",
-    "status-icon",
-    "confetti",
-    "click-burst",
-    "sound-kit",
-    "tap-sound",
-    "press-sound",
-    "type-sound",
-    "select-sound",
-    "toggle-sound",
-    "open-sound",
-    "close-sound",
-    "navigate-sound",
-    "success-sound",
-    "error-sound",
-    "warning-sound",
-    "notify-sound",
-    "copy-sound",
-    "delete-sound",
-    "drop-sound",
-    "tick-sound",
-    "bell-sound",
-    "bubble-sound",
-    "burst-sound",
-    "buzz-sound",
-    "camera-sound",
-    "check-sound",
-    "chime-sound",
-    "coin-sound",
-    "collapse-sound",
-    "connect-sound",
-    "disconnect-sound",
-    "dismiss-sound",
-    "dock-sound",
-    "expand-sound",
-    "heart-sound",
-    "lift-sound",
-    "lock-sound",
-    "ping-sound",
-    "pop-sound",
-    "receive-sound",
-    "refresh-sound",
-    "reveal-sound",
-    "send-sound",
-    "shutter-sound",
-    "snap-sound",
-    "star-sound",
-    "swipe-sound",
-    "switch-sound",
-    "timer-sound",
-    "trash-sound",
-    "unlock-sound",
-    "whisper-sound",
-    "voice-note"
-  ],
+  "pending": [],
   "entries": [
     {
       "slug": "bookshelf",
@@ -891,6 +817,15 @@
       "examples": []
     },
     {
+      "slug": "wave-reveal",
+      "category": "motion",
+      "title": "Wave Reveal",
+      "page": "https://beui.dev/components/motion/wave-reveal",
+      "source": "components/motion/wave-reveal.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
       "slug": "bouncy-accordion",
       "category": "motion",
       "title": "Bouncy Accordion",
@@ -1494,11 +1429,659 @@
       "examples": []
     },
     {
+      "slug": "like-button",
+      "category": "micro-interactions",
+      "title": "Like Button",
+      "page": "https://beui.dev/micro-interactions/like-button",
+      "source": "components/motion/like-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "bookmark-button",
+      "category": "micro-interactions",
+      "title": "Bookmark Button",
+      "page": "https://beui.dev/micro-interactions/bookmark-button",
+      "source": "components/motion/bookmark-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "upvote-button",
+      "category": "micro-interactions",
+      "title": "Upvote Button",
+      "page": "https://beui.dev/micro-interactions/upvote-button",
+      "source": "components/motion/upvote-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "copy-button",
+      "category": "micro-interactions",
+      "title": "Copy Button",
+      "page": "https://beui.dev/micro-interactions/copy-button",
+      "source": "components/motion/copy-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "text-morph",
+      "category": "micro-interactions",
+      "title": "Text Morph",
+      "page": "https://beui.dev/micro-interactions/text-morph",
+      "source": "components/motion/text-morph.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "follow-button",
+      "category": "micro-interactions",
+      "title": "Follow Button",
+      "page": "https://beui.dev/micro-interactions/follow-button",
+      "source": "components/motion/follow-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "star-rating",
+      "category": "micro-interactions",
+      "title": "Star Rating",
+      "page": "https://beui.dev/micro-interactions/star-rating",
+      "source": "components/motion/star-rating.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "add-to-cart",
+      "category": "micro-interactions",
+      "title": "Add to Cart",
+      "page": "https://beui.dev/micro-interactions/add-to-cart",
+      "source": "components/motion/add-to-cart.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "delete-button",
+      "category": "micro-interactions",
+      "title": "Delete Button",
+      "page": "https://beui.dev/micro-interactions/delete-button",
+      "source": "components/motion/delete-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "download-button",
+      "category": "micro-interactions",
+      "title": "Download Button",
+      "page": "https://beui.dev/micro-interactions/download-button",
+      "source": "components/motion/download-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "send-button",
+      "category": "micro-interactions",
+      "title": "Send Button",
+      "page": "https://beui.dev/micro-interactions/send-button",
+      "source": "components/motion/send-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "refresh-button",
+      "category": "micro-interactions",
+      "title": "Refresh Button",
+      "page": "https://beui.dev/micro-interactions/refresh-button",
+      "source": "components/motion/refresh-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "message-status",
+      "category": "micro-interactions",
+      "title": "Message Status",
+      "page": "https://beui.dev/micro-interactions/message-status",
+      "source": "components/motion/message-status.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "notification-bell",
+      "category": "micro-interactions",
+      "title": "Notification Bell",
+      "page": "https://beui.dev/micro-interactions/notification-bell",
+      "source": "components/motion/notification-bell.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "reaction-picker",
+      "category": "micro-interactions",
+      "title": "Reaction Picker",
+      "page": "https://beui.dev/micro-interactions/reaction-picker",
+      "source": "components/motion/reaction-picker.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "share-button",
+      "category": "micro-interactions",
+      "title": "Share Button",
+      "page": "https://beui.dev/micro-interactions/share-button",
+      "source": "components/motion/share-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "mute-toggle",
+      "category": "micro-interactions",
+      "title": "Mute Toggle",
+      "page": "https://beui.dev/micro-interactions/mute-toggle",
+      "source": "components/motion/mute-toggle.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "lock-toggle",
+      "category": "micro-interactions",
+      "title": "Lock Toggle",
+      "page": "https://beui.dev/micro-interactions/lock-toggle",
+      "source": "components/motion/lock-toggle.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "poll-vote",
+      "category": "micro-interactions",
+      "title": "Poll Vote",
+      "page": "https://beui.dev/micro-interactions/poll-vote",
+      "source": "components/motion/poll-vote.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "status-icon",
+      "category": "micro-interactions",
+      "title": "Status Icon",
+      "page": "https://beui.dev/micro-interactions/status-icon",
+      "source": "components/motion/status-icon.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "confetti",
+      "category": "micro-interactions",
+      "title": "Confetti",
+      "page": "https://beui.dev/micro-interactions/confetti",
+      "source": "components/motion/confetti.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "click-burst",
+      "category": "micro-interactions",
+      "title": "Click Burst",
+      "page": "https://beui.dev/micro-interactions/click-burst",
+      "source": "components/motion/click-burst.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "sound-kit",
+      "category": "sounds",
+      "title": "Sound Kit",
+      "page": "https://beui.dev/sounds/sound-kit",
+      "source": "lib/sounds/index.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "tap-sound",
+      "category": "sounds",
+      "title": "Tap Sound",
+      "page": "https://beui.dev/sounds/tap-sound",
+      "source": "lib/sounds/tap.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "press-sound",
+      "category": "sounds",
+      "title": "Press Sound",
+      "page": "https://beui.dev/sounds/press-sound",
+      "source": "lib/sounds/press.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "type-sound",
+      "category": "sounds",
+      "title": "Type Sound",
+      "page": "https://beui.dev/sounds/type-sound",
+      "source": "lib/sounds/type.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "select-sound",
+      "category": "sounds",
+      "title": "Select Sound",
+      "page": "https://beui.dev/sounds/select-sound",
+      "source": "lib/sounds/select.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "toggle-sound",
+      "category": "sounds",
+      "title": "Toggle Sound",
+      "page": "https://beui.dev/sounds/toggle-sound",
+      "source": "lib/sounds/toggle.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "open-sound",
+      "category": "sounds",
+      "title": "Open Sound",
+      "page": "https://beui.dev/sounds/open-sound",
+      "source": "lib/sounds/open.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "close-sound",
+      "category": "sounds",
+      "title": "Close Sound",
+      "page": "https://beui.dev/sounds/close-sound",
+      "source": "lib/sounds/close.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "navigate-sound",
+      "category": "sounds",
+      "title": "Navigate Sound",
+      "page": "https://beui.dev/sounds/navigate-sound",
+      "source": "lib/sounds/navigate.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "success-sound",
+      "category": "sounds",
+      "title": "Success Sound",
+      "page": "https://beui.dev/sounds/success-sound",
+      "source": "lib/sounds/success.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "error-sound",
+      "category": "sounds",
+      "title": "Error Sound",
+      "page": "https://beui.dev/sounds/error-sound",
+      "source": "lib/sounds/error.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "warning-sound",
+      "category": "sounds",
+      "title": "Warning Sound",
+      "page": "https://beui.dev/sounds/warning-sound",
+      "source": "lib/sounds/warning.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "notify-sound",
+      "category": "sounds",
+      "title": "Notify Sound",
+      "page": "https://beui.dev/sounds/notify-sound",
+      "source": "lib/sounds/notify.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "copy-sound",
+      "category": "sounds",
+      "title": "Copy Sound",
+      "page": "https://beui.dev/sounds/copy-sound",
+      "source": "lib/sounds/copy.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "delete-sound",
+      "category": "sounds",
+      "title": "Delete Sound",
+      "page": "https://beui.dev/sounds/delete-sound",
+      "source": "lib/sounds/delete.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "drop-sound",
+      "category": "sounds",
+      "title": "Drop Sound",
+      "page": "https://beui.dev/sounds/drop-sound",
+      "source": "lib/sounds/drop.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "tick-sound",
+      "category": "sounds",
+      "title": "Tick Sound",
+      "page": "https://beui.dev/sounds/tick-sound",
+      "source": "lib/sounds/tick.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "bell-sound",
+      "category": "sounds",
+      "title": "Bell Sound",
+      "page": "https://beui.dev/sounds/bell-sound",
+      "source": "lib/sounds/bell.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "bubble-sound",
+      "category": "sounds",
+      "title": "Bubble Sound",
+      "page": "https://beui.dev/sounds/bubble-sound",
+      "source": "lib/sounds/bubble.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "burst-sound",
+      "category": "sounds",
+      "title": "Burst Sound",
+      "page": "https://beui.dev/sounds/burst-sound",
+      "source": "lib/sounds/burst.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "buzz-sound",
+      "category": "sounds",
+      "title": "Buzz Sound",
+      "page": "https://beui.dev/sounds/buzz-sound",
+      "source": "lib/sounds/buzz.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "camera-sound",
+      "category": "sounds",
+      "title": "Camera Sound",
+      "page": "https://beui.dev/sounds/camera-sound",
+      "source": "lib/sounds/camera.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "check-sound",
+      "category": "sounds",
+      "title": "Check Sound",
+      "page": "https://beui.dev/sounds/check-sound",
+      "source": "lib/sounds/check.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "chime-sound",
+      "category": "sounds",
+      "title": "Chime Sound",
+      "page": "https://beui.dev/sounds/chime-sound",
+      "source": "lib/sounds/chime.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "coin-sound",
+      "category": "sounds",
+      "title": "Coin Sound",
+      "page": "https://beui.dev/sounds/coin-sound",
+      "source": "lib/sounds/coin.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "collapse-sound",
+      "category": "sounds",
+      "title": "Collapse Sound",
+      "page": "https://beui.dev/sounds/collapse-sound",
+      "source": "lib/sounds/collapse.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "connect-sound",
+      "category": "sounds",
+      "title": "Connect Sound",
+      "page": "https://beui.dev/sounds/connect-sound",
+      "source": "lib/sounds/connect.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "disconnect-sound",
+      "category": "sounds",
+      "title": "Disconnect Sound",
+      "page": "https://beui.dev/sounds/disconnect-sound",
+      "source": "lib/sounds/disconnect.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "dismiss-sound",
+      "category": "sounds",
+      "title": "Dismiss Sound",
+      "page": "https://beui.dev/sounds/dismiss-sound",
+      "source": "lib/sounds/dismiss.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "dock-sound",
+      "category": "sounds",
+      "title": "Dock Sound",
+      "page": "https://beui.dev/sounds/dock-sound",
+      "source": "lib/sounds/dock.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "expand-sound",
+      "category": "sounds",
+      "title": "Expand Sound",
+      "page": "https://beui.dev/sounds/expand-sound",
+      "source": "lib/sounds/expand.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "heart-sound",
+      "category": "sounds",
+      "title": "Heart Sound",
+      "page": "https://beui.dev/sounds/heart-sound",
+      "source": "lib/sounds/heart.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "lift-sound",
+      "category": "sounds",
+      "title": "Lift Sound",
+      "page": "https://beui.dev/sounds/lift-sound",
+      "source": "lib/sounds/lift.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "lock-sound",
+      "category": "sounds",
+      "title": "Lock Sound",
+      "page": "https://beui.dev/sounds/lock-sound",
+      "source": "lib/sounds/lock.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "ping-sound",
+      "category": "sounds",
+      "title": "Ping Sound",
+      "page": "https://beui.dev/sounds/ping-sound",
+      "source": "lib/sounds/ping.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "pop-sound",
+      "category": "sounds",
+      "title": "Pop Sound",
+      "page": "https://beui.dev/sounds/pop-sound",
+      "source": "lib/sounds/pop.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "receive-sound",
+      "category": "sounds",
+      "title": "Receive Sound",
+      "page": "https://beui.dev/sounds/receive-sound",
+      "source": "lib/sounds/receive.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "refresh-sound",
+      "category": "sounds",
+      "title": "Refresh Sound",
+      "page": "https://beui.dev/sounds/refresh-sound",
+      "source": "lib/sounds/refresh.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "reveal-sound",
+      "category": "sounds",
+      "title": "Reveal Sound",
+      "page": "https://beui.dev/sounds/reveal-sound",
+      "source": "lib/sounds/reveal.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "send-sound",
+      "category": "sounds",
+      "title": "Send Sound",
+      "page": "https://beui.dev/sounds/send-sound",
+      "source": "lib/sounds/send.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "shutter-sound",
+      "category": "sounds",
+      "title": "Shutter Sound",
+      "page": "https://beui.dev/sounds/shutter-sound",
+      "source": "lib/sounds/shutter.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "snap-sound",
+      "category": "sounds",
+      "title": "Snap Sound",
+      "page": "https://beui.dev/sounds/snap-sound",
+      "source": "lib/sounds/snap.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "star-sound",
+      "category": "sounds",
+      "title": "Star Sound",
+      "page": "https://beui.dev/sounds/star-sound",
+      "source": "lib/sounds/star.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "swipe-sound",
+      "category": "sounds",
+      "title": "Swipe Sound",
+      "page": "https://beui.dev/sounds/swipe-sound",
+      "source": "lib/sounds/swipe.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "switch-sound",
+      "category": "sounds",
+      "title": "Switch Sound",
+      "page": "https://beui.dev/sounds/switch-sound",
+      "source": "lib/sounds/switch.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "timer-sound",
+      "category": "sounds",
+      "title": "Timer Sound",
+      "page": "https://beui.dev/sounds/timer-sound",
+      "source": "lib/sounds/timer.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "trash-sound",
+      "category": "sounds",
+      "title": "Trash Sound",
+      "page": "https://beui.dev/sounds/trash-sound",
+      "source": "lib/sounds/trash.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "unlock-sound",
+      "category": "sounds",
+      "title": "Unlock Sound",
+      "page": "https://beui.dev/sounds/unlock-sound",
+      "source": "lib/sounds/unlock.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "whisper-sound",
+      "category": "sounds",
+      "title": "Whisper Sound",
+      "page": "https://beui.dev/sounds/whisper-sound",
+      "source": "lib/sounds/whisper.ts",
+      "credit": null,
+      "examples": []
+    },
+    {
       "slug": "voice-orb",
       "category": "agents",
       "title": "Voice Orb",
       "page": "https://beui.dev/components/agents/voice-orb",
       "source": "components/agents/voice-orb.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "voice-note",
+      "category": "agents",
+      "title": "Voice Note",
+      "page": "https://beui.dev/components/agents/voice-note",
+      "source": "components/agents/voice-note.tsx",
       "credit": null,
       "examples": []
     },

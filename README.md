@@ -8,7 +8,7 @@
 
 **beUI 动效组件与界面区块的 Vue 3 实现**
 
-用 Vue 3 和 motion-v 构建的复制粘贴式组件。160 个组件，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
+用 Vue 3 和 motion-v 构建的复制粘贴式组件。233 个可安装条目，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
@@ -25,7 +25,7 @@
 
 ## ✨ 特性
 
-- **完整移植**：beUI 全部 160 个公开 Web 条目都有 Vue 实现，分为组件、区块、AI Agents、图表和游戏五类，共 122 个文档页。
+- **完整移植**：当前基线的 233 个公开 Web 安装条目均已进入官网目录，涵盖组件、区块、AI Agents、图表、游戏、[微交互](https://beui.stickerwu.net/micro-interactions)和[音效](https://beui.stickerwu.net/sounds)。
 - **动效还原**：间距、字号、弹簧参数和演示内容逐项对照 [beui.dev](https://beui.dev)，并按变体审看还原进度。
 - **两种安装方式**：用 shadcn-vue CLI 把源码复制进项目，代码归你所有；也可以安装 npm 包直接导入。
 - **Vue 的写法**：`<script setup>` + TypeScript，复杂组件支持 `v-model` 受控和非受控两种用法，用插槽组合结构。
@@ -146,10 +146,10 @@ const items = [
 
 ## 🛠️ 版本与开发
 
-[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) 包含全部 160 个公开 Web 条目的 Vue 实现。172 组演示的动效按变体审看，目录逐项记录还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
+[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) 包含上一基线的 160 个 Web 条目；本次新增内容可从官网预览或通过 shadcn-vue 注册表安装。172 组演示的动效按变体审看，目录逐项记录还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
 
 Vue 组件、示例和文档都在 [`vue/`](./vue) 目录。本地构建、Vite 与 Nuxt 安装测试和截图对照的方法见[开发指南](./vue/README.md)。
 
 ## 🙏 来源与许可
 
-本项目由 [stickerwu](https://github.com/stickerwu) 独立维护。原始组件与交互设计来自 [beUI](https://beui.dev/)（[starc007/ui-components](https://github.com/starc007/ui-components)）及其贡献者。Vue 移植以 [`c0a936f`](https://github.com/starc007/ui-components/tree/c0a936f59eb767e263c0e81b93dd323511dc9b6b) 为基准，组件页保留上游源码链接和原设计署名。项目遵循 [MIT 许可证](./LICENSE)。
+本项目由 [stickerwu](https://github.com/stickerwu) 独立维护。原始组件与交互设计来自 [beUI](https://beui.dev/)（[starc007/ui-components](https://github.com/starc007/ui-components)）及其贡献者。Vue 移植以 [`d269e400`](https://github.com/starc007/ui-components/tree/d269e400f4b83a444706486c0d49fdf48054faaf) 为基准，组件页保留上游源码链接和原设计署名。项目遵循 [MIT 许可证](./LICENSE)。

@@ -251,5 +251,14 @@
  "When to animate, which token to use, timing ranges and reduced motion.": "何时加动效、用哪个 token、时长范围与减少动效。",
  "Connect AI agents to beui-vue through the skill, MCP server and registry endpoints.": "通过 skill、MCP 服务和注册表端点把 AI agent 接入 beui-vue。",
  "AI Agents": "AI Agent",
- "For coding agents": "面向编程 Agent"
+ "For coding agents": "面向编程 Agent",
+ "Tap": "点按",
+ "Select": "选择",
+ "Feedback": "反馈",
+ "Filter by interaction": "按交互方式筛选",
+ "Play {name}": "播放 {name}",
+ "Pause {name}": "暂停 {name}",
+ "Open {name}": "打开 {name}",
+ "Play them from the keys: 1 to 0, then letters A to Z.": "也可以用键盘播放：先是数字键 1 到 0，然后是字母 A 到 Z。",
+ "Interactions": "微交互"
 }

@@ -28,5 +28,19 @@
     "heading": "带动画的 Vue 游戏组件",
     "description": "浏览带动画的 Crash、Mines、Plinko 与 Slide 游戏，可使用内置的公平结果或由服务器决定结果。复制 Vue 源码，接入你自己的游戏逻辑。",
     "allLabel": "全部游戏"
+  },
+  "micro-interactions": {
+    "name": "微交互",
+    "heading": "微交互",
+    "description": "用 Vue 写的小型动画控件：点赞、赞同、收藏、关注、投票、表情回应、分享、下载、删除等。复制源码即可放进项目。",
+    "allLabel": "全部微交互",
+    "subheading": "用 Vue 写的小型动画控件，复制源码即可放进项目。"
+  },
+  "sounds": {
+    "name": "音效",
+    "heading": "音效",
+    "description": "48 个 Vue 界面音效：轻点、按压、打字、选择、切换、打开、关闭、成功、错误、通知、勾选、发送等。用 Web Audio 实时合成，没有音频文件，可以单个安装，也可以一次装全。",
+    "allLabel": "全部音效",
+    "subheading": "实时合成的网页界面音效，按一下就能听到。"
   }
 }

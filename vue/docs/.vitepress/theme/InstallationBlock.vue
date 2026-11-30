@@ -12,6 +12,8 @@ const props = defineProps<{
   importCode?: string
   /** Registry install slug. Adds the shadcn-vue CLI tab, which comes first. */
   installSlug?: string
+  /** Only the registry ships this item until the next npm release. */
+  registryOnly?: boolean
   /** The component's file under the library's `src`, as copied by the CLI (for example `layout/Bookshelf.vue`). */
   sourcePath?: string
 }>()
@@ -26,8 +28,7 @@ const registryNamespace = '@beui-vue'
 const copiedRoot = '@/components/beui'
 const methods = computed(() => [
   ...(props.installSlug ? [{ value: 'cli', label: t('CLI') }] : []),
-  { value: 'package', label: t('Package') },
-  { value: 'manual', label: t('Manual') },
+  ...(props.registryOnly ? [] : [{ value: 'package', label: t('Package') }, { value: 'manual', label: t('Manual') }]),
 ])
 const packageManagers = [
   { value: 'bun', label: 'bun' },
@@ -62,7 +63,7 @@ const usage = computed(() => {
   if (props.importCode) return props.importCode
   if (method.value === 'cli') {
     return [
-      props.importName && props.sourcePath ? `import ${props.importName} from '${copiedRoot}/${props.sourcePath}'` : '',
+      props.importName && props.sourcePath ? `import ${props.sourcePath.endsWith('.ts') ? `{ ${props.importName} }` : props.importName} from '${copiedRoot}/${props.sourcePath}'` : '',
       `import '${copiedRoot}/styles.css'`,
     ].filter(Boolean).join('\n')
   }

@@ -16,6 +16,8 @@ export * from './games'
 export * from './layout'
 export * from './tables'
 export * from './blocks'
+export * from './interactions'
+export * from './sounds'
 
 export { default as ButtonBase } from './ButtonBase.vue'
 export { default as Button } from './ButtonBase.vue'
