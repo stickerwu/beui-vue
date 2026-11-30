@@ -23,7 +23,7 @@ const { stage, on } = useAutoplay(() => {
 <template>
   <!-- Room above for the tray to open into. -->
   <div ref="stage" v-on="on" class="reaction-stage">
-    <ReactionPicker :count="24" />
+    <ReactionPicker sound :count="24" />
   </div>
 </template>
 

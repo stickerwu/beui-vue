@@ -8,6 +8,6 @@ const { stage, on } = useAutoplay(() => stage.value?.querySelector('button')?.cl
 
 <template>
   <div ref="stage" v-on="on">
-    <DownloadButton />
+    <DownloadButton sound />
   </div>
 </template>

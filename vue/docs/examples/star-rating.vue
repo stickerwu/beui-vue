@@ -14,6 +14,6 @@ const { stage, on } = useAutoplay(() => {
 
 <template>
   <div ref="stage" v-on="on">
-    <StarRating v-model="rating" :size="28" />
+    <StarRating sound v-model="rating" :size="28" />
   </div>
 </template>

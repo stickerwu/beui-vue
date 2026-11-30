@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import ButtonBase from '../ButtonBase.vue'
-const {paused = false, size = 'md', pressScale} = defineProps<{
+const {paused = false, size = 'md', pressScale, sound} = defineProps<{
   /** Stops the traveling reflection while preserving the chrome rim. */
   paused?: boolean
   size?: 'sm' | 'md' | 'lg' | 'icon'
   pressScale?: number
+  /** Play a soft press sound. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }>()
 </script>
 <template>
-  <ButtonBase class="chrome" variant="ghost" :size="size" :press-scale="pressScale" :data-paused="paused"><span class="rim" aria-hidden="true" /><span class="reflection" aria-hidden="true" /><span class="inset" aria-hidden="true" /><span class="label"><slot /></span></ButtonBase>
+  <ButtonBase class="chrome" variant="ghost" :size="size" :press-scale="pressScale" :sound="sound" :data-paused="paused"><span class="rim" aria-hidden="true" /><span class="reflection" aria-hidden="true" /><span class="inset" aria-hidden="true" /><span class="label"><slot /></span></ButtonBase>
 </template>
 <style scoped>
 /* Outranks ButtonBase's ghost variant (colour, hover tint, icon radius), which is scoped to its own component. */

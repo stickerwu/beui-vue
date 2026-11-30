@@ -13,7 +13,7 @@ import { chromium } from '@playwright/test'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 import { expectedExamples } from './acceptance.mjs'
-import { componentRoutes } from './routes.mjs'
+import { componentRoutes, demoTarget, readComponentPages } from './routes.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i < 0 ? fallback : args.splice(i, 2)[1] }
@@ -33,7 +33,8 @@ if (!entry) { console.error(`Unknown slug ${slug}`); process.exit(2) }
 const examples = expectedExamples(entry)
 const example = variantArg ? examples.find(e => e.slug === variantArg) : examples[0]
 if (!example) { console.error(`Unknown variant. Variants: ${examples.map(e => e.slug).join(', ')}`); process.exit(2) }
-const path = componentRoutes(entries).paths.get(slug)
+const route = componentRoutes(readComponentPages()).entries.get(slug)
+const {url, frame} = demoTarget(route, `?${new URLSearchParams({variant:example.slug})}`)
 await mkdir(outDir, {recursive:true})
 
 const browser = await chromium.launch()
@@ -46,16 +47,14 @@ try {
   const vue = await vueCtx.newPage()
   vue.on('pageerror', e => errors.push(`vue: ${e.message}`))
   vue.on('console', m => m.type() === 'error' && errors.push(`vue console: ${m.text()}`))
-  await vue.goto(`${vueURL}${path}?${new URLSearchParams({variant:example.slug})}`, {waitUntil:'domcontentloaded', timeout:60000})
-  // Pages with several examples render one frame per example, tagged with data-variant.
-  const frame = examples.length > 1 ? `.beui-demo[data-variant="${example.slug}"]` : '.beui-demo'
-  const vueStage = vue.locator(`${frame}[data-ready=true]`).first()
+  await vue.goto(`${vueURL}${url}`, {waitUntil:'domcontentloaded', timeout:60000})
+  const vueStage = vue.locator(`${frame}[data-ready=true]`)
   await vueStage.waitFor({timeout:60000})
   await vueStage.scrollIntoViewIfNeeded()
   await vue.evaluate(() => document.fonts.ready)
   const box = await vueStage.boundingBox()
   const size = {width:Math.round(box.width), height:Math.round(box.height)}
-  const font = await vue.evaluate(() => getComputedStyle(document.querySelector('.beui-demo')).fontFamily)
+  const font = await vueStage.evaluate(node => getComputedStyle(node).fontFamily)
 
   const reactCtx = await context()
   const react = await reactCtx.newPage()
@@ -75,13 +74,13 @@ try {
     if (at !== null) {
       // Re-mount both so the entrance plays from zero, then sample at the same offset.
       await Promise.all([vue.reload(), react.reload()])
-      await Promise.all([vue.locator(`${frame}[data-ready=true]`).first().waitFor(), react.locator('body[data-ready=true] #stage').waitFor()])
+      await Promise.all([vueStage.waitFor(), react.locator('body[data-ready=true] #stage').waitFor()])
       await react.locator('#stage').evaluate((node, {size, font, dark}) => Object.assign(node.style, {width:`${size.width}px`, height:`${size.height}px`, padding:'0', fontFamily:font, background:dark ? '#111' : '#fff', color:dark ? '#fafafa' : '#111'}), {size, font, dark:theme === 'dark'})
       await Promise.all([vue.waitForTimeout(at), react.waitForTimeout(at)])
     } else {
       await Promise.all([vue, react].map(p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))))
     }
-    shots.vue = await shoot(vue, vue.locator(frame).first())
+    shots.vue = await shoot(vue, vueStage)
     shots.react = await shoot(react, react.locator('#stage'))
     const tag = `${slug}--${example.slug}-${theme}${at === null ? '' : `-t${at}`}`
     const a = PNG.sync.read(shots.react), b = PNG.sync.read(shots.vue)

@@ -27,6 +27,8 @@ export type ComboboxProps = ComboOptionsProps & {
   name?: string
   /** Override any built-in string. */
   labels?: ComboLabels
+  /** Play open and close swishes and a select on a pick. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }
 const props = withDefaults(defineProps<ComboboxProps>(), { modelValue: undefined, defaultValue: undefined, open: undefined, defaultOpen: false, query: undefined, defaultQuery: '', filter: defaultFilter, disabled: false, options: undefined, side: 'bottom', align: 'start', sideOffset: 6, avoidCollisions: true })
 const emit = defineEmits<{ 'update:modelValue': [value: string]; 'update:open': [open: boolean]; 'update:query': [query: string] }>()

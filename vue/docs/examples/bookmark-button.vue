@@ -9,6 +9,6 @@ const { stage, on } = useAutoplay(() => { saved.value = !saved.value }, 2000)
 
 <template>
   <div ref="stage" v-on="on">
-    <BookmarkButton v-model:saved="saved" />
+    <BookmarkButton sound v-model:saved="saved" />
   </div>
 </template>

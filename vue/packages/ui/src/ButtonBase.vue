@@ -3,8 +3,10 @@ import { motion } from 'motion-v'
 import { useReducedMotion } from './core/reduced-motion'
 import { shallowRef } from 'vue'
 import { easeOut, pressSpring } from './core/motion'
+import { pressSound } from './sounds/press'
+import { useSound } from './sounds/use-sound'
 
-const { variant = 'primary', size = 'md', pressScale = 0.97, ripple = false, disabled = false, type = 'button', href } = defineProps<{
+const { variant = 'primary', size = 'md', pressScale = 0.97, ripple = false, sound = false, disabled = false, type = 'button', href } = defineProps<{
   variant?: 'primary' | 'secondary' | 'ghost' | 'outline'
   size?: 'sm' | 'md' | 'lg' | 'icon'
   /** Scale while pressed. Subtle by default, so the press reads as feedback, not a squash. Default: 0.97 */
@@ -12,26 +14,39 @@ const { variant = 'primary', size = 'md', pressScale = 0.97, ripple = false, dis
   /** Kept for compatibility. Hover now only changes colour, so this has no effect. */
   hover?: boolean
   ripple?: boolean
+  /** Play a soft press sound. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
   href?: string
 }>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const reduce = useReducedMotion()
+const play = useSound(pressSound, { enabled: () => sound })
 // Hover changes colour only: a hover scale blurs the label, and buttons are hovered far too often for movement to earn its place.
 const ripples = shallowRef<{ id: number; size: number; left: number; top: number }[]>([])
 let seed = 0
+let tapPending = false
 
 function press(event: PointerEvent) {
-  if (!ripple || disabled || reduce.value || event.button !== 0) return
+  if (disabled || event.button !== 0) return
+  if (event.isPrimary && event.pointerType) {
+    tapPending = event.pointerType !== 'mouse'
+    if (!tapPending) play()
+  }
+  if (!ripple || reduce.value) return
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const size = Math.max(rect.width, rect.height) * 2
   ripples.value = [...ripples.value, { id: ++seed, size, left: event.clientX - rect.left - size / 2, top: event.clientY - rect.top - size / 2 }]
 }
 
 function activate(event: MouseEvent) {
-  if (disabled) event.preventDefault()
-  else emit('click', event)
+  // Touch and pen wait for a completed tap. Keyboard clicks have zero detail.
+  const shouldPlay = tapPending || event.detail === 0
+  tapPending = false
+  if (disabled) { event.preventDefault(); return }
+  if (shouldPlay) play()
+  emit('click', event)
 }
 </script>
 
@@ -40,7 +55,7 @@ function activate(event: MouseEvent) {
     :type="href === undefined ? type : undefined" :href="disabled ? undefined : href" :disabled="href === undefined ? disabled : undefined"
     :role="href !== undefined && disabled ? 'link' : undefined" :aria-disabled="href !== undefined && disabled || undefined"
     :while-press="!reduce && !disabled ? { scale: pressScale } : undefined"
-    :transition="pressSpring" @pointerdown="press" @click="activate">
+    :transition="pressSpring" @pointerdown="press" @pointercancel="tapPending = false" @click="activate">
     <span v-if="ripple" class="be-ripple-mask" aria-hidden="true">
       <motion.span v-for="drop in ripples" :key="drop.id" class="be-ripple"
         :style="{ left: `${drop.left}px`, top: `${drop.top}px`, width: `${drop.size}px`, height: `${drop.size}px` }"

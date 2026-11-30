@@ -7,7 +7,7 @@ const value = ref(35)
 
 <template>
   <div class="demo">
-    <RangeSlider v-model="value" variant="fluid" label="Brightness" aria-label="Brightness" />
+    <RangeSlider sound v-model="value" variant="fluid" label="Brightness" aria-label="Brightness" />
   </div>
 </template>
 

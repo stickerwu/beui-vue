@@ -11,11 +11,18 @@ const emit = defineEmits<{ select: [] }>()
 const root = useRoot('DropdownMenuRadioItem')
 const group = inject(radioKey, null)
 if (!group) throw new Error('DropdownMenuRadioItem must be used within <DropdownMenuRadioGroup>')
-const checked = computed(() => group.value.value === props.value)
+const radio = group
+const checked = computed(() => radio.value.value === props.value)
+function pick() {
+  // A pick that closes the menu sounds through the close sweep instead.
+  if (!props.closeOnSelect && !checked.value) root.playSelect()
+  radio.select(props.value)
+  emit('select')
+}
 </script>
 
 <template>
-  <MenuItemBase role="menuitemradio" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" @select="group.select(value); emit('select')">
+  <MenuItemBase role="menuitemradio" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" @select="pick">
     <slot />
     <!-- The mark sits at the end of the row, never before the label. -->
     <span aria-hidden="true" class="be-menu-indicator">

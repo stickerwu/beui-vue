@@ -18,11 +18,16 @@ import { motion } from 'motion-v'
 import { computed } from 'vue'
 import { easeIn, easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { dropSound } from '../sounds/drop'
+import { tapSound } from '../sounds/tap'
+import { useSound } from '../sounds/use-sound'
 import { useOpenState } from '../primitives/state'
 import { formatLabel } from './labels'
 import TextMorph from './TextMorph.vue'
 
 const props = withDefaults(defineProps<{
+  /** Play a drop on save and a tap on removal. Default: false. */
+  sound?: boolean
   /** Whether the item is saved, for controlled use. */
   saved?: boolean
   /** The initial saved state when uncontrolled. Default: false */
@@ -53,6 +58,9 @@ const INSTANT = { duration: 0 } as const
 
 const t = computed(() => ({ ...bookmarkButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playSave = useSound(dropSound, soundOptions)
+const playUnsave = useSound(tapSound, soundOptions)
 const { open: saved, setOpen: setSaved } = useOpenState(() => props.saved, props.defaultSaved, next => emit('update:saved', next))
 // One steady name, so screen readers announce the state through aria-pressed instead of a label
 // that changes under them.
@@ -64,7 +72,10 @@ const checkTransition = computed(() => reduce.value ? INSTANT : saved.value ? DR
 function onClick(event: MouseEvent) {
   emit('click', event)
   if (event.defaultPrevented) return
-  setSaved(!saved.value)
+  const next = !saved.value
+  if (next) playSave()
+  else playUnsave({ pitch: 0.85 })
+  setSaved(next)
 }
 </script>
 

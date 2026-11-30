@@ -9,6 +9,6 @@ const { stage, on } = useAutoplay(() => { muted.value = !muted.value }, 1600)
 
 <template>
   <div ref="stage" v-on="on">
-    <MuteToggle v-model:muted="muted" />
+    <MuteToggle sound v-model:muted="muted" />
   </div>
 </template>

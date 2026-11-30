@@ -22,6 +22,10 @@ import { useDismiss } from '../core/dismiss'
 import { easeIn, easeInOut, easeOut, panelSpring, pressSpring } from '../core/motion'
 import { useMountedMedia } from '../core/mounted-media'
 import { useReducedMotion } from '../core/reduced-motion'
+import { openSound } from '../sounds/open'
+import { closeSound } from '../sounds/close'
+import { selectSound } from '../sounds/select'
+import { useSound } from '../sounds/use-sound'
 import PresenceGate from '../layout/PresenceGate.vue'
 import DigitSwap from '../numeric/DigitSwap.vue'
 import CountIcon from './CountIcon.vue'
@@ -36,6 +40,8 @@ import type { Reaction } from './reaction-types'
  * it with a pop and a burst in the reaction's colour as the count rolls. Picking it again takes it back.
  */
 const props = withDefaults(defineProps<{
+  /** Play open, close and reaction selection sounds. Default: false. */
+  sound?: boolean
   /** The choices, in order. Defaults to like, love, haha, fire and party. */
   reactions?: Reaction[]
   /** The viewer's reaction id, or null for none. */
@@ -54,6 +60,10 @@ const emit = defineEmits<{
 
 const t = computed(() => ({ ...reactionPickerMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playOpen = useSound(openSound, soundOptions)
+const playClose = useSound(closeSound, soundOptions)
+const playPick = useSound(selectSound, soundOptions)
 const canHover = useMountedMedia('(hover: hover) and (pointer: fine)')
 const { value, set } = useControlled<string | null>(() => props.modelValue, props.defaultValue)
 const open = shallowRef(false)
@@ -168,7 +178,9 @@ function hover(id: string) {
 }
 
 // Close and hand focus back to the button when it was inside the tray.
-function close() {
+function close(quiet = false) {
+  if (!open.value) return
+  if (!quiet) playClose()
   if (root.value?.contains(document.activeElement)) trigger?.focus()
   open.value = false
   active.value = null
@@ -207,24 +219,29 @@ function pick(reaction: Reaction, index: number) {
     // closing tray beside it.
     if (source) source.style.visibility = 'hidden'
   } else if (next) catches.value += 1
+  playPick({ pitch: next ? 1.1 : 0.85 })
   set(next)
   emit('update:modelValue', next)
-  close()
+  close(true)
 }
 function landed() {
   flight.value = null
   catches.value += 1
 }
 
+function openTray() {
+  playOpen()
+  open.value = true
+}
 function onTriggerClick() {
   if (open.value) return close()
-  open.value = true
+  openTray()
 }
 function onTriggerKeyDown(event: KeyboardEvent) {
   if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowUp') focusOnOpen = true
   if (event.key === 'ArrowUp' && !open.value) {
     event.preventDefault()
-    open.value = true
+    openTray()
   }
 }
 function onTrayKeyDown(event: KeyboardEvent) {

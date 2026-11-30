@@ -13,6 +13,8 @@ import { formatMessage } from '../blocks/messages'
 import { easeOut, pressSpring } from '../core/motion'
 import { useMountedMedia } from '../core/mounted-media'
 import { useReducedMotion } from '../core/reduced-motion'
+import { selectSound } from '../sounds/select'
+import { useSound } from '../sounds/use-sound'
 import CountIcon from './CountIcon.vue'
 import { useControlled } from './count-shared'
 
@@ -22,6 +24,8 @@ import { useControlled } from './count-shared'
  * it drains the stars right to left. Hovering lifts the star under the pointer and previews the fill.
  */
 const props = withDefaults(defineProps<{
+  /** Play a selection tick that rises in pitch with the rating. Default: false. */
+  sound?: boolean
   /** Selected stars, 0 for none. */
   modelValue?: number
   /** The initial rating when uncontrolled. Default: 0 */
@@ -44,6 +48,8 @@ const emit = defineEmits<{
 
 const t = computed(() => ({ ...starRatingMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playSelect = useSound(selectSound, soundOptions)
 const canHover = useMountedMedia('(hover: hover) and (pointer: fine)')
 const { value, set } = useControlled(() => props.modelValue, props.defaultValue)
 const hover = shallowRef<number | null>(null)
@@ -121,6 +127,7 @@ function waveDelay(star: number) {
 function select(next: number) {
   if (!interactive.value) return
   const clamped = Math.max(1, Math.min(props.max, next))
+  playSelect({ pitch: 2 ** ((clamped - 1) / 12) })
   // Choosing the star that is already set replays its pop; any other choice plays through the
   // value change above.
   if (clamped === value.value) {

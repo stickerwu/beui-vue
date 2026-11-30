@@ -16,7 +16,7 @@ type CatalogPage = {
   category: string
   path: string
   sourceUpdatedAt: string | null
-  entries: { slug: string; title: string; path: string }[]
+  entries: { slug: string; title: string; description: string; path: string; fragment: string }[]
 }
 type CatalogSection = { slug: string; name: string; path: string; zh: { name: string } }
 
@@ -103,14 +103,14 @@ export function structuredData(path: string, url: string, lang: 'zh' | 'en', pag
     return [crumbs(items), {
       '@context': 'https://schema.org',
       '@type': 'SoftwareSourceCode',
-      name: variant ? `${variant.title} (${name})` : name,
+      name: variant?.title ?? name,
       description: page.description,
       url,
       image: socialImage,
       inLanguage,
       ...library,
       ...(entry.sourceUpdatedAt ? { dateModified: entry.sourceUpdatedAt } : {}),
-      isBasedOn: `https://beui.dev${entry.path}`,
+      isBasedOn: `https://beui.dev${variant?.path ?? entry.path}`,
       author: maintainer,
       isPartOf: { '@id': websiteId },
     }]
@@ -166,11 +166,14 @@ export function llmsFull() {
   for (const section of catalog.sections) {
     lines.push(`## ${section.name}`, '')
     for (const page of catalog.pages.filter(item => item.category === section.slug)) {
-      const slugs = page.entries.map(entry => `\`${entry.slug}\``).join(', ')
-      lines.push(`### ${page.title}`, '', page.description, '')
-      lines.push(`- Page: ${site}en${page.path} (中文: ${site}${page.path.slice(1)})`)
-      lines.push(`- Install slug${page.entries.length > 1 ? 's' : ''}: ${slugs}`)
-      lines.push(`- Registry item: ${site}r/${page.entries[0].slug}.json`, '')
+      for (const entry of page.entries) {
+        const path = entry.path.slice(1)
+        lines.push(`### ${entry.title}`, '', entry.description, '')
+        lines.push(`- Page: ${site}en/${path}${entry.fragment} (中文: ${site}${path}${entry.fragment})`)
+        lines.push(`- Markdown: ${site}en/${path}.md (中文: ${site}${path}.md)`)
+        lines.push(`- Install slug: \`${entry.slug}\``)
+        lines.push(`- Registry item: ${site}r/${entry.slug}.json`, '')
+      }
     }
   }
   return lines.join('\n')

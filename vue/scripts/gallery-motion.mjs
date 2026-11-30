@@ -7,13 +7,13 @@ import { chromium } from '@playwright/test'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 import { expectedExamples } from './acceptance.mjs'
-import { componentRoutes } from './routes.mjs'
+import { componentRoutes, demoTarget, readComponentPages } from './routes.mjs'
 import { performInput, planInput, scenarioFor } from './motion-review-inputs.mjs'
 
 const root = new URL('../',import.meta.url)
 const directory = new URL('.artifacts/motion-review/',root)
 const {entries,baseline} = JSON.parse(await readFile(new URL('catalog.json',root),'utf8'))
-const {paths} = componentRoutes(entries)
+const {entries: routes} = componentRoutes(readComponentPages())
 const selected = process.argv.slice(2)
 const referencePort = Number(process.env.BEUI_MOTION_REFERENCE_PORT || 4274)
 const previewPort = Number(process.env.BEUI_MOTION_PREVIEW_PORT || 4275)
@@ -74,10 +74,11 @@ async function configure(page,theme) {
 async function openView(page,side,task) {
   const {entry,example,theme}=task
   const upstream=`http://127.0.0.1:${referencePort}/?${new URLSearchParams({original:'1',slug:example.previewKey,theme})}`
-  const port=`http://127.0.0.1:${previewPort}${paths.get(entry.slug)}?${new URLSearchParams({variant:example.slug})}`
+  const demo=demoTarget(routes.get(entry.slug),`?${new URLSearchParams({variant:example.slug})}`)
+  const port=`http://127.0.0.1:${previewPort}${demo.url}`
   await configure(page,theme)
   await page.goto(side==='react'?upstream:port,{waitUntil:'domcontentloaded',timeout:45000})
-  const stage=page.locator(side==='react'?'body[data-ready=true] #stage':'.beui-demo[data-ready=true]')
+  const stage=page.locator(side==='react'?'body[data-ready=true] #stage':`${demo.frame}[data-ready=true]`)
   const deadline=Date.now()+35000
   let mountMs=0
   while (!(await stage.count())) {
@@ -87,11 +88,21 @@ async function openView(page,side,task) {
     await delay(40)
   }
   await page.evaluate(()=>document.fonts.ready)
+  // A mounted comparison photo can still be blank at the first sampled frame.
+  await Promise.race([
+    stage.evaluate(node => Promise.all([...node.querySelectorAll('img')].map(image => image.decode().catch(() => {})))),
+    delay(5000),
+  ])
+  if (side === 'vue') {
+    // Hide the docs chrome so the preview can stay below its own teleported menus and dialogs.
+    await page.locator('.beui-site-header, .beui-announcement, .beui-site-sidebar, .beui-resources-aside, .beui-preview-actions')
+      .evaluateAll(elements => { for (const element of elements) element.style.visibility = 'hidden' })
+  }
   await stage.evaluate((node,{theme,width,height})=>{
     document.documentElement.classList.toggle('dark',theme==='dark')
     const background=theme==='dark'?'#121212':'#fff'
     const foreground=theme==='dark'?'#eee':'#111'
-    node.style.cssText=`position:fixed;inset:0 auto auto 0;z-index:2147483000;display:grid;align-content:center;justify-items:center;box-sizing:border-box;width:${width}px;height:${height}px;padding:32px;margin:0;border:0;border-radius:0;overflow:clip;background:${background};color:${foreground};font:16px/1.5 Arial,sans-serif;`
+    node.style.cssText=`position:fixed;inset:0 auto auto 0;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:center;justify-items:center;box-sizing:border-box;width:${width}px;height:${height}px;padding:32px;margin:0;border:0;border-radius:0;overflow:clip;background:${background};color:${foreground};font:16px/1.5 Arial,sans-serif;`
     for (const label of node.querySelectorAll('label')) {
       if (label.textContent.trim().startsWith('Example') && label.querySelector('select')) {
         label.dataset.motionReviewIgnore='true'

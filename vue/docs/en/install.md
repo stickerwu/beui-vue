@@ -22,10 +22,10 @@ import { ButtonBase } from 'beui-vue'
 import 'beui-vue/style.css'
 </script>
 
-<template><ButtonBase>保存</ButtonBase></template>
+<template><ButtonBase>Save</ButtonBase></template>
 ```
 
-Switch to the dark theme with `data-beui-theme="dark"` or `.dark`. You can override variables such as `--beui-primary` and `--beui-card` on a container element.
+Switch to the dark theme with `data-beui-theme="dark"` or `.dark`. You can override variables such as `--beui-primary` and `--beui-card` on a container element. Use the [theme studio](/en/themes) to preview and export a palette.
 
 ## Install with the shadcn-vue CLI {#shadcn-vue}
 

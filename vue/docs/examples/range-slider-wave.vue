@@ -11,7 +11,7 @@ const value = ref(45)
       <span>Gain</span>
       <span class="readout">{{ value }}</span>
     </div>
-    <RangeSlider v-model="value" variant="wave" aria-label="Gain" />
+    <RangeSlider sound v-model="value" variant="wave" aria-label="Gain" />
   </div>
 </template>
 

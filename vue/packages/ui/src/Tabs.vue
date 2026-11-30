@@ -9,6 +9,8 @@ export interface TabItem { value: string; label: string; content?: string; disab
 import { motion, useSpring } from 'motion-v'
 import { computed, provide, shallowRef, useId, useSlots } from 'vue'
 import { useReducedMotion } from './core/reduced-motion'
+import { selectSound } from './sounds/select'
+import { useSound } from './sounds/use-sound'
 import TabsContent from './tabs/TabsContent.vue'
 import TabsList from './tabs/TabsList.vue'
 import TabsTrigger from './tabs/TabsTrigger.vue'
@@ -35,6 +37,8 @@ const props = withDefaults(defineProps<{
   icons?: 'always' | 'selected'
   /** Override any built-in string. `list` names the tab list for assistive technology. */
   labels?: Partial<TabsMessages> & { list?: string }
+  /** Play a soft tick when the user picks another tab. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }>(), { variant: 'pill', icons: 'always' })
 /** The selected tab's value. Leave it unbound for an uncontrolled `Tabs` that starts at `defaultValue`. */
 const model = defineModel<string>()
@@ -56,8 +60,12 @@ const t = computed(() => ({ ...tabsMessages, ...props.labels }))
 const firstEnabled = () => props.items?.find(item => !item.disabled)?.value ?? ''
 const internal = shallowRef(props.defaultValue ?? firstEnabled())
 const current = computed(() => model.value ?? internal.value)
+const play = useSound(selectSound, { enabled: () => props.sound === true })
 function setValue(value: string) {
-  if (value !== current.value) internal.value = value
+  if (value !== current.value) {
+    play()
+    internal.value = value
+  }
   model.value = value
   emit('valueChange', value)
 }

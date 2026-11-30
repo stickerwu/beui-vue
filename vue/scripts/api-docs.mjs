@@ -130,7 +130,7 @@ function rowsFor(doc, vue, gaps) {
  * for an exported component name; `fallback` is used when upstream documents a
  * single component whose Vue export has another name.
  */
-export function apiDocs(upstreamFile, vueFile, fallback) {
+export function apiDocs(upstreamFile, vueFile, fallback, readApi = vueApiCached) {
   // react-docgen also documents hooks such as `useThemeToggle`; in Vue those are composables
   // with no props table, so only components (capitalised names) get a table.
   const docs = (upstream[upstreamFile] ?? []).filter(doc => doc.props.length && /^[A-Z]/.test(doc.displayName))
@@ -145,12 +145,12 @@ export function apiDocs(upstreamFile, vueFile, fallback) {
     if (!file && fallbackFree) { file = fallback; fallbackFree = false }
     if (!file) { gaps.push({ component: doc.displayName, missing: 'component' }); continue }
     const missing = []
-    const rows = rowsFor(doc, vueApiCached(file), missing)
+    const rows = rowsFor(doc, readApi(file), missing)
     if (missing.length) gaps.push({ component: doc.displayName, missing })
     if (rows.length) out.push({ displayName: doc.displayName, rows })
   }
   if (!docs.length && fallback) {
-    const rows = rowsFor({ props: [] }, vueApiCached(fallback), [])
+    const rows = rowsFor({ props: [] }, readApi(fallback), [])
     if (rows.length) out.push({ displayName: '', rows })
   }
   return { docs: out, gaps }

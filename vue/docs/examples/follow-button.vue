@@ -10,6 +10,6 @@ const { stage, on } = useAutoplay(() => { following.value = !following.value }, 
 
 <template>
   <div ref="stage" v-on="on">
-    <FollowButton v-model:following="following" />
+    <FollowButton sound v-model:following="following" />
   </div>
 </template>

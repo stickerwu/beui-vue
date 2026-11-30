@@ -19,6 +19,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: number], valueChange: [v
 const base = computed(() => ({
   modelValue: props.modelValue, defaultValue: props.defaultValue, min: props.min, max: props.max, step: props.step,
   disabled: props.disabled, ariaLabel: props.ariaLabel, label: props.label, formatValueText: props.formatValueText,
+  sound: props.sound,
 }))
 const design = computed(() => {
   switch (props.variant) {

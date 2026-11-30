@@ -2,7 +2,12 @@ import { useMotionValue, useSpring, useTransform } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { capturePointer, releasePointer } from '../core/touch'
+import { tickSound } from '../sounds/tick'
+import { useSound } from '../sounds/use-sound'
 import { glideSpringConfig, type SliderBaseProps } from './types'
+
+// Keep rapid drags from turning discrete ticks into a buzz.
+const TICK_GAP_MS = 35
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value))
 
@@ -25,6 +30,8 @@ export function snapSliderValue(next: number, min: number, max: number, step: nu
 export interface UseSliderOptions {
   /** Override the stride (the inline slider walks a finer grid than its stops). */
   step?: () => number
+  /** Whether a variant-owned drag or its momentum still drives the value. */
+  isDragging?: () => boolean
   /** Fallback aria-label when none is passed. */
   fallbackLabel?: () => string | undefined
   /** Announcement used when the caller passes no `formatValueText`. */
@@ -55,8 +62,29 @@ export function useSlider(
   const current = computed(() => clamp(controlled.value ? props.modelValue as number : draft.value, min.value, max.value))
   const percent = computed(() => max.value > min.value ? ((current.value - min.value) / (max.value - min.value)) * 100 : 0)
 
+  const playTick = useSound(tickSound, { enabled: () => props.sound === true })
+  let lastStep = current.value
+  let lastTickAt = Number.NEGATIVE_INFINITY
+  // A delayed controlled value cannot replace the last user step during a drag.
+  // Once the drag ends, the actual value is the baseline for the next gesture/key.
+  const gestureActive = () => isDragging.value || options.isDragging?.() === true
+  watch([current, gestureActive], ([value, active]) => {
+    if (!active) lastStep = value
+  }, { flush: 'sync' })
+
   function commit(next: number) {
-    const clean = snapSliderValue(next, min.value, max.value, step.value)
+    const lo = min.value
+    const hi = max.value
+    const clean = snapSliderValue(next, lo, hi, step.value)
+    const changed = clean !== lastStep
+    lastStep = clean
+    if (changed && props.sound && !props.disabled) {
+      const now = performance.now()
+      if (now - lastTickAt >= TICK_GAP_MS) {
+        lastTickAt = now
+        playTick({ pitch: 0.85 + 0.35 * (hi > lo ? (clean - lo) / (hi - lo) : 0) })
+      }
+    }
     if (!controlled.value) draft.value = clean
     emitValue(clean)
   }

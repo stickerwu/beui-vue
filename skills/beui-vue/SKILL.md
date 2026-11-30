@@ -18,7 +18,7 @@ The MCP server at `https://beui.stickerwu.net/mcp` needs no key.
 curl -fsS https://beui.stickerwu.net/r/index.json
 ```
 
-2. Pick the closest install slug from `items[].name`. A docs page can hold several installable variants (the Button page installs `button-base`, `button-stateful`, `button-magnetic`, `button-metallic`), so do not assume every page slug is an install slug.
+2. Pick the install slug from `items[].name`. Open the exact variant's documentation using the registry item's `meta.page` or the MCP result's `page_url`, including any fragment. For example, `button-base` has its own page and `table-editable` links to the editable section of the Table page.
 3. Inspect the item with MCP `get_component`, or read `https://beui.stickerwu.net/r/<slug>.json`. Its `docs` field names the file to import and the shared styles to load once.
 4. The project needs a `components.json`; if there is none, run `npx shadcn-vue@latest init` first. Then install with the user's package runner:
 
@@ -157,6 +157,7 @@ The live registry is the source of truth. Use the table below only to resolve co
 
 - Use `list_components` with `category: "micro-interactions"` for small controls and feedback effects. For individual sound recipes use `category: "sounds"`. `get_component` returns each item’s source, file targets and import example.
 - `voice-note` emits `record-start`, `discard` and `send`. Connect your recorder to these events and pass its input `level` (0–1). The `send` event carries elapsed milliseconds.
+- In beui-vue 0.3.0, controls with a `sound` prop are silent by default. Add `sound` to opt in, for example `<ButtonBase sound>Save</ButtonBase>`. Use `<SoundProvider :enabled="!muted" :volume="0.5">` around your controls for shared mute and volume. Check the component's API table for support.
 - For npm, import `{ tapSound, useSound }` from `beui-vue`. For a registry install of `tap-sound`, import `{ tapSound }` from `@/components/beui/sounds/tap` and `{ useSound }` from `@/components/beui/sounds/use-sound`. Call `const playTap = useSound(tapSound)` in setup and call `playTap()` from the user’s click handler. The `sound-kit` install also provides `SoundProvider` and all recipes in `@/components/beui/sounds/index`.
 
 ## Charts and casino

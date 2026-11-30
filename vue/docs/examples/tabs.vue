@@ -9,7 +9,7 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
   <div class="tab-demos">
     <div class="section">
       <span class="caption">Pill</span>
-      <Tabs default-value="overview" variant="pill">
+      <Tabs sound default-value="overview" variant="pill">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
@@ -22,7 +22,7 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
     </div>
     <div class="section">
       <span class="caption">Overflow</span>
-      <Tabs default-value="Overview" class="overflow">
+      <Tabs sound default-value="Overview" class="overflow">
         <TabsList>
           <TabsTrigger v-for="label in overflowTabs" :key="label" :value="label">{{ label }}</TabsTrigger>
         </TabsList>
@@ -30,7 +30,7 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
     </div>
     <div class="section">
       <span class="caption">Segment</span>
-      <Tabs default-value="day" variant="segment">
+      <Tabs sound default-value="day" variant="segment">
         <TabsList>
           <TabsTrigger value="day">Day</TabsTrigger>
           <TabsTrigger value="week">Week</TabsTrigger>
@@ -40,7 +40,7 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
     </div>
     <div class="section">
       <span class="caption">Icon on selected</span>
-      <Tabs default-value="home" variant="pill" icons="selected">
+      <Tabs sound default-value="home" variant="pill" icons="selected">
         <TabsList>
           <TabsTrigger value="home"><template #icon><LucideIcon name="Home" :size="14" /></template>Home</TabsTrigger>
           <TabsTrigger value="stats"><template #icon><LucideIcon name="BarChart3" :size="14" /></template>Stats</TabsTrigger>
@@ -50,7 +50,7 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
     </div>
     <div class="section">
       <span class="caption">Underline</span>
-      <Tabs default-value="all" variant="underline">
+      <Tabs sound default-value="all" variant="underline">
         <TabsList>
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="open">Open</TabsTrigger>

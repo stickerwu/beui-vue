@@ -19,9 +19,14 @@ import { animate, AnimatePresence, motion, useMotionValue, type AnimationPlaybac
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { easeIn, easeInOut, easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { tapSound } from '../sounds/tap'
+import { selectSound } from '../sounds/select'
+import { useSound } from '../sounds/use-sound'
 import TextMorph from './TextMorph.vue'
 
 const props = defineProps<{
+  /** Play a tap on start and a tick when the update finishes. Default: false. */
+  sound?: boolean
   /** Runs the refresh. Return a promise to keep spinning until it settles. */
   onRefresh?: () => unknown
   /** Override any built-in string, e.g. for translation. */
@@ -53,6 +58,9 @@ const INSTANT = { duration: 0 } as const
 
 const t = computed(() => ({ ...refreshButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playStart = useSound(tapSound, soundOptions)
+const playUpdated = useSound(selectSound, soundOptions)
 const phase = shallowRef<Phase>('idle')
 const rotate = useMotionValue(0)
 let waitTimer: ReturnType<typeof setTimeout> | undefined
@@ -63,7 +71,7 @@ onBeforeUnmount(() => {
 })
 
 // Driven from the phase, so a parent re-render never restarts the spin.
-watch([phase, reduce], ([current, reduced], _, onCleanup) => {
+watch([phase, reduce], ([current, reduced], [previous], onCleanup) => {
   if (current === 'refreshing' && !reduced) {
     let cancelled = false
     let spin: AnimationPlaybackControls | null = null
@@ -96,6 +104,7 @@ watch([phase, reduce], ([current, reduced], _, onCleanup) => {
     return
   }
   if (current === 'updated') {
+    if (previous !== 'updated') playUpdated()
     const id = setTimeout(() => {
       rotate.set(0)
       phase.value = 'idle'
@@ -106,6 +115,7 @@ watch([phase, reduce], ([current, reduced], _, onCleanup) => {
 
 async function refresh() {
   phase.value = 'refreshing'
+  playStart()
   const started = Date.now()
   try {
     await props.onRefresh?.()

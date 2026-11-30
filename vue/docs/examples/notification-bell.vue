@@ -10,6 +10,6 @@ const { stage, on } = useAutoplay(() => { count.value = count.value < 3 ? count.
 
 <template>
   <div ref="stage" v-on="on">
-    <NotificationBell v-model:count="count" />
+    <NotificationBell sound v-model:count="count" />
   </div>
 </template>

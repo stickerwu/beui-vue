@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { BouncyAccordion, ShaderBackground, Tabs } from 'beui-vue'
+import { BouncyAccordion, ShaderBackground, Tabs, useReducedMotion } from 'beui-vue'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { useData } from 'vitepress'
 import { entries, pages, sections } from './catalog'
+import HomeAgents from './HomeAgents.vue'
+import HomeWall from './HomeWall.vue'
 import Icon from './Icon.vue'
 import InstallCommand from './InstallCommand.vue'
 import PreviewTile from './PreviewTile.vue'
@@ -36,6 +38,7 @@ const copied = shallowRef(false)
 const copyMessage = shallowRef('')
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 const { isDark } = useData()
+const reduceMotion = useReducedMotion()
 const closingPanel = useTemplateRef<HTMLElement>('closingPanel')
 const closingVisible = shallowRef(false)
 const closingColors = computed(() => isDark.value
@@ -43,12 +46,7 @@ const closingColors = computed(() => isDark.value
   : ['#fde6d4', '#f6a27f', '#fcfcfc', '#9fcde3'])
 let closingObserver: IntersectionObserver | undefined
 
-// Like beui.dev's "Recently launched": newest launches first (upstream launchedAt). The site is
-// static, so instead of hiding the row once the 7-day NEW window passes, keep the four newest.
-const recentPages = pages
-  .filter(page => page.launchedAt)
-  .sort((a, b) => (b.launchedAt ?? '').localeCompare(a.launchedAt ?? ''))
-  .slice(0, 4)
+// Keep the install command and category counts in sync with the registry.
 const activeSection = shallowRef(sections[0]?.slug ?? '')
 const sectionTabs = computed(() => sections.map(section => ({ value: section.slug, label: isZh.value ? section.zh?.name ?? section.name : section.name })))
 const sectionsBySlug = Object.fromEntries(sections.map(section => [section.slug, section]))
@@ -138,39 +136,31 @@ onBeforeUnmount(() => {
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-eyebrow" data-beam="hero" data-active="">
         <div class="home-eyebrow-inner">
-          <a class="home-eyebrow-icon" href="https://github.com/stickerwu/beui-vue" target="_blank" rel="noreferrer noopener" aria-label="beui-vue on GitHub">
-            <Icon name="github" />
-          </a>
-          <a class="home-eyebrow-count" :href="href('/components/motion')">
-            <span><strong>{{ entries.length }}</strong> <span>Vue</span><span class="home-sr-only"> {{ t('components') }}</span></span>
-          </a>
+          <a class="home-eyebrow-count" :href="href('/catalog')"><Icon name="grid" /><span>{{ entries.length }} {{ t('Vue components') }}</span></a>
           <span class="home-eyebrow-divider" aria-hidden="true" />
-          <span class="home-eyebrow-icon" aria-hidden="true"><Icon name="code" /></span>
-          <a class="home-eyebrow-count" :href="href('/install')">
-            <span>Nuxt <span class="home-eyebrow-muted">SSR</span></span>
-          </a>
+          <a class="home-eyebrow-count" :href="href('/install')"><Icon name="code" /><span>Nuxt SSR</span></a>
         </div>
         <div data-beam-bloom="true" />
       </div>
       <h1 id="home-title" class="home-title">
-        {{ t('Animated components for') }}<br class="home-title-break"> <mark class="home-mark">Vue</mark> {{ t('and') }} <mark class="home-mark home-mark-nuxt">Nuxt</mark>
+        {{ t('Motion components for') }}<br class="home-title-break"> <mark class="home-mark">Vue</mark> {{ t('and') }} <mark class="home-mark home-mark-nuxt">Nuxt</mark>
       </h1>
       <p class="home-subtitle">
-        {{ t('Copy-paste components built with Vue and Motion. An independent port of beUI, with TypeScript source ready for your project.') }}
+        {{ t('Copy Vue components into your project with shadcn-vue, or install the npm package. Built with Motion and ready for Nuxt SSR.') }}
       </p>
       <div class="home-actions">
         <a class="home-button home-button-primary" :href="href('/components/motion')">
           {{ t('Browse components') }}
           <Icon name="arrow-right" />
         </a>
-        <a class="home-button home-button-outline" :href="href('/install')">{{ t('Get started') }}</a>
+        <a class="home-button home-button-outline" href="#home-wall-title">{{ t('Try the demos') }} <Icon name="arrow-down" /></a>
+      </div>
+      <div class="home-install">
+        <InstallCommand :slugs="installSlugs" />
       </div>
     </section>
 
-    <div class="home-install">
-      <p class="home-install-hint">{{ t('One command. The source is yours.') }}</p>
-      <InstallCommand :slugs="installSlugs" />
-    </div>
+    <HomeWall />
 
     <div class="home-container home-stats-container">
       <dl class="home-stats">
@@ -189,22 +179,6 @@ onBeforeUnmount(() => {
         </a>
       </div>
     </div>
-
-    <section v-if="recentPages.length" class="home-container home-section" aria-labelledby="home-new">
-      <div class="home-section-heading">
-        <div>
-          <p class="home-section-label">{{ t('New') }}</p>
-          <h2 id="home-new" class="home-section-title">{{ t('Recently launched') }}</h2>
-        </div>
-        <a class="home-section-link" :href="href('/catalog')">
-          {{ t('All components') }}
-          <Icon name="arrow-right" />
-        </a>
-      </div>
-      <div class="home-preview-grid">
-        <PreviewTile v-for="page in recentPages" :key="page.path" :page="page" />
-      </div>
-    </section>
 
     <section class="home-container home-section" aria-labelledby="home-explore">
       <div class="home-section-heading home-section-heading-center">
@@ -232,6 +206,8 @@ onBeforeUnmount(() => {
         </template>
       </Tabs>
     </section>
+
+    <HomeAgents />
 
     <section class="home-container home-section" aria-labelledby="home-platforms">
       <div class="home-platform-panel">
@@ -321,7 +297,7 @@ onBeforeUnmount(() => {
 
     <section class="home-container home-closing" aria-labelledby="home-closing-title">
       <div ref="closingPanel" class="home-closing-panel">
-        <ShaderBackground v-if="closingVisible" class="home-closing-mesh" variant="mesh-gradient"
+        <ShaderBackground v-if="closingVisible && !reduceMotion" class="home-closing-mesh" variant="mesh-gradient"
           :params="{ colors: closingColors, distortion: 0.8, swirl: 0.5, speed: 0.2 }" />
         <div class="home-closing-content">
           <span class="home-closing-icon" aria-hidden="true"><Icon name="code" /></span>

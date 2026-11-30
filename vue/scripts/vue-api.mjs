@@ -8,8 +8,10 @@ const squash = text => text.replace(/\s+/g, ' ').replace(/\s*;\s*}/g, ' }').repl
 // beui.dev prints string literals with double quotes; match it.
 const quotes = text => text.replace(/'([^'"\\]*)'/g, '"$1"')
 
-function scripts(file) {
-  const source = readFileSync(file, 'utf8')
+const localFiles = {read: file => readFileSync(file, 'utf8'), exists: existsSync}
+
+function scripts(file, files) {
+  const source = files.read(file)
   if (!file.endsWith('.vue')) return [source]
   return [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1])
 }
@@ -21,11 +23,11 @@ function jsDoc(node) {
 }
 
 /** Every interface/type alias visible from `file`, following relative type imports. */
-function typeScope(file, seen = new Set()) {
+function typeScope(file, files, seen = new Set()) {
   const types = new Map()
-  if (seen.has(file) || !existsSync(file)) return types
+  if (seen.has(file) || !files.exists(file)) return types
   seen.add(file)
-  for (const [index, code] of scripts(file).entries()) {
+  for (const [index, code] of scripts(file, files).entries()) {
     const sf = ts.createSourceFile(`${file}.${index}.ts`, code, ts.ScriptTarget.Latest, true)
     for (const statement of sf.statements) {
       if (ts.isInterfaceDeclaration(statement)) types.set(statement.name.text, { node: statement, sf, file })
@@ -34,9 +36,9 @@ function typeScope(file, seen = new Set()) {
         const bindings = statement.importClause?.namedBindings
         if (!bindings || !ts.isNamedImports(bindings)) continue
         const base = resolve(dirname(file), statement.moduleSpecifier.text)
-        const target = [base, `${base}.ts`, `${base}/index.ts`].find(path => existsSync(path) && !path.endsWith('/'))
+        const target = [base, `${base}.ts`, `${base}/index.ts`].find(path => files.exists(path) && !path.endsWith('/'))
         if (!target || !/\.(ts|vue)$/.test(target)) continue
-        const imported = typeScope(target, seen)
+        const imported = typeScope(target, files, seen)
         for (const element of bindings.elements) {
           const name = (element.propertyName ?? element.name).text
           if (imported.has(name) && !types.has(element.name.text)) types.set(element.name.text, imported.get(name))
@@ -99,9 +101,9 @@ function initializerText(node, sf) {
   return squash(node.getText(sf))
 }
 
-export function vueApi(file) {
-  const types = typeScope(file)
-  const blocks = scripts(file)
+export function vueApi(file, files = localFiles) {
+  const types = typeScope(file, files)
+  const blocks = scripts(file, files)
   const props = []
   const events = []
   const slots = []

@@ -26,10 +26,16 @@ import { useDismiss } from '../core/dismiss'
 import { easeOut, pressSpring } from '../core/motion'
 import { useMountedMedia } from '../core/mounted-media'
 import { useReducedMotion } from '../core/reduced-motion'
+import { openSound } from '../sounds/open'
+import { closeSound } from '../sounds/close'
+import { successSound } from '../sounds/success'
+import { useSound } from '../sounds/use-sound'
 import ShareBubble from './ShareBubble.vue'
 import { ShareLinkIcon, ShareMailIcon, ShareMessageIcon, type ShareAction } from './share-parts'
 
 const props = defineProps<{
+  /** Play open, dismiss and successful share sounds. Default: false. */
+  sound?: boolean
   /** Replace the default copy link, email and message actions. */
   actions?: ShareAction[]
   /**
@@ -46,6 +52,10 @@ const HOME = { duration: 0.18, ease: easeOut } as const
 const DONE_MS = 1000
 
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playOpen = useSound(openSound, soundOptions)
+const playClose = useSound(closeSound, soundOptions)
+const playDone = useSound(successSound, soundOptions)
 const canHover = useMountedMedia('(hover: hover) and (pointer: fine)')
 const strings = computed(() => ({ ...shareButtonMessages, ...props.labels }))
 const open = shallowRef(false)
@@ -69,6 +79,7 @@ const bubbles = () =>
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let gone = false
+let session = 0
 onBeforeUnmount(() => {
   gone = true
   clearTimeout(timer)
@@ -83,6 +94,7 @@ watch(open, (isOpen) => {
 }, { flush: 'post' })
 
 function close() {
+  session++
   const el = trigger.value && '$el' in trigger.value ? trigger.value.$el : trigger.value
   if (root.value?.contains(document.activeElement)) (el as HTMLElement | null | undefined)?.focus()
   clearTimeout(timer)
@@ -92,6 +104,8 @@ function close() {
 }
 // Closing by hand; the close after a finished action follows its own done state.
 function dismiss() {
+  if (!open.value) return
+  playClose()
   close()
 }
 // Escape and a press outside close it, through the shared layer stack.
@@ -99,17 +113,21 @@ useDismiss(open, dismiss, root)
 
 function toggle() {
   if (open.value) return dismiss()
+  playOpen()
   open.value = true
 }
 
 async function run(action: ShareAction) {
+  if (!open.value) return
+  const actionSession = session
   try {
     await props.onAction?.(action.id)
   } catch {
     return
   }
-  // Closed or removed while it ran: nothing is left to show the check on.
-  if (gone || !open.value) return
+  // Reopening the menu does not make an old action part of the new session.
+  if (gone || !open.value || actionSession !== session) return
+  playDone()
   done.value = action.id
   active.value = action.id
   // Another action finishing before this wait is over restarts it; the old timer must not fold the

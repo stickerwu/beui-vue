@@ -20,10 +20,15 @@ import { animate, AnimatePresence, motion, useMotionTemplate, useMotionValue, us
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { easeIn, easeInOut, easeOut, glideSpring, pressSpring, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { tapSound } from '../sounds/tap'
+import { successSound } from '../sounds/success'
+import { useSound } from '../sounds/use-sound'
 import DownloadButtonFace from './DownloadButtonFace.vue'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
+  /** Play a tap on start and a chime on successful download. Default: false. */
+  sound?: boolean
   /**
    * Runs the download. Call `report` with progress from 0 to 1 to move the fill; return a promise to
    * finish when it settles. Without it the fill runs on its own, as a demo.
@@ -59,6 +64,9 @@ const INSTANT = { duration: 0 } as const
 
 const t = computed(() => ({ ...downloadButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playStart = useSound(tapSound, soundOptions)
+const playDone = useSound(successSound, soundOptions)
 const phase = shallowRef<Phase>('idle')
 const percent = shallowRef(0)
 
@@ -120,6 +128,7 @@ async function start() {
   reset()
   fillOpacity.set(1)
   phase.value = 'downloading'
+  playStart()
   try {
     if (props.onDownload) await props.onDownload(report)
     else {
@@ -137,6 +146,7 @@ async function start() {
   if (!alive) return
   report(1)
   phase.value = 'done'
+  playDone()
 }
 
 function onClick(event: MouseEvent) {

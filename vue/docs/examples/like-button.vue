@@ -9,6 +9,6 @@ const { stage, on } = useAutoplay(() => { liked.value = !liked.value }, 2000)
 
 <template>
   <div ref="stage" v-on="on">
-    <LikeButton :count="128" v-model:liked="liked" />
+    <LikeButton sound :count="128" v-model:liked="liked" />
   </div>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { Content, useData, useRoute } from 'vitepress'
-import { findPage, localizePage, localizeSection, pages, sections } from './catalog'
+import { catalogPath, findPage, localizePage, localizeSection, pages, sections } from './catalog'
 import { useLocale } from './i18n'
 import CategoryPage from './CategoryPage.vue'
 import ComponentGuide from './ComponentGuide.vue'
@@ -12,6 +12,7 @@ import AgentGuidePage from './guides/AgentGuidePage.vue'
 import MotionGuidePage from './guides/MotionGuidePage.vue'
 import Icon from './Icon.vue'
 import ResourcesAside from './ResourcesAside.vue'
+import SiteSoundProvider from './SiteSoundProvider.vue'
 import SiteFooter from './SiteFooter.vue'
 import SiteHeader from './SiteHeader.vue'
 import SiteSidebar from './SiteSidebar.vue'
@@ -28,6 +29,7 @@ const currentPage = computed(() => {
   const found = findPage(route.path)
   return found ? localizePage(found, locale.value) : undefined
 })
+const currentVariant = computed(() => currentPage.value?.entries.find(entry => entry.path !== entry.pagePath && entry.path === catalogPath(route.path)))
 const currentSection = computed(() => {
   const section = sections.find(item => item.slug === currentPage.value?.category)
   return section ? localizeSection(section, locale.value) : undefined
@@ -51,11 +53,14 @@ const creditNames = computed(() => {
 })
 const related = computed(() => (currentPage.value?.relatedSlugs ?? []).flatMap(slug => pages.filter(item => item.slug === slug)).map(item => localizePage(item, locale.value)))
 const content = useTemplateRef<HTMLElement>('content')
+const markdownPath = computed(() => frontmatter.value.componentMarkdown
+  ? `${href(currentVariant.value?.path ?? currentPage.value?.path ?? catalogPath(route.path))}.md`
+  : undefined)
 const pageActions = computed(() => {
   const pageUrl = `https://beui.stickerwu.net${route.path}`
   const prompt = encodeURIComponent(`Help me use this beui-vue component in Vue 3 and Nuxt. Explain its API and provide Vue examples. ${pageUrl}`)
   return [
-    { label: t('View Vue example'), href: `https://github.com/stickerwu/beui-vue/blob/main/vue/docs/examples/${currentPage.value?.entries[0]?.slug}.vue`, icon: 'code' },
+    { label: t('View Vue example'), href: `https://github.com/stickerwu/beui-vue/blob/main/vue/docs/examples/${currentVariant.value?.slug ?? currentPage.value?.entries[0]?.slug}.vue`, icon: 'code' },
     { label: t('Open in ChatGPT'), href: `https://chatgpt.com/?q=${prompt}`, icon: 'arrow-up-right' },
     { label: t('Open in Claude'), href: `https://claude.ai/new?q=${prompt}`, icon: 'arrow-up-right' },
   ]
@@ -68,6 +73,7 @@ ${location.href}`
 </script>
 
 <template>
+  <SiteSoundProvider>
   <a class="beui-skip-link" href="#main-content">{{ t('Skip to content') }}</a>
   <SiteHeader />
   <main v-if="isHome" id="main-content" tabindex="-1">
@@ -86,16 +92,25 @@ ${location.href}`
         <nav class="beui-breadcrumb" :aria-label="t('Breadcrumb')">
           <a :href="href(currentSection?.path ?? '/components/motion')">{{ currentSection?.name ?? t('All Vue components') }}</a>
           <Icon name="chevron-right" :size="14" class="beui-breadcrumb-separator" />
-          <span>{{ currentPage?.title ?? page.title }}</span>
+          <template v-if="currentVariant && currentPage">
+            <a :href="href(currentPage.path)">{{ currentPage.title }}</a>
+            <Icon name="chevron-right" :size="14" class="beui-breadcrumb-separator" />
+            <span>{{ currentVariant.title }}</span>
+          </template>
+          <span v-else>{{ currentPage?.title ?? page.title }}</span>
         </nav>
         <div class="beui-page-heading">
           <div class="beui-page-title">
             <div class="beui-page-title-row">
-              <h1>{{ currentPage?.title ?? page.title }}</h1>
+              <h1>{{ currentVariant?.title ?? currentPage?.title ?? page.title }}</h1>
               <span v-if="currentPage?.isNew" class="beui-new-badge beui-title-badge">{{ t('New') }}</span>
             </div>
+            <p v-if="currentVariant" class="beui-section-description">
+              {{ isZh ? currentVariant.descriptionZh : currentVariant.description }}
+            </p>
+            <p v-else-if="currentPage?.split" class="beui-section-description">{{ currentPage.description }}</p>
             <CreditLink v-if="currentPage?.credit" class="beui-page-credit" :credit="currentPage.credit" />
-            <p v-else-if="currentPage?.creditGroups.length" class="beui-credit-summary">
+            <p v-else-if="!currentVariant && currentPage?.creditGroups.length" class="beui-credit-summary">
               <span class="beui-credit-faces" aria-hidden="true">
                 <template v-for="group in currentPage.creditGroups.slice(0, 2)" :key="group.credit.url">
                   <img v-if="group.credit.avatar" :src="group.credit.avatar" alt="" width="20" height="20" class="beui-credit-avatar">
@@ -110,11 +125,11 @@ ${location.href}`
               </span>
             </p>
           </div>
-          <CopyPage :text="pageText" :actions="pageActions" />
+          <CopyPage :key="page.relativePath" :text="pageText" :markdown-path="markdownPath" :actions="pageActions" />
         </div>
         <nav class="beui-mobile-platform" :aria-label="t('Component platform')">
           <span aria-current="page">Vue</span>
-          <a :href="`https://beui.dev${currentPage?.path}`" target="_blank" rel="noopener noreferrer">React ↗</a>
+          <a :href="`https://beui.dev${currentVariant?.path ?? currentPage?.path}`" target="_blank" rel="noopener noreferrer">React ↗</a>
         </nav>
         <div ref="content" class="beui-doc-content">
           <Content />
@@ -163,4 +178,5 @@ ${location.href}`
     </main>
     <ResourcesAside />
   </div>
+  </SiteSoundProvider>
 </template>

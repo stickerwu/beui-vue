@@ -9,8 +9,7 @@ function setTrigger(el: unknown) { context.triggerEl.value = el as HTMLElement |
 function onPointerDown(event: PointerEvent) {
   if (context.disabled.value || event.target === context.inputEl.value) return
   event.preventDefault()
-  context.inputEl.value?.focus({ preventScroll: true })
-  context.setOpen(true)
+  context.openFromPointer()
 }
 </script>
 

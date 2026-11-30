@@ -10,31 +10,64 @@ export interface PageAction { label: string; href: string; icon: string }
 const props = defineProps<{
   /** Text copied to the clipboard, read when the button is pressed. */
   text: () => string
+  /** Same-language static Markdown, when the build publishes a copy of the page. */
+  markdownPath?: string
   actions: PageAction[]
 }>()
 const { t } = useLocale()
 const copied = shallowRef(false)
+const copying = shallowRef(false)
 const status = shallowRef('')
 const menuOpen = shallowRef(false)
 let timer: ReturnType<typeof setTimeout> | undefined
+let active = true
+
+async function markdownOrFallback(path: string, fallback: string) {
+  try {
+    const response = await fetch(path, { signal: AbortSignal.timeout(5000) })
+    if (!response.ok) return fallback
+    const markdown = await response.text()
+    return markdown.startsWith('# ') ? markdown : fallback
+  } catch {
+    return fallback
+  }
+}
 
 async function copy() {
+  if (copying.value) return
+  copying.value = true
   clearTimeout(timer)
   try {
-    await navigator.clipboard.writeText(props.text())
+    const fallback = props.text()
+    if (props.markdownPath && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      // Start the clipboard write within the click gesture, including on Safari.
+      const text = markdownOrFallback(props.markdownPath, fallback)
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': text.then(value => new Blob([value], { type: 'text/plain' })),
+      })])
+    } else {
+      await navigator.clipboard.writeText(props.markdownPath ? await markdownOrFallback(props.markdownPath, fallback) : fallback)
+    }
+    if (!active) return
     copied.value = true
     status.value = t('Page copied.')
     timer = setTimeout(() => { copied.value = false }, 2000)
   } catch {
+    copied.value = false
     status.value = t('Select the page text to copy it.')
+  } finally {
+    copying.value = false
   }
 }
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  active = false
+  clearTimeout(timer)
+})
 </script>
 
 <template>
   <div class="beui-copy-page">
-    <button type="button" @click="copy">
+    <button type="button" :aria-busy="copying || undefined" @click="copy">
       <Icon :name="copied ? 'check' : 'copy'" />
       {{ copied ? t('Copied!') : t('Copy Page') }}
     </button>

@@ -7,8 +7,10 @@ export interface CatalogEntry {
   slug: string
   title: string
   description: string
+  descriptionZh: string | null
   category: string
   path: string
+  fragment: string
   pagePath: string
 }
 
@@ -18,6 +20,7 @@ export interface CatalogPage {
   description: string
   category: string
   path: string
+  split: boolean
   isNew: boolean
   launchedAt: string | null
   relatedSlugs: string[]
@@ -105,8 +108,12 @@ export function localizeSection(section: CatalogSection, locale: Locale): Catalo
 }
 
 export function findPage(path: string) {
-  const clean = stripLocale(decodeURI(path)).replace(/\.html$/, '').replace(/\/$/, '') || '/'
+  const clean = catalogPath(path)
   return pages.find(page => page.path === clean || page.entries.some(entry => entry.path === clean))
+}
+
+export function catalogPath(path: string) {
+  return stripLocale(decodeURI(path)).replace(/\.html$/, '').replace(/\/$/, '') || '/'
 }
 
 /** Strip the `/en` locale segment so a route can be matched against the catalog. */

@@ -5,7 +5,7 @@ const framework = ref('next')
 </script>
 <template>
   <div class="framework">
-    <Select v-model="framework">
+    <Select sound v-model="framework">
       <SelectTrigger><SelectValue placeholder="Pick a framework" /></SelectTrigger>
       <SelectContent>
         <SelectItem value="next">Next.js</SelectItem>

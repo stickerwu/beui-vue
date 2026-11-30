@@ -7,6 +7,7 @@ export interface ApiRow {
   required: boolean
   defaultValue: string | null
   description: string
+  availability?: string
 }
 export interface ApiDoc {
   displayName: string
@@ -48,6 +49,7 @@ const { t } = useLocale()
               <div class="beui-api-type">
                 <code class="beui-api-code">{{ row.type }}</code>
                 <p v-if="row.description">{{ row.description }}</p>
+                <p v-if="row.availability"><strong>{{ row.availability }}</strong></p>
               </div>
               <div class="beui-api-default">
                 <span class="beui-api-default-label">{{ t('Default') }}</span>

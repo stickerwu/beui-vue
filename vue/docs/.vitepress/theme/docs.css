@@ -4,12 +4,25 @@
   color: var(--foreground, var(--beui-foreground));
 }
 
-.beui-preview-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.beui-component-preview {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--card, var(--beui-card));
 }
+
+.beui-stage-frame, .beui-preview-code {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--background, var(--beui-background));
+}
+
+.beui-stage-frame > .beui-preview-actions { position: absolute; top: 12px; right: 12px; }
+.beui-preview-code > .beui-preview-tabs { margin: 8px 8px 0; }
+.beui-preview-code .beui-code-block { background: transparent; }
+.beui-stage-frame .beui-preview-icon-button { width: 32px; height: 32px; }
 
 .beui-preview-tabs {
   display: inline-flex;
@@ -87,8 +100,7 @@
 
 .beui-preview-panel {
   min-width: 0;
-  margin-top: 16px;
-  border-radius: 6px;
+  border-radius: 16px;
 }
 
 .beui-preview-stage {
@@ -96,13 +108,13 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 320px;
-  padding: 40px 0;
+  min-height: 360px;
+  padding: 48px 12px;
 }
 
-/* beui.dev: 320px for a page's single preview, 260px inside example blocks. */
+/* Variant stages are a little shorter than a standalone preview. */
 .beui-example .beui-preview-stage {
-  min-height: 260px;
+  min-height: 320px;
 }
 
 .beui-preview-stage > .beui-demo {
@@ -273,7 +285,7 @@
 }
 
 .beui-code-viewport.is-collapsible {
-  max-height: 320px;
+  max-height: var(--code-fold-height, 320px);
   overflow-y: hidden;
 }
 
@@ -715,10 +727,6 @@
 }
 
 @media (max-width: 480px) {
-  .beui-preview-toolbar {
-    gap: 8px;
-  }
-
   .beui-preview-tab {
     padding-inline: 10px;
     font-size: 13px;

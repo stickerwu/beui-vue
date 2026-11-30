@@ -8,23 +8,23 @@ const props = defineProps<{
   usage: string
   source: string
   title?: string
+  sourceFile: string
 }>()
 
 defineSlots<{
   default(): unknown
 }>()
 
-type PreviewTab = 'preview' | 'usage' | 'source'
+type PreviewTab = 'usage' | 'source'
 
 const { t } = useLocale()
 const tabs = computed(() => [
-  { value: 'preview' as const, label: t('Preview') },
   { value: 'usage' as const, label: t('Usage') },
   { value: 'source' as const, label: t('Code') },
 ])
 
 const instanceId = useId()
-const selectedTab = shallowRef<PreviewTab>('preview')
+const selectedTab = shallowRef<PreviewTab>('usage')
 const replayKey = shallowRef(0)
 const expanded = shallowRef(false)
 const mounted = shallowRef(false)
@@ -55,12 +55,10 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 function replay() {
-  selectedTab.value = 'preview'
   replayKey.value += 1
 }
 
 async function openFullscreen() {
-  selectedTab.value = 'preview'
   if (expanded.value) return
   invoker = document.activeElement instanceof HTMLElement ? document.activeElement : null
   expanded.value = true
@@ -111,29 +109,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="beui-component-preview" :data-component="props.slug">
-    <div class="beui-preview-toolbar">
-      <div
-        ref="tabList"
-        class="beui-preview-tabs"
-        role="tablist"
-        :aria-label="`${props.title || props.slug} example`"
-        @keydown="onTabKeydown"
-      >
-        <button
-          v-for="tab in tabs"
-          :id="`${instanceId}-tab-${tab.value}`"
-          :key="tab.value"
-          class="beui-preview-tab"
-          type="button"
-          role="tab"
-          :aria-selected="selectedTab === tab.value"
-          :aria-controls="`${instanceId}-panel-${tab.value}`"
-          :tabindex="selectedTab === tab.value ? 0 : -1"
-          @click="selectTab(tab.value)"
-        >
-          {{ tab.label }}
-        </button>
-      </div>
+    <div class="beui-stage-frame">
+      <Teleport :to="fullscreenContent || 'body'" :disabled="!expanded">
+        <div :key="replayKey" class="beui-preview-stage" :data-expanded="expanded || undefined">
+          <slot />
+        </div>
+      </Teleport>
       <div class="beui-preview-actions">
         <button
           class="beui-preview-icon-button"
@@ -161,39 +142,38 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
-    <div
-      v-show="selectedTab === 'preview'"
-      :id="`${instanceId}-panel-preview`"
-      class="beui-preview-panel"
-      role="tabpanel"
-      :aria-labelledby="`${instanceId}-tab-preview`"
-      tabindex="0"
-    >
-      <Teleport :to="fullscreenContent || 'body'" :disabled="!expanded">
-        <div :key="replayKey" class="beui-preview-stage" :data-expanded="expanded || undefined">
-          <slot />
-        </div>
-      </Teleport>
-    </div>
-    <div
-      v-show="selectedTab === 'usage'"
-      :id="`${instanceId}-panel-usage`"
-      class="beui-preview-panel"
-      role="tabpanel"
-      :aria-labelledby="`${instanceId}-tab-usage`"
-      tabindex="0"
-    >
-      <CodeBlock :code="props.usage" lang="vue" label="Usage.vue" />
-    </div>
-    <div
-      v-show="selectedTab === 'source'"
-      :id="`${instanceId}-panel-source`"
-      class="beui-preview-panel"
-      role="tabpanel"
-      :aria-labelledby="`${instanceId}-tab-source`"
-      tabindex="0"
-    >
-      <CodeBlock :code="props.source" lang="vue" :label="`${props.slug}.vue`" />
+    <div class="beui-preview-code">
+      <div
+        ref="tabList"
+        class="beui-preview-tabs"
+        role="tablist"
+        :aria-label="`${props.title || props.slug}: ${t('Code')}`"
+        @keydown="onTabKeydown"
+      >
+        <button
+          v-for="tab in tabs"
+          :id="`${instanceId}-tab-${tab.value}`"
+          :key="tab.value"
+          class="beui-preview-tab"
+          type="button"
+          role="tab"
+          :aria-selected="selectedTab === tab.value"
+          :aria-controls="`${instanceId}-panel-${tab.value}`"
+          :tabindex="selectedTab === tab.value ? 0 : -1"
+          @click="selectTab(tab.value)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+      <div
+        v-for="tab in tabs" :id="`${instanceId}-panel-${tab.value}`" :key="tab.value"
+        class="beui-preview-panel" role="tabpanel" :aria-labelledby="`${instanceId}-tab-${tab.value}`" :hidden="selectedTab !== tab.value"
+      >
+        <CodeBlock v-if="selectedTab === tab.value" :key="tab.value" :fold-height="148"
+          :code="tab.value === 'usage' ? props.usage : props.source"
+          :lang="tab.value === 'source' && props.sourceFile.endsWith('.ts') ? 'ts' : 'vue'"
+          :label="tab.value === 'usage' ? 'Usage.vue' : props.sourceFile" />
+      </div>
     </div>
     <Teleport v-if="mounted" to="body">
       <div

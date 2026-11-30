@@ -2,6 +2,7 @@
 import { Tabs } from 'beui-vue'
 import { version } from '../../../packages/ui/package.json'
 import { computed, shallowRef } from 'vue'
+import { copiedImport, copiedStyles } from '../../../scripts/registry-imports.mjs'
 import CodeBlock from './CodeBlock.vue'
 import CopyButton from './CopyButton.vue'
 import { useLocale } from './i18n'
@@ -25,8 +26,6 @@ const archiveName = `beui-vue-${version}.tgz`
 const packageUrl = `https://registry.npmjs.org/beui-vue/-/${archiveName}`
 /** `@beui-vue` is in the shadcn-vue registry directory, so the CLI resolves it with no setup. */
 const registryNamespace = '@beui-vue'
-/** Where the CLI puts the library, as an import path (the `@` alias points at `src`). */
-const copiedRoot = '@/components/beui'
 const methods = computed(() => [
   ...(props.installSlug ? [{ value: 'cli', label: t('CLI') }] : []),
   ...(props.registryOnly ? [] : [{ value: 'package', label: t('Package') }, { value: 'manual', label: t('Manual') }]),
@@ -64,8 +63,8 @@ const usage = computed(() => {
   if (props.importCode) return props.importCode
   if (method.value === 'cli') {
     return [
-      props.importName && props.sourcePath ? `import ${props.sourcePath.endsWith('.ts') ? `{ ${props.importName} }` : props.importName} from '${copiedRoot}/${props.sourcePath.replace(/\.ts$/, '')}'` : '',
-      `import '${copiedRoot}/styles.css'`,
+      props.importName && props.sourcePath ? copiedImport(props.importName, props.sourcePath) : '',
+      copiedStyles,
     ].filter(Boolean).join('\n')
   }
   return [

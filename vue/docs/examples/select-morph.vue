@@ -5,7 +5,7 @@ const framework = ref('next')
 </script>
 <template>
   <div class="framework">
-    <MorphSelect v-model="framework">
+    <MorphSelect sound v-model="framework">
       <MorphSelectTrigger><MorphSelectValue placeholder="Pick a framework" /></MorphSelectTrigger>
       <MorphSelectContent>
         <MorphSelectItem value="next">Next.js</MorphSelectItem>

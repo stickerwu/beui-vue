@@ -19,10 +19,15 @@ import { motion } from 'motion-v'
 import { computed, useId } from 'vue'
 import { easeInOut, easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { pressSound } from '../sounds/press'
+import { tapSound } from '../sounds/tap'
+import { useSound } from '../sounds/use-sound'
 import { useOpenState } from '../primitives/state'
 import TextMorph from './TextMorph.vue'
 
 const props = withDefaults(defineProps<{
+  /** Play a press on locking and a tap on unlocking. Default: false. */
+  sound?: boolean
   /** Whether the padlock is locked, for controlled use. */
   locked?: boolean
   /** Whether it starts locked when uncontrolled. Default: true */
@@ -64,6 +69,9 @@ const SHACKLE_ORIGIN = { transformBox: 'fill-box', originX: 1, originY: 1 } as c
 
 const t = computed(() => ({ ...lockToggleMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playLock = useSound(pressSound, soundOptions)
+const playUnlock = useSound(tapSound, soundOptions)
 const { open: locked, setOpen: setLocked } = useOpenState(() => props.locked, props.defaultLocked, next => emit('update:locked', next))
 const mask = `lock-keyhole-${useId().replace(/[^\w-]/g, '')}`
 
@@ -83,7 +91,10 @@ const fillTransition = computed(() => ({ ...FILL, delay: locked.value && !reduce
 function onClick(event: MouseEvent) {
   emit('click', event)
   if (event.defaultPrevented) return
-  setLocked(!locked.value)
+  const next = !locked.value
+  if (next) playLock()
+  else playUnlock()
+  setLocked(next)
 }
 </script>
 

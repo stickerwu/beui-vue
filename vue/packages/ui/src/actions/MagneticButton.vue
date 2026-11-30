@@ -4,7 +4,7 @@ import ButtonBase from '../ButtonBase.vue'
 import { useHoverSpring } from './use-hover-spring'
 
 defineOptions({inheritAttrs:false})
-const {strength = 0.25, magneticClassName, variant, size, pressScale, ripple} = defineProps<{
+const {strength = 0.25, magneticClassName, variant, size, pressScale, ripple, sound} = defineProps<{
   /** Magnetic pull strength. Default 0.25. */
   strength?: number
   /** Class applied to the magnetic wrapper. */
@@ -14,6 +14,8 @@ const {strength = 0.25, magneticClassName, variant, size, pressScale, ripple} = 
   pressScale?: number
   /** Spawn a Material-style ripple from the press point. Off by default. */
   ripple?: boolean
+  /** Play a soft press sound. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }>()
 const {horizontal, vertical, reset, position} = useHoverSpring()
 function move(event: PointerEvent) {
@@ -25,7 +27,7 @@ function move(event: PointerEvent) {
 </script>
 <template>
   <motion.span class="magnet" :class="magneticClassName" :style="{x:horizontal, y:vertical}" @pointermove="move" @pointerleave="reset">
-    <ButtonBase v-bind="$attrs" :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple"><slot /></ButtonBase>
+    <ButtonBase v-bind="$attrs" :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple" :sound="sound"><slot /></ButtonBase>
   </motion.span>
 </template>
 <style scoped>.magnet { display:inline-block; }</style>

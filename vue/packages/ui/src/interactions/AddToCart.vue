@@ -15,6 +15,10 @@ import { computed, nextTick, shallowRef, watch } from 'vue'
 import { formatMessage } from '../blocks/messages'
 import { easeOut, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { dropSound } from '../sounds/drop'
+import { tickSound } from '../sounds/tick'
+import { deleteSound } from '../sounds/delete'
+import { useSound } from '../sounds/use-sound'
 import DigitSwap from '../numeric/DigitSwap.vue'
 import CountIcon from './CountIcon.vue'
 import { elementOf, useControlled } from './count-shared'
@@ -25,6 +29,8 @@ import { elementOf, useControlled } from './count-shared'
  * back.
  */
 const props = withDefaults(defineProps<{
+  /** Play a drop on add, a tick on a quantity change and a delete sound on removal. Default: false. */
+  sound?: boolean
   /** Items in the cart, for controlled use. 0 shows the add button. */
   quantity?: number
   /** The initial quantity when uncontrolled. Default: 0 */
@@ -48,6 +54,10 @@ const emit = defineEmits<{
 
 const t = computed(() => ({ ...addToCartMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playAdd = useSound(dropSound, soundOptions)
+const playStep = useSound(tickSound, soundOptions)
+const playRemove = useSound(deleteSound, soundOptions)
 const { value: quantity, set } = useControlled(() => props.quantity, props.defaultQuantity)
 const direction = shallowRef<'up' | 'down'>('up')
 const inCart = computed(() => quantity.value > 0)
@@ -83,6 +93,9 @@ function change(next: number) {
   const clamped = Math.max(0, Math.min(props.max, next))
   if (clamped === quantity.value) return
   if (clamped > 0 !== inCart.value) moveFocus = true
+  if (quantity.value === 0) playAdd()
+  else if (clamped === 0) playRemove()
+  else playStep({ pitch: clamped > quantity.value ? 1.1 : 0.9 })
   direction.value = clamped > quantity.value ? 'up' : 'down'
   set(clamped)
   emit('update:quantity', clamped)

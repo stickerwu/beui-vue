@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch
 import { useRoute } from 'vitepress'
 import { motion } from 'motion-v'
 import { SharedLayoutBg, Tooltip, easeOut, layoutSpring, pressSpring, useReducedMotion } from 'beui-vue'
-import { localizeSection, sections, type CatalogPage } from './catalog'
+import { catalogPath, localizeSection, sections, type CatalogPage } from './catalog'
 import Icon from './Icon.vue'
 import { useLocale } from './i18n'
 
@@ -30,7 +30,7 @@ const guides = computed(() => [
   { title: t('Agent Guide'), path: '/docs/ai-agents' },
 ])
 const localized = computed(() => sections.map(section => localizeSection(section, isZh.value ? 'zh' : 'en')))
-const normalizedPath = computed(() => route.path.replace(/^\/en(?=\/)/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/')
+const normalizedPath = computed(() => catalogPath(route.path))
 const routeCategory = computed(() => sections.find((section) => normalizedPath.value === section.path || normalizedPath.value.startsWith(`${section.path}/`))?.slug)
 // Top-level sections (upstream TOP_LEVEL_CATEGORIES, plus Casino): the sidebar lists only that section, without the filter.
 const OWN_SECTIONS = ['charts', 'casino', 'micro-interactions', 'sounds']
@@ -49,8 +49,14 @@ function newFirst(pages: CatalogPage[]) {
 function isCurrent(path: string) {
   return normalizedPath.value === path
 }
-function linkCurrent(path: string) {
-  return isCurrent(path) || normalizedPath.value.startsWith(`${path}/`)
+function sidebarLinks(pages: CatalogPage[]) {
+  return newFirst(pages).flatMap(page => {
+    const links = [{path: page.path, title: page.title, isNew: page.isNew, nested: false}]
+    if (page.split && (isCurrent(page.path) || page.entries.some(entry => isCurrent(entry.path)))) {
+      links.push(...page.entries.map(entry => ({path: entry.path, title: entry.title, isNew: false, nested: true})))
+    }
+    return links
+  })
 }
 
 // Keep a filtered sidebar in step with header links and history: All stays All; a category filter follows the route.
@@ -155,16 +161,23 @@ onMounted(revealActiveLink)
           <a class="beui-sidebar-label beui-sidebar-category" :href="href(section.path)" @click="emit('navigate')">{{ section.name }}<span class="beui-sidebar-count">{{ section.entries.length }}</span></a>
           <SharedLayoutBg :inset="0" pill-class="beui-sidebar-pill">
             <a
-              v-for="page in newFirst(section.entries)"
-              :key="page.path"
+              v-for="link in sidebarLinks(section.entries)"
+              :key="link.path"
               class="beui-sidebar-link"
-              :href="href(page.path)"
-              :aria-current="linkCurrent(page.path) ? 'page' : undefined"
+              :class="{ 'beui-sidebar-variant': link.nested }"
+              :href="href(link.path)"
+              :aria-current="isCurrent(link.path) ? 'page' : undefined"
               @click="emit('navigate')"
-            ><span>{{ page.title }}</span><span v-if="page.isNew" class="beui-new-badge">{{ t('New') }}</span></a>
+            ><span>{{ link.title }}</span><span v-if="link.isNew" class="beui-new-badge">{{ t('New') }}</span></a>
           </SharedLayoutBg>
         </div>
       </div>
     </nav>
   </aside>
 </template>
+
+<style scoped>
+.beui-sidebar-variant {
+  margin-inline-start: 1rem;
+}
+</style>

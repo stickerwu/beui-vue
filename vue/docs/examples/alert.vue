@@ -17,7 +17,8 @@ const message = computed(() => messages[variant.value])
 function captureShow(instance: unknown) {
   showButton.value = (instance as { $el?: HTMLButtonElement } | null)?.$el ?? null
 }
-function select(value: string) {
+function select(value: string | undefined) {
+  if (value === undefined || !Object.hasOwn(messages, value)) return
   variant.value = value as keyof typeof messages
   open.value = true
 }

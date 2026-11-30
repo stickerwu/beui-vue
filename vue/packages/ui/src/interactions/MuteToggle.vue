@@ -16,10 +16,14 @@ import { motion } from 'motion-v'
 import { computed, shallowRef, useId, watch } from 'vue'
 import { easeIn, easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { toggleOffSound, toggleOnSound } from '../sounds/toggle'
+import { useSound } from '../sounds/use-sound'
 import { passClick, withoutClick } from './click-attrs'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  /** Play a falling or rising tone when muting or unmuting. Default: false. */
+  sound?: boolean
   /** Whether sound is muted, for controlled use. Use `v-model:muted`. */
   muted?: boolean
   /** Whether it starts muted when uncontrolled. Default: false */
@@ -52,6 +56,9 @@ const RIPPLE = { duration: 0.6, ease: easeOut, delay: 0.2 } as const
 const INSTANT = { duration: 0 } as const
 
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playMute = useSound(toggleOffSound, soundOptions)
+const playUnmute = useSound(toggleOnSound, soundOptions)
 const strings = computed(() => ({ ...muteToggleMessages, ...props.labels }))
 const internal = shallowRef(props.defaultMuted)
 const muted = computed(() => props.muted ?? internal.value)
@@ -90,9 +97,10 @@ const speaker = computed(() => ({
 function onClick(event: MouseEvent, listener: unknown) {
   if (passClick(event, listener)) toggle()
 }
-// The one place a press changes state, so a sound can later be played from it.
 function toggle() {
   const next = !muted.value
+  if (next) playMute()
+  else playUnmute()
   if (props.muted === undefined) internal.value = next
   emit('update:muted', next)
   emit('mutedChange', next)

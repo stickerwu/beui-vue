@@ -10,6 +10,8 @@ import { motion } from 'motion-v'
 import { computed, shallowRef, useAttrs } from 'vue'
 import { easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { tapSound } from '../sounds/tap'
+import { useSound } from '../sounds/use-sound'
 import DigitSwap from '../numeric/DigitSwap.vue'
 import CountIcon from './CountIcon.vue'
 import { runClick, splitClick, useControlled } from './count-shared'
@@ -20,6 +22,8 @@ import { runClick, splitClick, useControlled } from './count-shared'
  */
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  /** Play a pitched tap on like or unlike. Default: false. */
+  sound?: boolean
   /** Whether the viewer has liked it, for controlled use. */
   liked?: boolean
   /** Whether it starts liked when uncontrolled. Default: false */
@@ -37,6 +41,8 @@ const emit = defineEmits<{
 const attrs = useAttrs()
 const t = computed(() => ({ ...likeButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playTap = useSound(tapSound, soundOptions)
 const { value: liked, set } = useControlled(() => props.liked, props.defaultLiked)
 // Each like gets its own burst; 0 means none has played yet.
 const burst = shallowRef(0)
@@ -64,6 +70,7 @@ function press(event: MouseEvent) {
   runClick(splitClick(attrs).onClick, event)
   if (event.defaultPrevented) return
   const next = !liked.value
+  playTap({ pitch: next ? 1.2 : 0.85 })
   set(next)
   if (next) burst.value += 1
   emit('update:liked', next)

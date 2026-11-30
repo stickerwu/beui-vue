@@ -15,7 +15,7 @@ const value = ref('studio')
 <template>
   <div class="cb-demo">
     <p class="cb-title">Workspace</p>
-    <Combobox v-model="value">
+    <Combobox sound v-model="value">
       <ComboboxTrigger class="cb-trigger">
         <ComboboxInput aria-label="Search workspaces" placeholder="Search workspaces…" />
       </ComboboxTrigger>

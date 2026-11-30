@@ -23,6 +23,8 @@ import { computed, shallowRef, watch } from 'vue'
 import { formatMessage } from '../blocks/messages'
 import { easeIn, easeOut, layoutSpring, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { selectSound } from '../sounds/select'
+import { useSound } from '../sounds/use-sound'
 import { useControlled } from './count-shared'
 import PollCount from './PollCount.vue'
 
@@ -32,6 +34,8 @@ import PollCount from './PollCount.vue'
  * Picking another option moves every bar at once.
  */
 const props = withDefaults(defineProps<{
+  /** Play a soft tick when the user chooses another option. Default: false. */
+  sound?: boolean
   /** The choices, each with an id, label and vote count before the viewer's vote. */
   options: PollOption[]
   /** The viewer's choice, or null before they vote. */
@@ -48,6 +52,8 @@ const emit = defineEmits<{
 
 const t = computed(() => ({ ...pollVoteMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playSelect = useSound(selectSound, soundOptions)
 const { value, set } = useControlled<string | null>(() => props.modelValue, props.defaultValue)
 const voted = computed(() => value.value !== null)
 
@@ -80,6 +86,7 @@ const rows = computed(() => props.options.map((option, index) => {
 
 function vote(id: string, mine: boolean) {
   if (mine) return
+  playSelect()
   set(id)
   emit('update:modelValue', id)
 }

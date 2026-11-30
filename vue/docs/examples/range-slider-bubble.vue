@@ -8,7 +8,7 @@ const value = ref(28)
 <template>
   <div class="demo">
     <span class="caption">Drag fast and the bubble leans</span>
-    <RangeSlider v-model="value" variant="bubble" aria-label="Value" />
+    <RangeSlider sound v-model="value" variant="bubble" aria-label="Value" />
   </div>
 </template>
 

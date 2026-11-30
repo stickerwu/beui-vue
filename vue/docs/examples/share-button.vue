@@ -18,7 +18,7 @@ const { stage, on } = useAutoplay(tick, 1300)
 <template>
   <!-- Room above for the fan to open into. -->
   <div ref="stage" class="share-stage" v-on="on">
-    <ShareButton />
+    <ShareButton sound />
   </div>
 </template>
 

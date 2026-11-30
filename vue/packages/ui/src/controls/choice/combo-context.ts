@@ -1,6 +1,10 @@
 import { computed, inject, provide, shallowRef, useId, watch, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue'
 import { useDismiss } from '../../core/dismiss'
 import { useReducedMotion } from '../../core/reduced-motion'
+import { closeSound } from '../../sounds/close'
+import { openSound } from '../../sounds/open'
+import { selectSound } from '../../sounds/select'
+import { useSound } from '../../sounds/use-sound'
 import { defaultFilter, type ComboFilter, type ComboLabels } from './combo-types'
 import { comboboxMessages, multiSelectMessages } from './messages'
 import { useActiveOption } from './use-active-option'
@@ -24,6 +28,7 @@ export interface ComboContext {
   multiple: boolean
   open: ComputedRef<boolean>
   setOpen: (open: boolean, restoreFocus?: boolean) => void
+  openFromPointer: () => void
   values: ComputedRef<string[]>
   /** The first selected value (the only one for a single combobox). */
   value: ComputedRef<string | undefined>
@@ -77,6 +82,8 @@ interface RootSource {
     filter?: ComboFilter
     disabled?: boolean
     labels?: ComboLabels
+    /** Play open and close swishes and a select on a pick. Not declared by `MultiSelect`. */
+    sound?: boolean
   }
   emit: (event: 'update:modelValue' | 'update:open' | 'update:query', payload: never) => void
 }
@@ -109,6 +116,10 @@ export function useComboRoot({ kind, props, emit }: RootSource) {
   const filter = computed(() => props.filter ?? defaultFilter)
   const disabled = computed(() => props.disabled ?? false)
 
+  const playOpen = useSound(openSound, { enabled: () => props.sound === true })
+  const playClose = useSound(closeSound, { enabled: () => props.sound === true })
+  const playSelect = useSound(selectSound, { enabled: () => props.sound === true })
+
   const values = computed<string[]>(() => {
     const current = props.modelValue !== undefined ? props.modelValue : internalValue.value
     return Array.isArray(current) ? current : current === undefined ? [] : [current]
@@ -122,14 +133,28 @@ export function useComboRoot({ kind, props, emit }: RootSource) {
     if (props.query === undefined) internalQuery.value = next
     emit('update:query', next as never)
   }
-  function setOpen(next: boolean, restoreFocus = false) {
+  // `quiet` skips the close sweep when a pick already made its own sound.
+  function setOpen(next: boolean, restoreFocus = false, quiet = false) {
     if (disabled.value && next) return
     if (next !== open.value) {
+      if (!quiet) {
+        if (next) playOpen()
+        else playClose()
+      }
       if (props.open === undefined) internalOpen.value = next
       emit('update:open', next as never)
     }
     if (!next) setQuery('')
     if (restoreFocus) focusInput()
+  }
+  function openFromPointer() {
+    if (disabled.value) return
+    const input = inputEl.value
+    // An unfocused ComboboxInput requests open in its synchronous focus handler.
+    // Clicking an already-focused input needs to request open here instead.
+    // Use local focus: document.activeElement may be the shadow host.
+    if (input && !input.matches(':focus')) input.focus({ preventScroll: true })
+    else setOpen(true)
   }
   function commit(next: string[]) {
     const out = multiple ? next : next[0]
@@ -169,17 +194,19 @@ export function useComboRoot({ kind, props, emit }: RootSource) {
   const activeItemId = computed(() => activeValue.value ? items.value.get(activeValue.value)?.id : undefined)
 
   function choose(next: string) {
-    if (items.value.get(next)?.disabled) return
+    if (disabled.value || !open.value || items.value.get(next)?.disabled) return
     if (multiple) {
       commit(values.value.includes(next) ? values.value.filter(item => item !== next) : [...values.value, next])
       setQuery('')
       focusInput()
     } else {
+      playSelect()
       commit([next])
-      setOpen(false, true)
+      setOpen(false, true, true)
     }
   }
   function remove(next: string) {
+    if (disabled.value) return
     if (values.value.includes(next)) commit(values.value.filter(item => item !== next))
   }
   function chooseActive() { if (activeValue.value) choose(activeValue.value) }
@@ -209,7 +236,7 @@ export function useComboRoot({ kind, props, emit }: RootSource) {
   })
 
   const context: ComboContext = {
-    kind, multiple, open, setOpen, values, value, choose, remove, query, setQuery,
+    kind, multiple, open, setOpen, openFromPointer, values, value, choose, remove, query, setQuery,
     activeValue, setActiveValue, moveActive, chooseActive, registerItem, unregisterItem,
     labelFor: itemValue => itemValue === undefined ? undefined : items.value.get(itemValue)?.label,
     isVisible: itemValue => !listQuery.value.trim() || visibleValues.value.has(itemValue),

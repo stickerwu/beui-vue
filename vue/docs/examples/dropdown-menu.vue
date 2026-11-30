@@ -14,7 +14,7 @@ const panel = ref('bottom')
 
 <template>
   <div class="menu-stage">
-    <DropdownMenu>
+    <DropdownMenu sound>
       <DropdownMenuTrigger>
         <!-- No press or hover scale: the menu measures the trigger as it opens. -->
         <button type="button" class="menu-trigger">

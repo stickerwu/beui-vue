@@ -21,8 +21,7 @@ for (let start = 0; start < slugs.length; start += 10) {
         const response = await page.request.get(address)
         expect(response.ok()).toBe(true)
         expect(await response.text()).toMatch(/class="beui-demo" data-ready="false"/)
-        await openDemo(page, slug)
-        const demo = page.locator('.beui-demo')
+        const demo = await openDemo(page, slug)
         expect(await demo.locator(':scope > *').count()).toBeGreaterThan(0)
       })
     }

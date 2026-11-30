@@ -17,8 +17,7 @@ const selectedLabel = computed(() => context.labelFor(context.value.value))
 function onPointerDown(event: PointerEvent) {
   if (event.defaultPrevented || context.open.value) return
   event.preventDefault()
-  context.inputEl.value?.focus({ preventScroll: true })
-  context.setOpen(true)
+  context.openFromPointer()
 }
 function onInput(event: Event) {
   context.setOpen(true)
@@ -52,7 +51,7 @@ defineExpose({ input: computed(() => context.inputEl.value) })
       :aria-expanded="context.open.value" :aria-controls="context.listId" :aria-activedescendant="context.open.value ? context.activeItemId.value : undefined"
       :disabled="context.disabled.value" :value="context.open.value ? context.query.value : selectedLabel ?? ''"
       :placeholder="(attrs.placeholder as string | undefined) ?? context.t('inputPlaceholder')"
-      @pointerdown="onPointerDown" @focus="context.setOpen(true)" @click="context.setOpen(true)" @input="onInput" @keydown="onKeyDown"
+      @pointerdown="onPointerDown" @focus="context.setOpen(true)" @click="event => { if (event.detail === 0) context.setOpen(true) }" @input="onInput" @keydown="onKeyDown"
     >
   </div>
 </template>

@@ -47,6 +47,8 @@ export interface RootContext {
   triggerEl: ShallowRef<HTMLElement | null>
   reduce: ComputedRef<boolean>
   mounted: Readonly<Ref<boolean>>
+  /** Plays the root's select tick for a checkbox or radio pick that keeps the menu open. */
+  playSelect: () => void
 }
 export const rootKey: InjectionKey<RootContext> = Symbol('beui-menu-root')
 

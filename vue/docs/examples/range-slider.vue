@@ -11,7 +11,7 @@ const value = ref(40)
       <span>Drag the handle</span>
       <span class="readout">{{ value }}</span>
     </div>
-    <RangeSlider v-model="value" :step="5" aria-label="Value" />
+    <RangeSlider sound v-model="value" :step="5" aria-label="Value" />
   </div>
 </template>
 

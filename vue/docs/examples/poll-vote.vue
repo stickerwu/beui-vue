@@ -21,7 +21,7 @@ function vote(next: string | null) {
 
 <template>
   <div ref="stage" v-on="on" class="poll-stage">
-    <PollVote :options="OPTIONS" :model-value="STEPS[step]" @update:model-value="vote" />
+    <PollVote sound :options="OPTIONS" :model-value="STEPS[step]" @update:model-value="vote" />
   </div>
 </template>
 

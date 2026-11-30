@@ -8,6 +8,10 @@ import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, onBeforeUnmount, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useDismiss } from '../../core/dismiss'
 import { easeOut } from '../../core/motion'
+import { closeSound } from '../../sounds/close'
+import { openSound } from '../../sounds/open'
+import { selectSound } from '../../sounds/select'
+import { useSound } from '../../sounds/use-sound'
 import type { ChoiceOption } from '../types'
 import { selectMessages, type SelectMessages } from './messages'
 import { selectKey, type SelectContext } from './select-context'
@@ -47,6 +51,8 @@ const props = withDefaults(defineProps<{
   name?: string
   /** Override any built-in string. */
   labels?: Partial<SelectMessages>
+  /** Play open, close and selection sounds. Default: false. */
+  sound?: boolean
 }>(), { open: undefined, defaultOpen: false, disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [value: string]; 'update:open': [open: boolean] }>()
 defineSlots<{
@@ -74,23 +80,35 @@ const registry = shallowRef(new Map<string, { label: string; disabled: boolean }
 // Whether the latest open or close skips its animation (the keyboard asked for it).
 const instant = shallowRef(false)
 
-function setOpen(next: boolean, now = false) {
-  if (next !== open.value) instant.value = now
+const soundOptions = { enabled: () => props.sound === true }
+const playOpen = useSound(openSound, soundOptions)
+const playClose = useSound(closeSound, soundOptions)
+const playSelect = useSound(selectSound, soundOptions)
+
+function setOpen(next: boolean, now = false, quiet = false) {
+  if ((next && props.disabled) || next === open.value) return
+  instant.value = now
+  if (!quiet) {
+    if (next) playOpen()
+    else playClose()
+  }
   if (props.open === undefined) internalOpen.value = next
-  if (next !== open.value) emit('update:open', next)
+  emit('update:open', next)
 }
 
 // The panel turns inert as it closes, which would drop focus held inside it on the page body. Hand it back to
 // the trigger before that happens.
-function close(now = false) {
+function close(now = false, quiet = false) {
   const trigger = document.getElementById(triggerId)
   if (root.value?.contains(document.activeElement) && document.activeElement !== trigger) trigger?.focus()
-  setOpen(false, now)
+  setOpen(false, now, quiet)
 }
 function select(next: string, now = false) {
+  if (props.disabled || !open.value || registry.value.get(next)?.disabled) return
+  playSelect()
   if (props.modelValue === undefined) internalValue.value = next
   emit('update:modelValue', next)
-  close(now)
+  close(now, true)
 }
 
 function register(value: string, label: string, disabled: boolean) {

@@ -1,5 +1,10 @@
 # beui-vue
 
+## 0.3.0
+
+- Enable optional interface sounds with `sound` on Button and its variants, Switch, Tabs, Dropdown Menu, Combobox, Select, Select Morph, Animated Toast Stack, and all six Range Slider variants.
+- Enable `sound` on Add to Cart, Bookmark Button, Copy Button, Delete Button, Download Button, Follow Button, Like Button, Lock Toggle, Mute Toggle, Notification Bell, Poll Vote, Reaction Picker, Refresh Button, Send Button, Share Button, Star Rating, and Upvote Button. These sounds default to off and respect `SoundProvider` mute and volume settings.
+
 ## 0.2.0
 
 Follows beUI v2 (upstream d269e400).

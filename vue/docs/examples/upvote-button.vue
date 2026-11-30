@@ -9,6 +9,6 @@ const { stage, on } = useAutoplay(() => { voted.value = !voted.value }, 2200)
 
 <template>
   <div ref="stage" v-on="on">
-    <UpvoteButton :count="482" v-model:voted="voted" />
+    <UpvoteButton sound :count="482" v-model:voted="voted" />
   </div>
 </template>

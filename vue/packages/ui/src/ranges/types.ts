@@ -13,6 +13,8 @@ export interface RangeProps {
   format?: (value: number) => string
   formatValueText?: (value: number) => string
   disabled?: boolean
+  /** Play a tiny tick per step, higher toward the max. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
   bars?: number
   showTicks?: boolean
   majorEvery?: number
@@ -41,6 +43,8 @@ export interface SliderBaseProps {
   label?: string
   /** Announced instead of the raw number (a unit, a suffix). */
   formatValueText?: (value: number) => string
+  /** Play a tiny tick per step, higher toward the max. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }
 
 /** `SPRING_GLIDE`: dragged handles and fills follow the pointer without rebounding off an end. */

@@ -20,10 +20,16 @@ import { AnimatePresence, motion } from 'motion-v'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { easeOut, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { tapSound } from '../sounds/tap'
+import { closeSound } from '../sounds/close'
+import { deleteSound } from '../sounds/delete'
+import { useSound } from '../sounds/use-sound'
 
 type Phase = 'idle' | 'confirm' | 'deleting' | 'deleted'
 
 const props = withDefaults(defineProps<{
+  /** Play feedback on arming, cancelling and successful deletion. Default: false. */
+  sound?: boolean
   /**
    * Runs when the delete is confirmed. Return a promise to keep the spinner up until it settles; if
    * it rejects, the button goes back to the bin.
@@ -49,6 +55,10 @@ const SPIN = { duration: 0.8, ease: 'linear', repeat: Number.POSITIVE_INFINITY }
 const SPREAD = 10
 
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playArm = useSound(tapSound, soundOptions)
+const playCancel = useSound(closeSound, soundOptions)
+const playDeleted = useSound(deleteSound, soundOptions)
 const strings = computed(() => ({ ...deleteButtonMessages, ...props.labels }))
 const phase = shallowRef<Phase>('idle')
 const pill = useTemplateRef<ComponentPublicInstance>('pill')
@@ -109,11 +119,14 @@ function go(next: Phase) {
   phase.value = next
 }
 
-// Each step a person takes has one handler, so a sound can later be played from it.
 function arm() {
+  if (props.disabled || phase.value !== 'idle') return
+  playArm()
   go('confirm')
 }
 function cancel() {
+  if (phase.value !== 'confirm') return
+  playCancel()
   go('idle')
 }
 
@@ -127,7 +140,7 @@ onBeforeUnmount(() => {
 async function confirmDelete() {
   // The tick stays on screen for a moment while it leaves, and a double press must not run a second
   // delete: only the step that asks can confirm.
-  if (phase.value !== 'confirm') return
+  if (props.disabled || phase.value !== 'confirm') return
   // Keep focus in the pill while the spinner and check show.
   const root = elementOf(pill.value)
   if (root?.contains(document.activeElement)) root.focus()
@@ -141,7 +154,10 @@ async function confirmDelete() {
   }
   if (gone) return
   const wait = Math.max(0, DELETING_MS - (Date.now() - started))
-  settleTimer = setTimeout(() => { phase.value = 'deleted' }, wait)
+  settleTimer = setTimeout(() => {
+    phase.value = 'deleted'
+    playDeleted()
+  }, wait)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -150,6 +166,7 @@ function onKeydown(event: KeyboardEvent) {
 function onFocusout(event: FocusEvent) {
   // Cancel when focus leaves the pill while it is asking.
   if (phase.value === 'confirm' && !(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) {
+    playCancel()
     phase.value = 'idle'
   }
 }

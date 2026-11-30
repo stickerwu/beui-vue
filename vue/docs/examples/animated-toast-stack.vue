@@ -40,7 +40,7 @@ onBeforeUnmount(() => { for (const timer of timers) window.clearTimeout(timer) }
 
 <template>
   <div class="toast-demo">
-    <AnimatedToastStack :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :icons="icons" @dismiss="dismissToast" @pause="pause" @resume="resume" />
+    <AnimatedToastStack sound :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :icons="icons" @dismiss="dismissToast" @pause="pause" @resume="resume" />
     <div class="copy"><strong>Open a real toast</strong><p>Toasts render fixed on the screen. Change position to open a toast from that edge.</p></div>
     <div class="row">
       <button v-for="example in examples" :key="example.label" type="button" class="action" @click="show(example)">

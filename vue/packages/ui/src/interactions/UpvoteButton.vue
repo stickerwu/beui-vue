@@ -11,6 +11,8 @@ import { AnimatePresence, motion } from 'motion-v'
 import { computed, shallowRef, useAttrs } from 'vue'
 import { easeOut, pressSpring, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { toggleOffSound, toggleOnSound } from '../sounds/toggle'
+import { useSound } from '../sounds/use-sound'
 import DigitSwap from '../numeric/DigitSwap.vue'
 import CountIcon from './CountIcon.vue'
 import { runClick, splitClick, useControlled } from './count-shared'
@@ -22,6 +24,8 @@ import { runClick, splitClick, useControlled } from './count-shared'
  */
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  /** Play a rising or falling tone when voting or undoing a vote. Default: false. */
+  sound?: boolean
   /** Whether the viewer has voted, for controlled use. */
   voted?: boolean
   /** Whether the viewer starts voted when uncontrolled. Default: false */
@@ -41,6 +45,9 @@ const emit = defineEmits<{
 const attrs = useAttrs()
 const t = computed(() => ({ ...upvoteButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playVote = useSound(toggleOnSound, soundOptions)
+const playUnvote = useSound(toggleOffSound, soundOptions)
 const { value: voted, set } = useControlled(() => props.voted, props.defaultVoted)
 // Counts every toggle, so each one swaps the arrow; votes alone replay the +1.
 const toggles = shallowRef(0)
@@ -70,6 +77,8 @@ function press(event: MouseEvent) {
   runClick(splitClick(attrs).onClick, event)
   if (event.defaultPrevented) return
   const next = !voted.value
+  if (next) playVote()
+  else playUnvote()
   set(next)
   toggles.value += 1
   if (next) votes.value += 1

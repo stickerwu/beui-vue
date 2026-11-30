@@ -4,11 +4,11 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { expectedExamples } from './acceptance.mjs'
-import { componentRoutes } from './routes.mjs'
+import { componentRoutes, demoTarget, readComponentPages } from './routes.mjs'
 
 const root = new URL('../', import.meta.url)
 const {baseline, entries} = JSON.parse(await readFile(new URL('catalog.json', root), 'utf8'))
-const {paths} = componentRoutes(entries)
+const {entries: routes} = componentRoutes(readComponentPages())
 const directory = new URL('.artifacts/gallery/', root)
 const options = process.argv.slice(2)
 const tasks = entries.filter(entry => !options.length || options.includes(entry.slug))
@@ -36,18 +36,19 @@ try {
     const id = `${entry.slug}--${example.slug}`
     const result = {slug:entry.slug, variant:example.slug, reference:example.previewKey, status:'captured', files:[], errors:[]}
     const shots = {}
+    const demo = demoTarget(routes.get(entry.slug), `?${new URLSearchParams({variant:example.slug})}`)
     for (const side of ['react','vue']) {
       const page = await browser.newPage({viewport:{width:960,height:720},deviceScaleFactor:1,locale:'en-US',timezoneId:'UTC',colorScheme:'light',reducedMotion:'reduce'})
       page.on('pageerror',error=>result.errors.push(`${side}: ${error.message}`))
       try {
         const reference = `http://127.0.0.1:4194/?${new URLSearchParams({original:'1',slug:example.previewKey})}`
-        const address = side === 'react' ? reference : `http://127.0.0.1:4195${paths.get(entry.slug)}?${new URLSearchParams({variant:example.slug})}`
+        const address = side === 'react' ? reference : `http://127.0.0.1:4195${demo.url}`
         await page.goto(address, {waitUntil:'domcontentloaded',timeout:20000})
-        const selector = side === 'react' ? 'body[data-ready=true] #stage' : '.beui-demo[data-ready=true]'
+        const selector = side === 'react' ? 'body[data-ready=true] #stage' : `${demo.frame}[data-ready=true]`
         const stage = page.locator(selector)
         await stage.waitFor({timeout:18000})
         await page.evaluate(async()=>{await document.fonts.ready})
-        await stage.evaluate(node=>{node.style.cssText='position:relative;display:grid;align-content:center;justify-items:center;box-sizing:border-box;width:640px;height:400px;margin:0;padding:32px;border:0;border-radius:0;overflow:clip;background:white;color:#111;font:16px/1.5 Arial,sans-serif'})
+        await stage.evaluate(node=>{node.style.cssText='position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:center;justify-items:center;box-sizing:border-box;width:640px;height:400px;margin:0;padding:32px;border:0;border-radius:0;overflow:clip;background:white;color:#111;font:16px/1.5 Arial,sans-serif'})
         await stage.evaluate(node => Promise.race([
           Promise.allSettled([...node.querySelectorAll('img')].map(image => image.decode())),
           new Promise(resolve => setTimeout(resolve, 2500)),

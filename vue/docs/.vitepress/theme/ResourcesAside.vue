@@ -7,8 +7,8 @@ import { useLocale } from './i18n'
 const { page } = useData()
 const { t, href } = useLocale()
 const upstreamUrl = computed(() => {
-  const path = page.value.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
-  return path.startsWith('components/') || path.startsWith('charts/') || path.startsWith('casino/') || path.startsWith('micro-interactions/') || path.startsWith('sounds/') || path.startsWith('blocks/') || path.startsWith('docs/')
+  const path = page.value.relativePath.replace(/^en\//, '').replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+  return path === 'themes' || path.startsWith('components/') || path.startsWith('charts/') || path.startsWith('casino/') || path.startsWith('micro-interactions/') || path.startsWith('sounds/') || path.startsWith('blocks/') || path.startsWith('docs/')
     ? `https://beui.dev/${path}`
     : 'https://beui.dev/components/motion'
 })

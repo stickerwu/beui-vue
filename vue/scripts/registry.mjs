@@ -24,21 +24,21 @@
 //
 // Output: docs/public/r/<slug>.json and docs/public/r/index.json (generated, gitignored,
 // published by `pnpm docs:build`).
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { parse as parseSfc } from 'vue/compiler-sfc'
+import { registryExports, resolveRelative } from './registry-source.mjs'
 import { readPorts } from './ports.mjs'
 import { siteURL } from './routes.mjs'
+import { copiedImport, copiedStyles, registryTargetRoot as targetRoot } from './registry-imports.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const source = path.join(root, 'packages', 'ui', 'src')
 const output = path.join(root, 'docs', 'public', 'r')
 const catalogData = path.join(root, 'docs', '.vitepress', 'catalog-data.json')
-/** Folder, relative to the user's project, that holds the installed library (shadcn-vue puts a leading `components` under `src/` when the project has one). */
-const targetRoot = 'components/beui'
 const itemSchema = 'https://shadcn-vue.com/schema/registry-item.json'
 const registrySchema = 'https://shadcn-vue.com/schema/registry.json'
 /** Shipped with every item; see the header comment. */
@@ -50,7 +50,6 @@ ${sharedStyles.map(file => `@import './${file}';`).join('\n')}
 
 const slash = file => file.split(path.sep).join('/')
 const relative = file => slash(path.relative(source, file))
-const isFile = file => existsSync(file) && statSync(file).isFile()
 /** Registry content must not depend on the checkout's line endings. */
 const normalise = text => text.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n')
 
@@ -122,49 +121,9 @@ function specifiersOf(file, content) {
   throw Error(`${relative(file)}: unsupported file type`)
 }
 
-function resolveRelative(from, specifier) {
-  const base = path.resolve(path.dirname(from), specifier)
-  // Same order as Vite: the exact path, then .ts, then the directory index. `.vue` and `.css`
-  // are never implicit in Vite, but accepting them keeps this resolver a superset of it.
-  const hit = [base, `${base}.ts`, `${base}.vue`, `${base}.css`, path.join(base, 'index.ts'), path.join(base, 'index.vue')].find(isFile)
-  if (!hit) throw Error(`${relative(from)}: cannot resolve '${specifier}'`)
-  if (!hit.startsWith(source + path.sep)) throw Error(`${relative(from)}: '${specifier}' leaves packages/ui/src`)
-  if (!/\.(ts|vue|css)$/.test(hit)) throw Error(`${relative(from)}: '${specifier}' is a ${path.extname(hit)} file, which the registry does not bundle`)
-  return hit
-}
-
 function packageOf(specifier) {
   const parts = specifier.split('/')
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
-}
-
-/**
- * Public export name -> the file that provides it, following the barrels from src/index.ts
- * (`export { default as X } from './X.vue'`, `export { a, b } from './y'`, `export * from './dir'`).
- * A Vue component is exported under the name of its .vue file's default export.
- */
-const exportCache = new Map()
-function exportsOf(file) {
-  if (exportCache.has(file)) return exportCache.get(file)
-  const result = new Map()
-  exportCache.set(file, result)
-  if (!file.endsWith('.ts')) return result
-  const sourceFile = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  for (const statement of sourceFile.statements) {
-    if (ts.isExportDeclaration(statement)) {
-      const target = statement.moduleSpecifier ? resolveRelative(file, statement.moduleSpecifier.text) : file
-      if (!statement.exportClause) {
-        for (const [name, from] of exportsOf(target)) if (!result.has(name)) result.set(name, from)
-      } else if (ts.isNamedExports(statement.exportClause)) {
-        for (const element of statement.exportClause.elements) result.set(element.name.text, target)
-      } else result.set(statement.exportClause.name.text, target)
-    } else if (statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
-      if (ts.isVariableStatement(statement)) {
-        for (const declaration of statement.declarationList.declarations) if (ts.isIdentifier(declaration.name)) result.set(declaration.name.text, file)
-      } else if (statement.name && ts.isIdentifier(statement.name)) result.set(statement.name.text, file)
-    }
-  }
-  return result
 }
 
 const analysed = new Map()
@@ -223,7 +182,7 @@ const styleFiles = [
 ].sort((a, b) => a.path.localeCompare(b.path))
 if (styles.packages.size) throw Error('shared styles must not import packages')
 
-const libraryExports = exportsOf(path.join(source, 'index.ts'))
+const libraryExports = registryExports(path.join(source, 'index.ts'))
 
 // beui.dev ships one React file per component family (`alert.tsx` holds Alert, AlertTitle,
 // AlertAction, ...), so installing a slug always installed every part documented for its source
@@ -232,7 +191,7 @@ const libraryExports = exportsOf(path.join(source, 'index.ts'))
 // upstream file. Names the Vue port does not export (React-only internals) are skipped.
 // Following the families of everything reached would snowball (a Button in a game pulls in the
 // whole actions family, then half the library), so this is one level only.
-const familyMembers = upstreamFile => (upstreamProps[upstreamFile] ?? []).map(doc => libraryExports.get(doc.displayName)).filter(Boolean)
+const familyMembers = upstreamFile => (upstreamProps[upstreamFile] ?? []).map(doc => libraryExports.get(doc.displayName)?.file).filter(Boolean)
 // The Vue ChatApp imports only the sidebar shell it renders itself, while the React root imports
 // the whole animated-sidebar file and its usage fills the sidebar with the other parts.
 const composes = {'chat-app': ['components/motion/animated-sidebar.tsx']}
@@ -241,7 +200,7 @@ const items = []
 for (const entry of entries) {
   const port = ports[entry.slug]
   if (!port) throw Error(`${entry.slug}: no Vue port is registered, so there is nothing to install`)
-  const component = libraryExports.get(port.name)
+  const component = libraryExports.get(port.name)?.file
   // Most items are Vue components; a few (confetti) are functions shipped from a plain .ts file.
   if (!component || !(/\.(?:vue|ts)$/.test(component))) throw Error(`${entry.slug}: no .vue or .ts file is exported as ${port.name}`)
   const page = pageEntries.get(entry.slug)
@@ -250,6 +209,8 @@ for (const entry of entries) {
   // Seeds: the component, its family, and the `extraFiles` upstream bundles with a page-level
   // install (chat-app lists the whole conversation suite there).
   const seeds = [component, ...[entry.source, ...page.extraFiles ?? [], ...composes[entry.slug] ?? []].flatMap(familyMembers)]
+  // A registry-only Usage imports these files directly, including any demo controls.
+  for (const file of page.usageFiles ?? []) seeds.push(path.join(source, file))
   // Sound examples call useSound; installing the kit also installs every recipe it exports.
   if (entry.category === 'sounds') seeds.push(path.join(source, 'sounds', entry.slug === 'sound-kit' ? 'index.ts' : 'use-sound.ts'))
 
@@ -266,23 +227,19 @@ for (const entry of entries) {
     } else itemFiles.push(style)
   }
 
-  const entryImport = `@/${targetRoot}/${relative(component).replace(/\.ts$/, '')}`
-  // A component is a default export; a .ts utility (confetti) is a named one.
-  const usage = component.endsWith('.vue')
-    ? `import ${port.name} from '${entryImport}'`
-    : `import { ${port.name} } from '${entryImport}'`
+  const usage = copiedImport(port.name, relative(component))
   items.push({
     $schema: itemSchema,
     name: entry.slug,
     type: 'registry:item',
-    title: entry.title,
+    title: page.title,
     description: page.description,
     categories: [entry.category],
     dependencies: [...packages].sort().map(name => `${name}@${libraryDependencies[name]}`),
     files: itemFiles,
-    meta: {page: new URL(page.path.slice(1), siteURL).href},
+    meta: {page: new URL(page.path.slice(1) + page.fragment, siteURL).href},
     // Printed by the CLI after the install. The alias assumes the usual `@` -> `src`.
-    docs: `Use it with: ${usage}\nLoad the shared styles once in your app entry: import '@/${targetRoot}/${stylesEntry}'`,
+    docs: `Use it with: ${usage}\nLoad the shared styles once in your app entry: ${copiedStyles}`,
   })
 }
 

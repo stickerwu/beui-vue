@@ -19,6 +19,6 @@ function change(next: number) {
 
 <template>
   <div ref="stage" v-on="on">
-    <AddToCart :quantity="quantity" @update:quantity="change" />
+    <AddToCart sound :quantity="quantity" @update:quantity="change" />
   </div>
 </template>

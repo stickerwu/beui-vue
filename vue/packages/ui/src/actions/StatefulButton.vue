@@ -24,6 +24,8 @@ const props = defineProps<{
   pressScale?: number
   /** Spawn a Material-style ripple from the press point. Off by default. */
   ripple?: boolean
+  /** Play a soft press sound. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
   disabled?: boolean
   loadingText?: string
   successText?: string
@@ -119,7 +121,7 @@ watch([textKey, cascade], () => nextTick(syncWidth), { flush: 'post' })
 </script>
 
 <template>
-  <ButtonBase :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple" :disabled="disabled || busy" :aria-busy="busy">
+  <ButtonBase :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple" :sound="sound" :disabled="disabled || busy" :aria-busy="busy">
     <span class="be-stateful-row" aria-live="polite">
       <AnimatePresence :initial="false">
         <motion.span v-if="state === 'loading'" key="loading-icon" class="be-stateful-icon" v-bind="iconMotion">

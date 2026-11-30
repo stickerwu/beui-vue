@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { animate, motion, useMotionValue, useMotionValueEvent } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { type SliderBaseProps } from './types'
 import { snapSliderValue, useSlider } from './use-slider'
 
@@ -27,6 +27,8 @@ const reduce = useReducedMotion()
 // trimmed so a whole-number scale is not littered with ".0".
 const decimals = computed(() => String(props.step ?? 1).split('.')[1]?.length ?? 0)
 const readout = (value: number) => value.toFixed(decimals.value)
+// The strip drives values through the drag, momentum and final snap.
+const interacting = shallowRef(false)
 
 const { sliderRef, current, min, max, step, commit, aria, onKeyDown } = useSlider(props, value => {
   emit('update:modelValue', value)
@@ -34,6 +36,7 @@ const { sliderRef, current, min, max, step, commit, aria, onKeyDown } = useSlide
 }, {
   // "72.5 kg" beats a bare "72.5" for a screen reader — but a caller who
   // formats the announcement itself outranks the unit.
+  isDragging: () => interacting.value,
   formatValueText: value => (props.unit ? `${readout(value)} ${props.unit}` : undefined),
 })
 
@@ -43,9 +46,6 @@ const { sliderRef, current, min, max, step, commit, aria, onKeyDown } = useSlide
 const span = computed(() => Number(((max.value - min.value) / step.value).toFixed(6)))
 const maxOffset = computed(() => span.value * props.gap)
 const x = useMotionValue(-((current.value - min.value) / step.value) * props.gap)
-// While the pointer drives the strip (or its momentum still runs), x owns the
-// value; outside of that the value owns x.
-let interacting = false
 // True only while the pointer is down. It keeps a cancelled momentum's
 // transition end from snapping underneath a fresh grab.
 let holding = false
@@ -76,11 +76,11 @@ function snapToTick() {
   const id = ++gesture
   if (reduce.value) {
     x.set(snapped)
-    interacting = false
+    interacting.value = false
     return
   }
   animate(x, snapped, SPRING_SNAP).then(() => {
-    if (gesture === id) interacting = false
+    if (gesture === id) interacting.value = false
   })
 }
 
@@ -89,24 +89,24 @@ function snapToTick() {
 function keyDown(event: KeyboardEvent) {
   x.stop()
   gesture++
-  interacting = false
+  interacting.value = false
   holding = false
   onKeyDown(event)
 }
 
 watch([current, min, step, () => props.gap], () => {
-  if (interacting) return
+  if (interacting.value) return
   x.set(-((current.value - min.value) / step.value) * props.gap)
 }, { flush: 'post' })
 
 useMotionValueEvent(x, 'change', value => {
-  if (!interacting) return
+  if (!interacting.value) return
   commit(min.value + (-value / props.gap) * step.value)
 })
 
 function dragStart() {
   gesture++
-  interacting = true
+  interacting.value = true
   holding = true
 }
 // Momentum end when there is momentum, drag end when there is not.

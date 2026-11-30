@@ -17,10 +17,14 @@ import { AnimatePresence, motion } from 'motion-v'
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
 import { easeOut, pressSpring, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { copySound } from '../sounds/copy'
+import { useSound } from '../sounds/use-sound'
 import TextMorph from './TextMorph.vue'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  /** Play a confirmation after the clipboard accepts the text. Default: false. */
+  sound?: boolean
   /** Text to copy, or a function that returns it at click time. */
   value: string | (() => string)
   /** How long the copied state holds, in milliseconds. */
@@ -45,9 +49,15 @@ const DRAW = { duration: 0.28, ease: easeOut, delay: 0.06 } as const
 
 const t = computed(() => ({ ...copyButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playCopy = useSound(copySound, soundOptions)
 const copied = shallowRef(false)
 let timer: ReturnType<typeof setTimeout> | undefined
-onBeforeUnmount(() => clearTimeout(timer))
+let alive = true
+onBeforeUnmount(() => {
+  alive = false
+  clearTimeout(timer)
+})
 
 // In from a little smaller and blurred, out the same way, so the change reads as one gesture in
 // both directions.
@@ -64,6 +74,8 @@ async function onClick(event: MouseEvent) {
   } catch {
     return
   }
+  if (!alive) return
+  playCopy()
   copied.value = true
   emit('copy', text)
   clearTimeout(timer)

@@ -25,7 +25,7 @@ import 'beui-vue/style.css'
 <template><ButtonBase>保存</ButtonBase></template>
 ```
 
-通过 `data-beui-theme="dark"` 或 `.dark` 切换深色主题。可以在容器上覆盖 `--beui-primary`、`--beui-card` 等变量。
+通过 `data-beui-theme="dark"` 或 `.dark` 切换深色主题。可以在容器上覆盖 `--beui-primary`、`--beui-card` 等变量。使用[主题工作室](/themes)预览并导出配色。
 
 ## 用 shadcn-vue CLI 安装 {#shadcn-vue}
 

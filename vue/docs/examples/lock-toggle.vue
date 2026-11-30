@@ -9,6 +9,6 @@ const { stage, on } = useAutoplay(() => { locked.value = !locked.value }, 1600)
 
 <template>
   <div ref="stage" v-on="on">
-    <LockToggle v-model:locked="locked" />
+    <LockToggle sound v-model:locked="locked" />
   </div>
 </template>

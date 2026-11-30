@@ -9,9 +9,11 @@ const props = withDefaults(defineProps<{
   code: string
   lang?: string
   label?: string
+  foldHeight?: number
 }>(), {
   lang: 'vue',
   label: '',
+  foldHeight: 320,
 })
 
 type CodeToken = {
@@ -60,15 +62,16 @@ const tokens = computed<CodeToken[]>(() => {
 const contentId = useId()
 const codeContent = useTemplateRef<HTMLElement>('codeContent')
 const expanded = shallowRef(false)
+// Render the whole example until the browser can measure and operate the fold.
 const canExpand = shallowRef(false)
 let resizeObserver: ResizeObserver | undefined
 let measureFrame = 0
 
 function measureCode() {
-  canExpand.value = (codeContent.value?.scrollHeight || 0) > 320
+  canExpand.value = (codeContent.value?.scrollHeight || 0) > props.foldHeight
 }
 
-watch(() => props.code, async () => {
+watch([() => props.code, () => props.foldHeight], async () => {
   expanded.value = false
   await nextTick()
   measureCode()
@@ -92,7 +95,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="beui-code-block" :class="{ 'beui-code-block-unlabelled': !props.label }">
+  <div class="beui-code-block" :style="{ '--code-fold-height': `${props.foldHeight}px` }" :class="{ 'beui-code-block-unlabelled': !props.label }">
     <div v-if="props.label" class="beui-code-header">
       <div class="beui-code-file">
         <span class="beui-code-language">{{ languageLabel }}</span>
@@ -115,28 +118,18 @@ onBeforeUnmount(() => {
       >
         <pre ref="codeContent" class="beui-code-pre"><code :class="`language-${props.lang}`"><span v-for="(token, index) in tokens" :key="index" :class="`beui-code-token-${token.type}`">{{ token.text }}</span></code></pre>
       </div>
-      <div v-if="canExpand && !expanded" class="beui-code-expand-shade">
+      <div v-if="canExpand" :class="{ 'beui-code-expand-shade': !expanded }">
         <button
-          class="beui-code-expand"
+          :class="expanded ? 'beui-code-collapse' : 'beui-code-expand'"
           type="button"
           :aria-controls="contentId"
           :aria-expanded="expanded"
-          @click="expanded = true"
+          @click="expanded = !expanded"
         >
-          {{ t('Expand code') }}
+          {{ t(expanded ? 'Collapse code' : 'Expand code') }}
+          <svg v-if="expanded" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
         </button>
       </div>
-      <button
-        v-if="canExpand && expanded"
-        class="beui-code-collapse"
-        type="button"
-        :aria-controls="contentId"
-        :aria-expanded="expanded"
-        @click="expanded = false"
-      >
-        {{ t('Collapse code') }}
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
-      </button>
     </div>
   </div>
 </template>

@@ -7,7 +7,7 @@ const value = ref(72.5)
 
 <template>
   <div class="demo">
-    <RangeSlider v-model="value" variant="ruler" :min="40" :max="120" :step="0.5" :gap="12" :major-every="10" unit="kg" aria-label="Weight" />
+    <RangeSlider sound v-model="value" variant="ruler" :min="40" :max="120" :step="0.5" :gap="12" :major-every="10" unit="kg" aria-label="Weight" />
   </div>
 </template>
 

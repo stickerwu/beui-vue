@@ -41,12 +41,14 @@ const reduce = useReducedMotion()
 const format = (value: number) => (props.format ? props.format(value) : String(value))
 
 const stepSize = computed(() => (props.step && props.step > 0 ? props.step : 1))
+const dragging = shallowRef(false)
 const precision = computed(() => stepSize.value.toFixed(6).replace(/0+$/, '').split('.')[1]?.length ?? 0)
 const { sliderRef, current, min, max, commit, aria } = useSlider(props, value => {
   emit('update:modelValue', value)
   emit('valueChange', value)
 }, {
   step: () => 10 ** -precision.value,
+  isDragging: () => dragging.value,
   fallbackLabel: () => props.label,
   formatValueText: format,
 })
@@ -55,7 +57,6 @@ const track = useTemplateRef<HTMLElement>('track')
 const labelEl = useTemplateRef<HTMLElement>('labelEl')
 const readoutEl = useTemplateRef<HTMLElement>('readoutEl')
 const geometry = shallowRef({ width: 292, labelWidth: 22, readoutWidth: 24 })
-const dragging = shallowRef(false)
 let measured = false
 let dragFrame: number | null = null
 let pendingDragValue: number | null = null
@@ -204,7 +205,6 @@ function endGesture(event: PointerEvent) {
   // Clear before releasing capture: its lost-capture event must not commit twice.
   gesture = null
   cancelDragCommit()
-  dragging.value = false
   if (!props.disabled && geometry.value.width > 0) {
     const x = event.type === 'pointerup' ? event.clientX - active.left - active.offset : active.x
     const stop = nearestStop(stops.value, x)
@@ -213,6 +213,7 @@ function endGesture(event: PointerEvent) {
   } else {
     settleTo(restingX.value)
   }
+  dragging.value = false
   releasePointer(event.currentTarget as Element, event.pointerId)
 }
 

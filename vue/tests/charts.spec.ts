@@ -64,7 +64,7 @@ test('a chart tip opens on a tap and closes on a tap elsewhere or Escape', async
   const dot = page.getByRole('button', { name: /^Studio, Jun/ })
   await dot.tap()
   await expect(page.getByRole('tooltip')).toBeVisible()
-  await page.touchscreen.tap(4, 4)
+  await page.getByRole('heading', { name: 'The leaderboard' }).tap()
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await dot.tap()
   await expect(page.getByRole('tooltip')).toBeVisible()

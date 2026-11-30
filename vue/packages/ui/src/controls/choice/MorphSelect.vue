@@ -6,6 +6,10 @@ export { selectMessages as selectMorphMessages, type SelectMessages as SelectMor
 import { useDismiss } from '../../core/dismiss'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, nextTick, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { closeSound } from '../../sounds/close'
+import { openSound } from '../../sounds/open'
+import { selectSound } from '../../sounds/select'
+import { useSound } from '../../sounds/use-sound'
 import type { ChoiceOption } from '../types'
 import { selectMessages, type SelectMessages } from './messages'
 import { morphSelectKey, type MorphSelectContext } from './select-context'
@@ -29,6 +33,8 @@ const props = withDefaults(defineProps<{
   name?: string
   /** Override any built-in string. */
   labels?: Partial<SelectMessages>
+  /** Play open, close and selection sounds. Default: false. */
+  sound?: boolean
 }>(), { disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 defineSlots<{
@@ -58,18 +64,32 @@ const headerPlaceholder = shallowRef(selectMessages.valuePlaceholder)
 
 // Whether the latest open or close skips its animation (the keyboard asked for it).
 const instant = shallowRef(false)
-function setOpen(next: boolean, now = false) {
-  if (next !== open.value) instant.value = now
+const soundOptions = { enabled: () => props.sound === true }
+const playOpen = useSound(openSound, soundOptions)
+const playClose = useSound(closeSound, soundOptions)
+const playSelect = useSound(selectSound, soundOptions)
+
+function setOpen(next: boolean, now = false, quiet = false) {
+  if (next && props.disabled) return
+  if (next !== open.value) {
+    instant.value = now
+    if (!quiet) {
+      if (next) playOpen()
+      else playClose()
+    }
+  }
   open.value = next
 }
-function close(now = false) {
+function close(now = false, quiet = false) {
   if (root.value?.contains(document.activeElement)) restoreFocus = true
-  setOpen(false, now)
+  setOpen(false, now, quiet)
 }
 function select(next: string, now = false) {
+  if (props.disabled || !open.value || registry.value.get(next)?.disabled) return
+  playSelect()
   if (props.modelValue === undefined) internalValue.value = next
   emit('update:modelValue', next)
-  close(now)
+  close(now, true)
 }
 watch(open, async isOpen => {
   if (isOpen || !restoreFocus) return

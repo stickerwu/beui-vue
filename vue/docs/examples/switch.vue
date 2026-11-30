@@ -7,9 +7,9 @@ const on = shallowRef(true)
 
 <template>
   <div class="switch-demo">
-    <Switch v-model:checked="on" label="Enable notifications" />
+    <Switch sound v-model:checked="on" label="Enable notifications" />
     <!-- Controlled-only, like the upstream preview: these two never change. -->
-    <Switch :checked="false" label="Off" />
+    <Switch sound :checked="false" label="Off" />
     <Switch checked disabled label="Disabled" />
   </div>
 </template>

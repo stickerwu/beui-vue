@@ -4,7 +4,7 @@ import { RangeSlider } from 'beui-vue'
 
 <template>
   <div class="demo">
-    <RangeSlider
+    <RangeSlider sound
       variant="inline"
       :default-value="48"
       :min="8"

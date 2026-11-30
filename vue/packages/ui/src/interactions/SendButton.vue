@@ -18,9 +18,14 @@ import { AnimatePresence, motion } from 'motion-v'
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { easeIn, easeInOut, easeOut, pressSpring, swapSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { navigateSound } from '../sounds/navigate'
+import { successSound } from '../sounds/success'
+import { useSound } from '../sounds/use-sound'
 import TextMorph from './TextMorph.vue'
 
 const props = defineProps<{
+  /** Play a launch sound on send and a chime on success. Default: false. */
+  sound?: boolean
   /** Runs the send. Return a promise to keep Sending up until it settles. */
   onSend?: () => unknown
   /** Override any built-in string, e.g. for translation. */
@@ -50,6 +55,9 @@ const INSTANT = { duration: 0 } as const
 
 const t = computed(() => ({ ...sendButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playSend = useSound(navigateSound, soundOptions)
+const playSent = useSound(successSound, soundOptions)
 const phase = shallowRef<Phase>('idle')
 const label = computed(() => t.value[phase.value === 'idle' ? 'send' : phase.value])
 // Counts sends, so each one replays the contrail.
@@ -70,6 +78,7 @@ watch(phase, next => {
 
 async function send() {
   phase.value = 'sending'
+  playSend()
   flights.value++
   const started = Date.now()
   try {
@@ -80,7 +89,10 @@ async function send() {
   }
   if (!alive) return
   const wait = Math.max(0, SENDING_MS - (Date.now() - started))
-  waitTimer = setTimeout(() => { phase.value = 'sent' }, wait)
+  waitTimer = setTimeout(() => {
+    phase.value = 'sent'
+    playSent()
+  }, wait)
 }
 
 function onClick(event: MouseEvent) {

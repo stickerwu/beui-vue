@@ -6,6 +6,9 @@ import ToastIsland from './core/ToastIsland.vue'
 import { ToastContent, type ToastContext, type ToastLabels, toastContextKey } from './core/toast-island'
 import { type AnimatedToast, animatedToastStackMessages, holdToast, type ToastClassNames, type ToastPosition, type ToastStatus } from './core/toasts'
 
+import { notifySound } from './sounds/notify'
+import { useSound } from './sounds/use-sound'
+
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
@@ -33,6 +36,8 @@ const props = withDefaults(defineProps<{
   icons?: Partial<Record<ToastStatus, VNodeChild>>
   /** Override any built-in string. */
   labels?: Partial<typeof animatedToastStackMessages>
+  /** Play a chime when new toast IDs arrive. Default: false. */
+  sound?: boolean
   /**
    * Called when the island opens (hover, focus or a tap). Pass the hook's
    * `pause` (`@pause="pause"`) so toasts don't run out while someone is reading them.
@@ -61,6 +66,11 @@ defineSlots<{
 
 const slots = useSlots()
 const reduce = useReducedMotion()
+const playNotify = useSound(notifySound, { enabled: () => props.sound === true })
+watch(() => props.toasts.map(toast => toast.id), (ids, previous) => {
+  const seen = new Set(previous)
+  if (ids.some(id => !seen.has(id))) playNotify()
+})
 
 const labels = computed<ToastLabels>(() => {
   const given = props.labels

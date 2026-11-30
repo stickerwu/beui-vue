@@ -36,42 +36,18 @@
   line-height: 16px;
 }
 
-.home-eyebrow-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  color: var(--muted-foreground);
-}
-
-.home-eyebrow-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
 .home-eyebrow-count {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
+  gap: 7px;
   border-radius: 999px;
-  padding: 8px 14px 8px 6px;
+  padding: 6px 12px;
   color: var(--foreground);
 }
 
-.home-eyebrow-count {
-  margin-left: -4px;
-}
-
-.home-eyebrow-count strong {
-  font-weight: 500;
-}
-
-.home-eyebrow-count span span,
-.home-eyebrow-muted {
-  color: var(--muted-foreground);
-}
+.home-eyebrow-count svg { color: var(--muted-foreground); }
+.home-eyebrow-count:hover { background: var(--card); }
 
 .home-eyebrow-divider {
   width: 1px;
@@ -105,13 +81,11 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   white-space: nowrap;
-  animation: home-mark-sweep 650ms var(--ease-out, ease-out) 250ms both;
 }
 
 .home-mark-nuxt {
   --mark-bg: #f8dcc4;
   --mark-fg: #4a2310;
-  animation-delay: 420ms;
 }
 
 .dark .home-mark {
@@ -188,15 +162,155 @@
   gap: 12px;
   width: 100%;
   max-width: 576px;
-  margin-inline: auto;
-  padding-inline: 16px;
+  margin: 24px auto 0;
+  padding-inline: 0;
 }
 
-.home-install-hint {
-  margin: 0;
+.home-section.home-wall { padding-top: 24px; }
+#home-wall-title { scroll-margin-top: 80px; }
+
+.home-wall-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+
+.home-wall-filters button {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 13px;
+  background: var(--background);
   color: var(--muted-foreground);
   font-size: 13px;
+}
+
+.home-wall-filters button:hover { border-color: var(--border-strong); color: var(--foreground); }
+.home-wall-filters button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.home-wall-filters button:focus-visible, .home-wall-tile a:focus-visible, .home-agents a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+.home-wall-grid, .home-agents-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-wall-tile {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.home-wall-stage {
+  display: grid;
+  min-width: 0;
+  min-height: 148px;
+  place-items: center;
+  padding: 12px;
+}
+
+.home-wall-wide { grid-column: span 2; }
+.home-wall-stage-tall { min-height: 250px; }
+.home-wall-live {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  place-items: center;
+}
+
+.home-wall-live > * { min-width: 0; max-width: 100%; }
+/* The folder's rotated layers and the shelf's positioned book spines can paint beyond their
+   layout box. Contain those visuals without clipping portaled controls in the other demos. */
+.home-wall-tile:is([data-preview="card-folder"], [data-preview="bookshelf"]) .home-wall-live { overflow: clip; }
+.home-wall-tile[data-preview="card-folder"] .be-card-folder { width: min(100%, 24rem); }
+.home-wall-tile[data-preview="bloom-menu"] .bloom-demo { min-height: 190px; padding-top: 36px; }
+.home-wall-tile[data-preview="bloom-menu"] .home-wall-stage { padding-inline: 10px; }
+.home-wall-tile[data-preview="color-picker"] .preview { min-height: 200px; }
+.home-wall-tile[data-preview="project-folder"] .folder-stage { min-height: 190px; padding-inline: 4px; }
+.home-wall-live > .be-wave, .home-sound-sample { width: min(100%, 232px); }
+.home-sound-sample { display: flex; align-items: center; gap: 12px; }
+.home-sound-wave { min-width: 0; flex: 1; }
+
+.home-wall-tile h3 {
+  margin: 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.home-wall-tile h3 a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 0 0 15px 15px;
+  padding: 8px 13px;
+}
+
+.home-wall-tile h3 a svg { color: var(--muted-foreground); }
+.home-wall-tile h3 a:hover { background: var(--background); }
+
+.home-agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-agents .home-section-heading p, .home-agent-card p {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
   line-height: 1.5;
+}
+
+.home-agent-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: start;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--card);
+}
+
+.home-agent-card h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.home-agent-card h3 a { display: inline-flex; align-items: center; gap: 6px; }
+.home-agent-card h3 svg:last-child { color: var(--muted-foreground); }
+.home-agent-card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-agent-card p { flex: 1; }
+.home-agent-card > .home-section-link { margin-top: 14px; }
+
+.home-agent-command {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 6px 4px 10px;
+  background: var(--background);
+  font-size: 12px;
+}
+
+.home-agent-command code { min-width: 0; overflow-wrap: anywhere; }
+.home-agent-command button { flex: none; }
+
+@media (max-width: 1050px) {
+  .home-wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 799px) {
+  .home-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 539px) {
+  .home-section.home-wall { padding-top: 32px; }
+  .home-wall-grid, .home-agents-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-wall-wide { grid-column: auto; }
 }
 
 .home-command {
@@ -1020,6 +1134,11 @@
   .home-closing-panel {
     padding: 64px 24px;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-mark { animation: home-mark-sweep 650ms var(--ease-out, ease-out) 250ms both; }
+  .home-mark-nuxt { animation-delay: 420ms; }
 }
 
 @keyframes home-mark-sweep {

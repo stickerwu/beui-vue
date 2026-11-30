@@ -53,8 +53,9 @@ function setBody(el: unknown) { bodyEl.value = el as HTMLElement | null }
 const active = computed(() => context.activeValue.value === props.value)
 const selected = computed(() => context.values.value.includes(props.value))
 const itemAttr = computed(() => ({ [`data-${context.kind}-item`]: '' }))
+const isDisabled = computed(() => props.disabled || context.disabled.value)
 function onClick() {
-  if (props.disabled) return
+  if (isDisabled.value) return
   emit('select', props.value)
   context.choose(props.value)
 }
@@ -63,9 +64,9 @@ function onClick() {
 <template>
   <button
     v-if="context.isVisible(value)" :id="id" :ref="setItem" type="button" role="option" class="be-combo-item"
-    :class="{ 'is-on': active || (context.multiple && selected) }" :aria-selected="selected" :disabled="disabled" tabindex="-1" v-bind="itemAttr"
+    :class="{ 'is-on': active || (context.multiple && selected) }" :aria-selected="selected" :aria-disabled="isDisabled || undefined" :disabled="isDisabled" tabindex="-1" v-bind="itemAttr"
     :data-active="active || undefined" :data-selected="selected || undefined"
-    @pointermove="!disabled && context.setActiveValue(value)" @pointerdown.prevent @click="onClick"
+    @pointermove="!isDisabled && context.setActiveValue(value)" @pointerdown.prevent @click="onClick"
   >
     <motion.span
       v-if="active" aria-hidden="true" class="be-combo-active" :layout-id="context.activeLayoutId"

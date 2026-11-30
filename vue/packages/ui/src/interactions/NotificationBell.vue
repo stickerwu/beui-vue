@@ -12,6 +12,9 @@ import { computed, shallowRef, useAttrs, watch } from 'vue'
 import { formatMessage } from '../blocks/messages'
 import { easeIn, easeOut, pressSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
+import { notifySound } from '../sounds/notify'
+import { tapSound } from '../sounds/tap'
+import { useSound } from '../sounds/use-sound'
 import DigitSwap from '../numeric/DigitSwap.vue'
 import { runClick, splitClick, useControlled } from './count-shared'
 
@@ -23,6 +26,8 @@ import { runClick, splitClick, useControlled } from './count-shared'
  */
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  /** Play a chime when the count rises and a tap when the user clears it. Default: false. */
+  sound?: boolean
   /** Unread count. */
   count?: number
   /** The initial unread count when uncontrolled. Default: 0 */
@@ -40,6 +45,9 @@ const emit = defineEmits<{
 const attrs = useAttrs()
 const t = computed(() => ({ ...notificationBellMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playNotify = useSound(notifySound, soundOptions)
+const playClear = useSound(tapSound, soundOptions)
 const { value: count, set } = useControlled(() => props.count, props.defaultCount)
 
 // React to every change of count, whoever made it. The counters move in the same update as the new
@@ -49,6 +57,7 @@ const bumps = shallowRef(0)
 const nods = shallowRef(0)
 watch(count, (next, seen) => {
   if (next > seen) {
+    playNotify()
     rings.value += 1
     if (seen > 0) bumps.value += 1
   } else if (next === 0) nods.value += 1
@@ -101,6 +110,7 @@ const badgeTransition = { ...pressSpring, opacity: { duration: 0.12, ease: easeO
 function press(event: MouseEvent) {
   runClick(splitClick(attrs).onClick, event)
   if (event.defaultPrevented || count.value === 0) return
+  playClear()
   set(0)
   emit('update:count', 0)
 }

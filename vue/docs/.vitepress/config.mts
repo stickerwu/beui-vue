@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { siteURL as site, componentRoutes } from '../../scripts/routes.mjs'
+import { siteURL as site, componentRoutes, readComponentPages } from '../../scripts/routes.mjs'
 import { lastModified, llmsFull, socialImage, structuredData } from './seo'
 
 const base = '/'
@@ -104,6 +104,7 @@ async function localizeHead(page: { relativePath: string; title: string; descrip
     ['meta', { property: 'og:title', content: home ? page.title : `${page.title} | beui-vue` }],
     ['meta', { property: 'og:description', content: page.description || description(lang) }],
   ]
+  if (page.frontmatter.componentMarkdown) head.push(['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }])
   head.push(['meta', { name: 'twitter:title', content: home ? page.title : `${page.title} · beui-vue` }])
   if (page.description) head.push(['meta', { name: 'twitter:description', content: page.description }])
   for (const data of structuredData(path, url, lang, page)) head.push(['script', { type: 'application/ld+json' }, JSON.stringify(data)])
@@ -133,12 +134,26 @@ export default defineConfig({
     },
   },
   async buildEnd({ outDir }) {
-    const { entries } = JSON.parse(await readFile(new URL('../../catalog.json', import.meta.url), 'utf8'))
-    const { paths } = componentRoutes(entries)
-    await mkdir(join(outDir, 'components'), { recursive: true })
-    for (const [slug, path] of paths) {
-      const target = `${base}${path.slice(1)}`
-      await writeFile(join(outDir, 'components', `${slug}.html`), `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${new URL(path.slice(1), site)}"><title>beui-vue</title><a href="${target}">查看组件</a></html>`)
+    const { entries, aliases } = componentRoutes(readComponentPages())
+    for (const prefix of ['', 'en/']) {
+      for (const [alias, entry] of aliases) {
+        const path = `${prefix}${entry.path.slice(1)}`
+        const target = `${base}${path}`
+        const fallback = target + entry.fragment
+        const relative = `${prefix}${alias.slice(1)}.html`
+        await mkdir(join(outDir, relative, '..'), { recursive: true })
+        await writeFile(join(outDir, relative), `<!doctype html>
+<html lang="${prefix ? 'en' : 'zh-CN'}"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="${new URL(path, site)}"><title>beui-vue</title>
+<script>location.replace(${JSON.stringify(target)} + location.search + (location.hash || ${JSON.stringify(entry.fragment)}))</script>
+<noscript><meta http-equiv="refresh" content="0;url=${fallback}"></noscript></head>
+<body><a href="${fallback}">${prefix ? 'View component' : '查看组件'}</a></body></html>
+`)
+      }
+    }
+    const markdown: Record<string, string> = JSON.parse(await readFile(new URL('../../.artifacts/component-markdown.json', import.meta.url), 'utf8'))
+    for (const [file, text] of Object.entries(markdown)) {
+      await writeFile(join(outDir, file), text)
     }
     // Like beui.dev, /components lands on the Components (motion) section.
     for (const prefix of ['', 'en/']) {
@@ -177,7 +192,7 @@ export default defineConfig({
       `- [Vue 源码](${repository})`,
       '- [上游 beUI](https://github.com/starc007/ui-components)', '',
       '## 组件与区块', '',
-      ...entries.map(entry => `- [${entry.title}](${site}${paths.get(entry.slug).slice(1)})`),
+      ...Array.from(entries.values(), entry => `- [${entry.title}](${site}${entry.path.slice(1)}${entry.fragment})`),
     ]
     const en = [
       '# beui-vue', '',
@@ -193,7 +208,7 @@ export default defineConfig({
       `- [Vue source](${repository})`,
       '- [Upstream beUI](https://github.com/starc007/ui-components)', '',
       '## Components and blocks', '',
-      ...entries.map(entry => `- [${entry.title}](${site}en/${paths.get(entry.slug).slice(1)})`),
+      ...Array.from(entries.values(), entry => `- [${entry.title}](${site}en/${entry.path.slice(1)}${entry.fragment})`),
     ]
     await writeFile(join(outDir, 'llms.txt'), zh.join('\n') + '\n')
     await mkdir(join(outDir, 'en'), { recursive: true })

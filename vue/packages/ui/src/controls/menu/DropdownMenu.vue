@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { useReducedMotion } from '../../core/reduced-motion'
+import { closeSound } from '../../sounds/close'
+import { openSound } from '../../sounds/open'
+import { selectSound } from '../../sounds/select'
+import { useSound } from '../../sounds/use-sound'
 import { computed, onMounted, provide, shallowRef, useId, watch } from 'vue'
 import DropdownMenuContent from './DropdownMenuContent.vue'
 import DropdownMenuTrigger from './DropdownMenuTrigger.vue'
@@ -17,6 +21,8 @@ const props = withDefaults(defineProps<{
   label?: string
   open?: boolean
   defaultOpen?: boolean
+  /** Play a sweep when the menu opens or closes. Checkbox toggles and changed radio selections play a tick only when they keep the menu open; rows with `closeOnSelect` play only the close sound. Default: false; `SoundProvider` can mute it app-wide. */
+  sound?: boolean
 }>(), { items: undefined, label: 'Actions', open: undefined })
 const emit = defineEmits<{ select: [item: MenuItemSpec]; 'update:open': [open: boolean] }>()
 
@@ -32,8 +38,16 @@ const reduced = useReducedMotion()
 const reduce = computed(() => Boolean(reduced.value))
 onMounted(() => { mounted.value = true })
 
+const playOpen = useSound(openSound, { enabled: () => props.sound === true })
+const playClose = useSound(closeSound, { enabled: () => props.sound === true })
+const playSelect = useSound(selectSound, { enabled: () => props.sound === true })
+
 function setOpen(next: boolean, focus: FocusTarget = 'first', now = false) {
-  if (next !== isOpen.value) instant.value = now
+  if (next !== isOpen.value) {
+    if (next) playOpen()
+    else playClose()
+    instant.value = now
+  }
   if (next) focusTarget.value = focus
   internal.value = next
   emit('update:open', next)
@@ -47,7 +61,7 @@ watch(isOpen, (now, before) => {
   if (!active || active === document.body || active.closest(`[data-menu-root="${CSS.escape(menuId)}"]`)) triggerEl.value?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
-provide(rootKey, { open: isOpen, setOpen, focusTarget, instant, menuId, triggerId, triggerEl, reduce, mounted })
+provide(rootKey, { open: isOpen, setOpen, focusTarget, instant, menuId, triggerId, triggerEl, reduce, mounted, playSelect })
 </script>
 
 <template>

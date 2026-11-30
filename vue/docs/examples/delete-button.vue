@@ -15,6 +15,6 @@ const { stage, on } = useAutoplay(tick, 1500)
 
 <template>
   <div ref="stage" v-on="on">
-    <DeleteButton />
+    <DeleteButton sound />
   </div>
 </template>

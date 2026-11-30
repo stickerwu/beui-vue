@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:checked': [checked: boolean]; checkedChange: [checked: boolean] }>()
 const root = useRoot('DropdownMenuCheckboxItem')
 function toggle() {
+  // A toggle that closes the menu sounds through the close sweep instead.
+  if (!props.closeOnSelect) root.playSelect()
   emit('update:checked', !props.checked)
   emit('checkedChange', !props.checked)
 }

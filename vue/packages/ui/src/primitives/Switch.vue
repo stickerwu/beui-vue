@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
+import { toggleOffSound, toggleOnSound } from '../sounds/toggle'
+import { useSound } from '../sounds/use-sound'
 import { shallowRef, useId, useTemplateRef, watch } from 'vue'
 
 defineOptions({ inheritAttrs: false })
-const props = withDefaults(defineProps<{ checked?: boolean, disabled?: boolean, label?: string, ariaLabel?: string, id?: string }>(), { checked: false })
+const props = withDefaults(defineProps<{
+  checked?: boolean
+  disabled?: boolean
+  label?: string
+  ariaLabel?: string
+  id?: string
+  /** Play a rising blip on, a falling one off. Off by default; a `SoundProvider` can mute it app-wide. */
+  sound?: boolean
+}>(), { checked: false, sound: false })
 const emit = defineEmits<{ 'update:checked': [checked: boolean], checkedChange: [checked: boolean] }>()
 const id = useId()
 const pressed = shallowRef(false)
@@ -23,8 +33,12 @@ watch(pressed, isPressed => {
     { delay: 200, duration: 600 },
   )
 })
+const playOn = useSound(toggleOnSound, { enabled: () => props.sound })
+const playOff = useSound(toggleOffSound, { enabled: () => props.sound })
 function toggle() {
   if (props.disabled) return
+  if (props.checked) playOff()
+  else playOn()
   emit('update:checked', !props.checked)
   emit('checkedChange', !props.checked)
 }

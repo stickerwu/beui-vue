@@ -20,11 +20,15 @@ import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { easeOut, pressSpring, swapSpring } from '../core/motion'
 import { useMountedMedia } from '../core/mounted-media'
 import { useReducedMotion } from '../core/reduced-motion'
+import { selectSound } from '../sounds/select'
+import { useSound } from '../sounds/use-sound'
 import { useOpenState } from '../primitives/state'
 import { formatLabel } from './labels'
 import TextMorph from './TextMorph.vue'
 
 const props = withDefaults(defineProps<{
+  /** Play a soft click on follow or unfollow. Default: false. */
+  sound?: boolean
   /** Whether the user is following, for controlled use. */
   following?: boolean
   /** Whether it starts in the following state when uncontrolled. Default: false */
@@ -66,6 +70,8 @@ const GLYPHS = {
 
 const t = computed(() => ({ ...followButtonMessages, ...props.labels }))
 const reduce = useReducedMotion()
+const soundOptions = { enabled: () => props.sound === true }
+const playSelect = useSound(selectSound, soundOptions)
 const canHover = useMountedMedia('(hover: hover) and (pointer: fine)')
 const { open: following, setOpen: setFollowing } = useOpenState(() => props.following, props.defaultFollowing, next => emit('update:following', next))
 const hovered = shallowRef(false)
@@ -109,6 +115,7 @@ function onClick(event: MouseEvent) {
   emit('click', event)
   if (event.defaultPrevented) return
   const next = !following.value
+  playSelect({ pitch: next ? 1 : 0.8 })
   if (next) armed.value = false
   setFollowing(next)
 }

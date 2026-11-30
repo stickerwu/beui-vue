@@ -192,7 +192,12 @@
   max-width: 28rem;
 }
 
-/* One fixed-height slot, as upstream's keys hint. */
+.beui-sound-hint-slot {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
 .beui-sound-hint {
   display: none;
   align-items: center;
