@@ -41,4 +41,6 @@ jobs:
           node vue/scripts/release-gate.mjs
           TAG=latest
           if [[ "$VERSION" == *-* ]]; then TAG=next; fi
-          npm publish "pack/beui-vue-$VERSION.tgz" --access public --provenance --tag "$TAG"
+          TARBALL="./pack/beui-vue-$VERSION.tgz"
+          test -s "$TARBALL"
+          npm publish "$TARBALL" --access public --provenance --tag "$TAG"
