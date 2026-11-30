@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { motion, useInView } from 'motion-v'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, layoutSpring } from '../core/motion'
 import type { PlacedLink, PlacedNode } from './models/sankey-chart'
 import { useSankeyChart } from './sankey-context'
@@ -143,16 +144,7 @@ function onLeave(event: PointerEvent) {
   setActive(null)
 }
 // A tap or click elsewhere dismisses what a tap opened; touch has no hover to leave.
-watch(open, (value, _, cleanup) => {
-  if (!value) return
-  const dismiss = (event: PointerEvent) => {
-    if (element.value?.contains(event.target as Node)) return
-    setOpen(false)
-    setActive(null)
-  }
-  document.addEventListener('pointerdown', dismiss)
-  cleanup(() => document.removeEventListener('pointerdown', dismiss))
-})
+useDismiss(open, () => { setOpen(false); setActive(null) }, element, { escape: false })
 function nodeLabel(node: PlacedNode) {
   return [node.label, formatValue(node.value), node.inValue && node.outValue ? t('nodeFlows', { in: formatValue(node.inValue), out: formatValue(node.outValue) }) : null, node.description].filter(Boolean).join('. ')
 }

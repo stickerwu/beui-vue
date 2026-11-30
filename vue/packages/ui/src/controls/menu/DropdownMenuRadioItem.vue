@@ -5,7 +5,7 @@ import { panelSpring } from '../../core/motion'
 import MenuItemBase from './MenuItemBase.vue'
 import { radioKey, useRoot } from './menu-shared'
 
-// Stays open after a pick by default, so the dot can be seen moving.
+// Stays open after a pick by default, so the check can be seen moving.
 const props = withDefaults(defineProps<{ value: string; disabled?: boolean; closeOnSelect?: boolean; textValue?: string }>(), { closeOnSelect: false })
 const emit = defineEmits<{ select: [] }>()
 const root = useRoot('DropdownMenuRadioItem')
@@ -15,13 +15,16 @@ const checked = computed(() => group.value.value === props.value)
 </script>
 
 <template>
-  <MenuItemBase role="menuitemradio" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" inset @select="group.select(value); emit('select')">
+  <MenuItemBase role="menuitemradio" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" @select="group.select(value); emit('select')">
+    <slot />
+    <!-- The mark sits at the end of the row, never before the label. -->
     <span aria-hidden="true" class="be-menu-indicator">
       <motion.span
-        :initial="false" :animate="root.reduce.value ? { opacity: checked ? 1 : 0 } : { opacity: checked ? 1 : 0, scale: checked ? 1 : 0.4 }"
-        :transition="root.reduce.value ? { duration: 0.1 } : panelSpring" class="be-menu-dot"
-      />
+        :initial="false" :animate="root.reduce.value ? { opacity: checked ? 1 : 0 } : { opacity: checked ? 1 : 0, scale: checked ? 1 : 0.6 }"
+        :transition="root.reduce.value ? { duration: 0.1 } : panelSpring" class="be-menu-check"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+      </motion.span>
     </span>
-    <slot />
   </MenuItemBase>
 </template>

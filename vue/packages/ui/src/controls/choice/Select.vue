@@ -6,6 +6,7 @@ export { selectMessages, type SelectMessages } from './messages'
 import { animate, useMotionValue } from 'motion-v'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, onBeforeUnmount, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../../core/dismiss'
 import { easeOut } from '../../core/motion'
 import type { ChoiceOption } from '../types'
 import { selectMessages, type SelectMessages } from './messages'
@@ -19,7 +20,9 @@ import SelectValue from './SelectValue.vue'
 // distance; each reader clamps its small internal overshoot, so all visible endpoints settle together.
 const UNFOLD_SPRING = { type: 'spring', visualDuration: 0.2, bounce: 0.12 } as const
 // Exits are faster than entrances: the panel folds back on a short ease.
-const UNFOLD_EXIT = { duration: 0.2, ease: easeOut } as const
+const UNFOLD_EXIT = { duration: 0.15, ease: easeOut } as const
+// Opened or closed from the keyboard: no motion at all.
+const INSTANT = { duration: 0 } as const
 
 const props = withDefaults(defineProps<{
   /** Selected value (`v-model`). Leave unset for an uncontrolled select that starts at `defaultValue`. */
@@ -68,23 +71,26 @@ const open = computed(() => props.open !== undefined ? props.open : internalOpen
 const progress = useMotionValue(open.value ? 1 : 0)
 const placement = shallowRef<'bottom' | 'top'>('bottom')
 const registry = shallowRef(new Map<string, { label: string; disabled: boolean }>())
+// Whether the latest open or close skips its animation (the keyboard asked for it).
+const instant = shallowRef(false)
 
-function setOpen(next: boolean) {
+function setOpen(next: boolean, now = false) {
+  if (next !== open.value) instant.value = now
   if (props.open === undefined) internalOpen.value = next
   if (next !== open.value) emit('update:open', next)
 }
 
 // The panel turns inert as it closes, which would drop focus held inside it on the page body. Hand it back to
 // the trigger before that happens.
-function close() {
+function close(now = false) {
   const trigger = document.getElementById(triggerId)
   if (root.value?.contains(document.activeElement) && document.activeElement !== trigger) trigger?.focus()
-  setOpen(false)
+  setOpen(false, now)
 }
-function select(next: string) {
+function select(next: string, now = false) {
   if (props.modelValue === undefined) internalValue.value = next
   emit('update:modelValue', next)
-  close()
+  close(now)
 }
 
 function register(value: string, label: string, disabled: boolean) {
@@ -100,23 +106,18 @@ function unregister(value: string) {
 }
 const rows = computed(() => Array.from(registry.value, ([id, entry]) => ({ id, label: entry.label, disabled: entry.disabled })))
 
-// Reduced motion has no travel, so the progress only carries a short fade.
+// Reduced motion has no travel, so the progress only carries a short fade. A keyboard open or close jumps.
+// `instant` is read, not watched: it is set together with the open state, and a controlled `open` arrives later.
 let animation: ReturnType<typeof animate> | undefined
 watch([open, reduce], ([isOpen, reduced]) => {
   animation?.stop()
-  animation = animate(progress, isOpen ? 1 : 0, reduced ? { duration: 0.12 } : isOpen ? UNFOLD_SPRING : UNFOLD_EXIT)
+  animation = animate(progress, isOpen ? 1 : 0, instant.value ? INSTANT : reduced ? { duration: 0.12 } : isOpen ? UNFOLD_SPRING : UNFOLD_EXIT)
 }, { flush: 'sync' })
 onBeforeUnmount(() => animation?.stop())
 
-// Close on outside pointer / Escape.
-watch(open, (isOpen, _, onCleanup) => {
-  if (!isOpen) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-  const onPointer = (event: PointerEvent) => { if (root.value && !root.value.contains(event.target as Node)) setOpen(false) }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  onCleanup(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onPointer) })
-}, { immediate: true })
+// Escape hands focus back to the trigger and closes at once; an outside press
+// leaves focus where the press put it and folds the panel away.
+useDismiss(open, reason => (reason === 'escape' ? close(true) : setOpen(false)), root)
 
 const selectedOption = computed(() => props.options?.find(option => option.value === current.value))
 
@@ -130,6 +131,7 @@ const context: SelectContext = {
   labelFor: value => value === undefined ? undefined : registry.value.get(value)?.label,
   rows,
   close,
+  instant,
   reduce,
   progress,
   triggerId,
@@ -171,9 +173,9 @@ provide(selectKey, context)
 
 <style scoped>
 .be-select { position: relative; box-sizing: border-box; }
-.be-select-value { color: var(--beui-foreground); }
+.be-select-value { min-width: 0; flex: 1 1 0%; overflow: hidden; color: var(--beui-foreground); text-align: left; }
 .be-select-value[data-placeholder] { color: var(--beui-muted-foreground); }
 .be-select-option { display: inline-flex; align-items: center; gap: .5rem; }
 .be-select-dot { width: .65rem; height: .65rem; border-radius: 50%; }
-.be-select-group { padding: .375rem .625rem .125rem; color: var(--beui-muted-foreground); font-size: .75rem; }
+.be-select-group { padding: .375rem .75rem .125rem; color: var(--beui-muted-foreground); font-size: .75rem; }
 </style>

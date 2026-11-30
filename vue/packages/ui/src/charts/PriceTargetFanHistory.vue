@@ -3,10 +3,11 @@ import { motion } from 'motion-v'
 import { easeOut } from '../core/motion'
 import { usePriceTargetFan } from './price-target-fan-context'
 
-const { hist, history, scrub, setScrub, setActive, tooltipId, fmt, geo, reduce, t } = usePriceTargetFan()
+const { hist, history, scrub, setScrub, setActive, tooltipId, fmt, geo, reduce, t, overlay } = usePriceTargetFan()
 function onKey(event: KeyboardEvent) {
   const index = scrub.value ?? hist.value.length - 1
-  if (event.key === 'Escape') { event.preventDefault(); setActive(null) }
+  // Escape lets go only while something is shown; with nothing to let go of it goes on to the overlay around the chart.
+  if (event.key === 'Escape') { if (overlay.value) { event.preventDefault(); setActive(null) } }
   else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
     event.preventDefault()
     setScrub(event.key === 'Home' ? 0 : event.key === 'End' ? hist.value.length - 1 : Math.max(0, Math.min(hist.value.length - 1, index + (event.key === 'ArrowRight' ? 1 : -1))))

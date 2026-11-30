@@ -1,20 +1,25 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
+import { animate, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, inject, useId } from 'vue'
+import { computed, inject, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useOpenState } from '../primitives/state'
-import { swapSpring } from '../core/motion'
-import { bubbleKey, bubbleLayoutKey, messageBubbleMessages } from './MessageBubble.vue'
+import { easeOut, swapSpring } from '../core/motion'
+import { bubbleKey, messageBubbleMessages } from './MessageBubble.vue'
 
 const props = withDefaults(defineProps<{
+  /** Whether the full text shows, for controlled use. */
   open?: boolean
+  /** Whether the full text shows at first when uncontrolled. Default: false */
   defaultOpen?: boolean
+  /** Lines shown while collapsed. Default: 4 */
   collapsedLines?: 2 | 3 | 4 | 5 | 6
   /** Replaces the default "Show more" text. */
   moreLabel?: string
   /** Replaces the default "Show less" text. */
   lessLabel?: string
+  /** Classes merged onto the clamped text wrapper. */
   contentClassName?: string
+  /** Classes merged onto the show more button. */
   triggerClassName?: string
   className?: string
   /** Override any built-in string. */
@@ -23,28 +28,69 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
+  /** Called with the new state when the text expands or collapses. */
   openChange: [value: boolean]
 }>()
+
+// Expanded text wipes in top to bottom, quick enough to read straight on.
+const REVEAL = { duration: 0.32, ease: easeOut } as const
+// Clamped text stays solid to here (%), then fades out by the bottom.
+const CLAMP_SOLID = 68
+// How soft the moving edge of the wipe is, in % of the text's height.
+const WIPE_EDGE = 12
 
 const reduce = useReducedMotion()
 const contentId = useId()
 const context = inject(bubbleKey, undefined)
 const labels = computed(() => ({ ...messageBubbleMessages, ...context?.labels.value, ...props.labels }))
-const notifyLayout = inject(bubbleLayoutKey, () => {})
 const { open: current, setOpen: set } = useOpenState(() => props.open, props.defaultOpen, next => {
-  notifyLayout()
   emit('update:open', next)
   emit('openChange', next)
 })
+
+const contentEl = useTemplateRef<HTMLElement>('content')
+// Where the clamped text ended: the reveal starts there, so the lines already on screen never blink.
+let clampedHeight = 0
+// The fade mask, from solid (`solid`%) to clear (`clear`%). Clamped, it softens the last lines; open,
+// it wipes down until the text is all solid.
+const solid = shallowRef(current.value ? 100 : CLAMP_SOLID)
+const clear = shallowRef(current.value ? 100 + WIPE_EDGE : 100)
+const mask = computed(() => `linear-gradient(to bottom, #000 ${solid.value}%, transparent ${clear.value}%)`)
+let wipe: ReturnType<typeof animate> | undefined
+
+function toggle() {
+  if (!current.value) clampedHeight = contentEl.value?.offsetHeight ?? 0
+  set(!current.value)
+}
+
+// Opening shows the whole text at once (no height animation) and wipes the new lines in from the
+// top; closing clamps straight back. Runs after the DOM update and before paint.
+watch(current, open => {
+  wipe?.stop()
+  wipe = undefined
+  if (!open) {
+    solid.value = CLAMP_SOLID
+    clear.value = 100
+    return
+  }
+  const full = contentEl.value?.offsetHeight ?? 0
+  const start = reduce.value || !full || !clampedHeight ? 100 : Math.min(100, (clampedHeight / full) * 100 - WIPE_EDGE)
+  solid.value = start
+  clear.value = start + WIPE_EDGE
+  if (start >= 100) return
+  wipe = animate(start, 100, { ...REVEAL, onUpdate: value => { solid.value = value; clear.value = value + WIPE_EDGE } })
+}, { flush: 'post' })
+onBeforeUnmount(() => wipe?.stop())
 </script>
 
 <template>
   <div data-slot="message-bubble-collapsible" :data-state="current ? 'open' : 'closed'" class="be-collapsible" :class="className">
     <div
       :id="contentId"
+      ref="content"
       class="be-collapsible-content"
       :class="[contentClassName, { 'be-collapsible-clamped': !current }]"
-      :style="{ '--be-collapsible-lines': collapsedLines }"
+      :style="{ '--be-collapsible-lines': collapsedLines, maskImage: mask, WebkitMaskImage: mask }"
     >
       <slot />
     </div>
@@ -54,7 +100,7 @@ const { open: current, setOpen: set } = useOpenState(() => props.open, props.def
       :aria-controls="contentId"
       class="be-collapsible-trigger"
       :class="triggerClassName"
-      @click="set(!current)"
+      @click="toggle"
     >
       <span>{{ current ? (lessLabel ?? labels.showLess) : (moreLabel ?? labels.showMore) }}</span>
       <motion.span
@@ -73,11 +119,9 @@ const { open: current, setOpen: set } = useOpenState(() => props.open, props.def
 
 <style>
 .be-collapsible { width: 100%; }
-.be-collapsible-content { transition: mask-image .2s; }
 .be-collapsible-clamped {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--be-collapsible-lines, 4);
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
 .be-collapsible-trigger {
   display: inline-flex; align-items: center; gap: .25rem; height: 1.75rem; margin-top: .5rem;

@@ -91,7 +91,7 @@ function select(event: MouseEvent) {
 <style scoped>
 .be-asb-button {
   position: relative; display: flex; align-items: center; gap: .625rem; box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.25rem;
-  margin: 0; padding: 0 .75rem; overflow: hidden; border: 0; border-radius: .75rem; background: transparent; color: var(--beui-muted-foreground);
+  margin: 0; padding: 0 .75rem; overflow: hidden; border: 0; border-radius: 999px; background: transparent; color: var(--beui-muted-foreground);
   font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; outline: none;
   transition: color .15s;
 }
@@ -99,7 +99,7 @@ function select(event: MouseEvent) {
 .be-asb-button:focus-visible { background: color-mix(in srgb, var(--beui-muted) 70%, transparent); box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-asb-button-active { color: var(--beui-foreground); }
 .be-asb-button-disabled { cursor: not-allowed; opacity: .4; }
-.be-asb-active-bg { position: absolute; inset: 0; border-radius: .75rem; background: var(--beui-muted); }
+.be-asb-active-bg { position: absolute; inset: 0; border-radius: 999px; background: var(--beui-muted); }
 .be-asb-icon { position: relative; z-index: 10; display: grid; flex-shrink: 0; place-items: center; width: 1.25rem; height: 1.25rem; }
 .be-asb-label { position: relative; z-index: 10; flex: 1 1 0%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .be-asb-label-collapsed { pointer-events: none; }

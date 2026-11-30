@@ -5,7 +5,7 @@ const previews = [
   { id: 'moss', color: 'bg-emerald-200', mark: 'A' },
   { id: 'clay', color: 'bg-orange-200', mark: 'B' },
   { id: 'sky', color: 'bg-sky-200', mark: 'C' },
-  { id: 'lilac', color: 'bg-violet-200', mark: 'D' },
+  { id: 'rose', color: 'bg-rose-200', mark: 'D' },
   { id: 'sand', color: 'bg-amber-100', mark: 'E' },
 ].map(({ id, color, mark }) => ({ id, color, mark }))
 
@@ -14,7 +14,7 @@ const swatches: Record<string, string> = {
   'bg-emerald-200': '#a7f3d0',
   'bg-orange-200': '#fed7aa',
   'bg-sky-200': '#bae6fd',
-  'bg-violet-200': '#ddd6fe',
+  'bg-rose-200': '#fecdd3',
   'bg-amber-100': '#fef3c7',
 }
 const info = new Map(previews.map(preview => [preview.id, preview]))

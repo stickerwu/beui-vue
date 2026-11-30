@@ -1,14 +1,6 @@
 import { onBeforeUnmount, onMounted, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 
-/** Elements that can usually take keyboard focus (mirrors `lib/focusable.ts`). */
-export const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not(:disabled)',
-  "input:not(:disabled):not([type='hidden'])",
-  'select:not(:disabled)',
-  'textarea:not(:disabled)',
-  "[tabindex]:not([tabindex='-1'])",
-].join(',')
+export { FOCUSABLE_SELECTOR } from '../../core/focusable'
 
 /** A pointer that is resting on the surface rather than pressing it (mirrors `isHoveringPointer`). */
 export const isHoveringPointer = (event: { pointerType: string; buttons: number }) => event.pointerType !== 'touch' && event.buttons === 0
@@ -49,33 +41,6 @@ export function createTapGesture<S>() {
   }
 }
 
-/**
- * Close an open overlay on Escape or a pointerdown outside (mirrors
- * `useDismiss`, pass-through behaviour). The pointer listener is capture-phase
- * so a handler in between that stops propagation cannot blind it.
- */
-export function useDismiss(open: Ref<boolean>, onDismiss: () => void, inside: (target: Element) => boolean) {
-  let stop: (() => void) | undefined
-  const release = () => { stop?.(); stop = undefined }
-  watch(open, value => {
-    release()
-    if (!value) return
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onDismiss() }
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Element | null
-      if (!target || inside(target)) return
-      onDismiss()
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', onPointer, true)
-    stop = () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onPointer, true)
-    }
-  }, { immediate: true, flush: 'post' })
-  onBeforeUnmount(release)
-}
-
 export interface PortalLayout {
   trigger: { left: number; top: number; width: number; height: number }
   content: { width: number; height: number }
@@ -102,6 +67,8 @@ export function usePortalPosition(trigger: Ref<HTMLElement | null>, content: Ref
   const release = () => { stop?.(); stop = undefined }
   watch([trigger, content, active], () => {
     release()
+    // An immediate watcher also runs during server rendering, where there is no window to observe.
+    if (typeof window === 'undefined') return
     update()
     if (!active.value) return
     const observer = new ResizeObserver(update)

@@ -52,7 +52,7 @@ const distance = computed(() => (context.reduce.value || !canRoll.value ? 0 : co
 </template>
 
 <style scoped>
-.be-stepper-value { display: flex; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; align-items: center; justify-content: center; overflow: hidden; padding: 0 1rem; border: 1px solid transparent; border-radius: 9999px; background: transparent; background-clip: padding-box; color: var(--beui-foreground); font-weight: 600; font-size: 1.125rem; line-height: 1.75rem; font-variant-numeric: tabular-nums; }
+.be-stepper-value { display: flex; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; align-items: center; justify-content: center; overflow: hidden; padding: 0 1rem; border: 1px solid transparent; border-radius: 9999px; background: transparent; background-clip: padding-box; color: var(--beui-foreground); font-weight: 500; font-size: 1.125rem; line-height: 1.75rem; font-variant-numeric: tabular-nums; }
 .be-stepper-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border-width: 0; }
 .be-stepper-roll { position: relative; display: grid; min-height: 1.1em; min-width: 1ch; place-items: center; overflow: hidden; line-height: 1; }
 .be-stepper-digit { grid-row: 1; grid-column: 1; will-change: transform, filter, opacity; }

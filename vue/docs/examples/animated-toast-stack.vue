@@ -4,17 +4,23 @@ import { h, onBeforeUnmount, shallowRef } from 'vue'
 
 const positions: ToastPosition[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
 const position = shallowRef<ToastPosition>('bottom-right')
-const { toasts, showToast, updateToast, dismissToast, clearToasts } = useAnimatedToastStack({ defaultDuration: 3600, limit: 5 })
+const { toasts, showToast, updateToast, dismissToast, clearToasts, pause, resume } = useAnimatedToastStack({ defaultDuration: 3600, limit: 5 })
 const timers = new Set<number>()
-// The same overrides the upstream preview passes: a slightly translucent surface and a sparkles glyph for neutral toasts.
-const classNames = { surface: 'toast-demo-surface' }
-const icons = { neutral: h('svg', { viewBox: '0 0 24 24', width: 14, height: 14, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [h('path', { d: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z' })]) }
+// Lucide's megaphone at 14px for neutral toasts, as the upstream preview passes.
+const icons = { neutral: h('svg', { viewBox: '0 0 24 24', width: 14, height: 14, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [
+  h('path', { d: 'M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z' }),
+  h('path', { d: 'M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14' }),
+  h('path', { d: 'M8 6v8' }),
+]) }
 const examples: (ToastInput & { label: string })[] = [
   { label: 'Title only', status: 'success', title: 'Saved', duration: 0 },
   { label: 'Promise', status: 'loading', title: 'Publishing component', description: 'Bundling source, preview, and registry metadata.', duration: 0 },
   { label: 'Success', status: 'success', title: 'Component published', description: 'Registry endpoint and raw source are available.' },
   { label: 'Error', status: 'error', title: 'Snapshot failed', description: 'Retry after the browser target settles.' },
 ]
+// Lucide LoaderCircle, Check and X, the button icons upstream uses.
+const glyphs = { loading: ['M21 12a9 9 0 1 1-6.219-8.56'], success: ['M20 6 9 17l-5-5'], error: ['M18 6 6 18', 'm6 6 12 12'] }
+const glyph = (status: ToastInput['status']) => status === 'loading' ? glyphs.loading : status === 'success' ? glyphs.success : glyphs.error
 
 function show(input: ToastInput) {
   const id = showToast(input)
@@ -34,11 +40,11 @@ onBeforeUnmount(() => { for (const timer of timers) window.clearTimeout(timer) }
 
 <template>
   <div class="toast-demo">
-    <AnimatedToastStack :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :class-names="classNames" :icons="icons" @dismiss="dismissToast" />
+    <AnimatedToastStack :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :icons="icons" @dismiss="dismissToast" @pause="pause" @resume="resume" />
     <div class="copy"><strong>Open a real toast</strong><p>Toasts render fixed on the screen. Change position to open a toast from that edge.</p></div>
     <div class="row">
       <button v-for="example in examples" :key="example.label" type="button" class="action" @click="show(example)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="example.status === 'loading' ? 'M20 12a8 8 0 1 1-8-8' : example.status === 'error' ? 'm6 6 12 12M18 6 6 18' : 'm4 12 5 5L20 6'" /></svg>{{ example.label }}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in glyph(example.status)" :key="d" :d="d" /></svg>{{ example.label }}
       </button>
       <button type="button" class="clear" @click="clearToasts">Clear</button>
     </div>
@@ -63,9 +69,6 @@ onBeforeUnmount(() => { for (const timer of timers) window.clearTimeout(timer) }
 .clear:hover { background: color-mix(in srgb, var(--beui-foreground) 6.5%, transparent); color: var(--beui-foreground); }
 .edges { gap: .375rem; } .edges button { height: auto; padding: .25rem .625rem; font-size: 11px; line-height: inherit; color: var(--beui-muted-foreground); background: color-mix(in srgb, var(--beui-foreground) 4%, transparent); }
 .edges button:hover { background: color-mix(in srgb, var(--beui-foreground) 8%, transparent); color: var(--beui-foreground); }
-.edges button[aria-pressed=true] { background: var(--beui-foreground); color: var(--beui-background); }
+.edges button[aria-pressed=true] { background: var(--beui-primary); color: var(--beui-primary-foreground); }
 .row button:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
-</style>
-<style>
-.toast-demo-surface { background: color-mix(in srgb, var(--beui-card) 95%, transparent); }
 </style>

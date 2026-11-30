@@ -51,8 +51,8 @@ onBeforeUnmount(() => {
 .tile { position: absolute; box-sizing: border-box; overflow: hidden; margin: 0; padding: 0; border: 2px solid var(--beui-background); border-radius: 8px; text-align: left; font: inherit; cursor: pointer; outline: none; }
 .tile:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
 .content { position: absolute; top: 12px; right: 12px; left: 12px; min-width: 0; }
-.name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; }
+.name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 500; }
 .value { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; opacity: .8; }
-@media (max-width: 639px) { .content { top: 8px; right: 8px; left: 8px; } .name { font-size: 12px; line-height: 16px; } .value { font-size: 10px; line-height: 15px; } }
+@media (max-width: 639px) { .content { top: 8px; right: 8px; left: 8px; } .name { font-size: 12px; line-height: 16px; } .value { font-size: 11px; line-height: 1.5; } }
 .sheen { position: absolute; inset: 0; background: rgb(255 255 255 / .1); pointer-events: none; }
 </style>

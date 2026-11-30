@@ -29,7 +29,9 @@ export type ExpandableActionBarClassNames = {
 <script setup lang="ts">
 import { LayoutGroup, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, shallowRef, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, shallowRef } from 'vue'
+import { layoutSpring, swapSpring } from '../core/motion'
+import { useDismiss } from '../core/dismiss'
 
 const props = withDefaults(defineProps<{
   items: readonly BlockAction[]
@@ -195,68 +197,19 @@ const highlightId = computed(() => hoveredId.value ?? activeItemId.value)
 // stands in for the pointer leaving — and it is consumed rather than passed
 // through, because the labelled bar is exactly the kind of surface people
 // dismiss by tapping just past it, over whatever control is there.
-const dismissOpen = computed(() => tapExpanded.value && isExpanded.value)
-let dismissRoot: HTMLElement | null = null
-
-function consumeActivation(source: Event) {
-  const swallow = (event: MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-    release()
-  }
-  const restart = (event: Event) => { if (event !== source) release() }
-  const release = () => {
-    window.removeEventListener('click', swallow, true)
-    window.removeEventListener('pointerdown', restart, true)
-    window.removeEventListener('pointercancel', restart, true)
-    window.removeEventListener('keydown', release, true)
-  }
-  window.addEventListener('click', swallow, true)
-  window.addEventListener('pointerdown', restart, true)
-  window.addEventListener('pointercancel', restart, true)
-  window.addEventListener('keydown', release, true)
-}
-
-function outsideDismiss(event: PointerEvent) {
-  if (event.target instanceof Node && dismissRoot?.contains(event.target)) return
-  // The click that this gesture ends with is the dismissal, so it is swallowed.
-  consumeActivation(event)
-  close()
-}
-function escapeDismiss(event: KeyboardEvent) {
-  if (event.key === 'Escape') close()
-}
-
-function bindDismiss(element: unknown) {
-  const node = element as (HTMLElement & { $el?: HTMLElement }) | null
-  dismissRoot = node?.$el ?? node ?? null
-  applyDismiss()
-}
-
-function applyDismiss() {
-  if (typeof window === 'undefined') return
-  window.removeEventListener('pointerdown', outsideDismiss, true)
-  window.removeEventListener('keydown', escapeDismiss)
-  if (!dismissOpen.value) return
-  window.addEventListener('pointerdown', outsideDismiss, true)
-  window.addEventListener('keydown', escapeDismiss)
-}
-
-// Re-evaluated whenever the open flag or the track changes, as the React effect
-// keyed to the open flag does.
-watchEffect(applyDismiss)
+const dismissRoot = shallowRef<unknown>(null)
+function bindDismiss(element: unknown) { dismissRoot.value = element }
+useDismiss(() => tapExpanded.value && isExpanded.value, close, dismissRoot, { behavior: 'consume' })
 
 onBeforeUnmount(() => {
   clearCollapseTimer()
-  window.removeEventListener('pointerdown', outsideDismiss, true)
-  window.removeEventListener('keydown', escapeDismiss)
   tapDrop()
 })
 
 /* ---- transitions and sizes ---------------------------------------------- */
 
-const ITEM_TRANSITION = { type: 'spring', stiffness: 460, damping: 34, mass: 0.62 } as const
-const LABEL_TRANSITION = { type: 'spring', stiffness: 380, damping: 32, mass: 0.7 } as const
+const ITEM_TRANSITION = swapSpring
+const LABEL_TRANSITION = layoutSpring
 
 const labelTarget = computed(() => (isExpanded.value
   ? { width: 'auto', opacity: 1, x: 0, marginLeft: 8, filter: 'blur(0px)' }
@@ -395,7 +348,7 @@ const shortcutTarget = computed(() => (isExpanded.value
 .action-icon.is-md { width: 1rem; height: 1rem; }
 
 .action-label { display: inline-block; overflow: hidden; white-space: nowrap; }
-.action-shortcut { display: none; overflow: hidden; white-space: nowrap; font-size: 10px; color: var(--beui-muted-foreground); }
+.action-shortcut { display: none; overflow: hidden; white-space: nowrap; font-size: 11px; color: var(--beui-muted-foreground); }
 @media (min-width: 640px) { .action-shortcut { display: inline-block; } }
 
 .action-badge {
@@ -409,7 +362,7 @@ const shortcutTarget = computed(() => (isExpanded.value
   border-radius: 999px;
   background: var(--beui-destructive);
   color: var(--beui-primary-foreground);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 .action-badge.is-collapsed { position: absolute; right: .125rem; top: .125rem; margin: 0; }

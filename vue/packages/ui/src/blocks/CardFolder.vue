@@ -254,17 +254,17 @@ const iconTransition = computed(() => (reduce.value ? { duration: 0.12 } : { typ
 .be-card-folder-fallback small { opacity: .65; }
 .be-card-folder-front { pointer-events: none; position: absolute; inset: 50% 0 0; z-index: 20; backface-visibility: hidden; transform-origin: center bottom; }
 .be-card-folder-purse { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.be-card-folder-content { position: absolute; inset: 0 5%; z-index: 10; display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding-block: 1rem; }
+.be-card-folder-content { position: absolute; inset: 0 5%; z-index: 10; display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding-block: .75rem; }
 .be-card-folder-top { display: flex; align-items: flex-start; justify-content: space-between; padding-right: .5rem; }
-.be-card-folder-eye { position: relative; z-index: 30; display: flex; width: 2.5rem; height: 2.5rem; flex: none; align-items: center; justify-content: center; border-radius: 9999px; color: var(--beui-muted-foreground); outline: none; pointer-events: auto; transition: color .15s; }
+.be-card-folder-eye { position: relative; z-index: 30; display: flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; border-radius: 9999px; color: var(--beui-muted-foreground); outline: none; pointer-events: auto; transition: color .15s; }
 .be-card-folder-eye.is-open { pointer-events: none; }
 .be-card-folder-eye:hover:not(:disabled) { color: var(--beui-foreground); }
 .be-card-folder-eye:focus-visible { box-shadow: inset 0 0 0 2px var(--beui-ring); }
 .be-card-folder-eye-icon { display: flex; align-items: center; justify-content: center; }
 .be-card-folder-eye svg, .be-card-folder-action svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.be-card-folder-meta { display: flex; flex: none; align-items: flex-end; gap: .875rem; padding-top: .5rem; }
+.be-card-folder-meta { display: flex; flex: none; align-items: flex-end; gap: .875rem; padding-top: .25rem; }
 .be-card-folder-field { display: flex; flex-direction: column; gap: .125rem; }
-.be-card-folder-label { font-size: 9px; line-height: 1.5; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--beui-muted-foreground) 65%, transparent); }
+.be-card-folder-label { font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--beui-muted-foreground) 65%, transparent); }
 .be-card-folder-value { font-size: .75rem; line-height: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
 .be-card-folder-bottom { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .be-card-folder-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.125rem; line-height: 1.25; font-weight: 500; color: var(--beui-foreground); }

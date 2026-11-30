@@ -19,7 +19,8 @@ if (!ctx) throw new Error('DateRangePickerTrigger must be used within DateRangeP
 
 const summary = computed(() => {
   const value = ctx.value.value
-  if (!value) return props.placeholder ?? ctx.t('placeholder')
+  if (!value) return props.placeholder ?? ctx.t(ctx.single.value ? 'singlePlaceholder' : 'placeholder')
+  if (ctx.single.value) return ctx.formats.value.short.format(parse(value.from))
   const sameYear = value.to && value.from.slice(0, 4) === value.to.slice(0, 4)
   const start = (sameYear ? ctx.formats.value.shortNoYear : ctx.formats.value.short).format(parse(value.from))
   return `${start} – ${value.to ? ctx.formats.value.short.format(parse(value.to)) : ctx.t('selectEnd')}`
@@ -60,8 +61,8 @@ function setTrigger(node: unknown) {
 
 <style>
 .drp-trigger {
-  display: inline-flex; box-sizing: border-box; width: fit-content; max-width: 100%; height: 2.25rem; align-items: center; gap: 0.5rem; margin: 0; padding: 0 0.75rem;
-  border: 1px solid var(--beui-border); background: var(--beui-background); color: var(--beui-foreground); font: inherit; font-size: 13px; line-height: 1.25rem; font-weight: 500; cursor: pointer; outline: none;
+  display: inline-flex; box-sizing: border-box; width: fit-content; max-width: 100%; height: 2.5rem; align-items: center; gap: 0.5rem; margin: 0; padding: 0 1rem;
+  border: 1px solid var(--beui-border); background: var(--beui-background); color: var(--beui-foreground); font: inherit; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; cursor: pointer; outline: none;
   transition: color 150ms, background-color 150ms, box-shadow 150ms;
 }
 @media (hover: hover) { .drp-trigger:hover:not(:disabled) { background: color-mix(in srgb, var(--beui-muted) 40%, transparent); } }

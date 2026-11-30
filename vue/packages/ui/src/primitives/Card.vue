@@ -61,7 +61,7 @@ onBeforeUnmount(release)
 .be-card-header, .be-card-footer, .be-card-content { padding-inline: var(--be-card-inset, 1.5rem); }
 .be-card-header { display: grid; grid-auto-rows: min-content; grid-template-rows: auto auto; align-items: start; gap: .375rem; }
 .be-card-header:has(.be-card-action) { grid-template-columns: 1fr auto; }
-.be-card .be-card-title { margin: 0; padding: 0; border: 0; letter-spacing: normal; color: var(--beui-foreground); font-size: 15px; line-height: 1.375; font-weight: 600; }
+.be-card .be-card-title { margin: 0; padding: 0; border: 0; letter-spacing: normal; color: var(--beui-foreground); font-size: 1rem; line-height: 1.375; font-weight: 500; }
 .be-card .be-card-description { margin: 0; color: var(--beui-muted-foreground); font-size: .875rem; line-height: 1.625; }
 .be-card-action { display: flex; grid-column: 2; grid-row: 1 / span 2; align-items: center; align-self: start; justify-self: end; }
 .be-card-content { font-size: .875rem; line-height: 1.25rem; }

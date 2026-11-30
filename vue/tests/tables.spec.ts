@@ -53,3 +53,18 @@ test('asynchronous table appends one local page when approaching the end', async
   await expect(page.getByRole('status').filter({ hasText: '40 loaded' })).toBeVisible()
   await expect(region.getByRole('table')).toHaveAttribute('aria-rowcount', '41')
 })
+
+test('a menu whose action removes its own column still reports closing', async ({ page }) => {
+  await openDemo(page, 'table-editable')
+  const table = page.getByRole('table', { name: 'Team editor' })
+  await table.locator('th[data-key="team"]').hover()
+  await table.getByRole('button', { name: 'team column options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete column' }).click()
+  await expect(table.getByRole('textbox', { name: 'Rename team column' })).toHaveCount(0)
+  // The deleted column's menu unmounted while open; the table must have heard it close,
+  // or it keeps every handle pinned as if a menu were still open.
+  await table.getByRole('textbox', { name: 'role for row 1', exact: true }).hover()
+  await expect(table.locator('.row-handle[data-active]')).toHaveCount(1)
+  await page.mouse.move(5, 5)
+  await expect(table.locator('.row-handle[data-active]')).toHaveCount(0)
+})

@@ -1,3 +1,14 @@
+<script lang="ts">
+import { Fragment, h } from 'vue'
+
+/**
+ * Renders nothing where it is written. An empty fragment is the only placeholder the server and
+ * the client agree on: the SSR compiler strips template comments, so a comment root would leave
+ * a node out of the server markup and shift every sibling after it during hydration.
+ */
+export default { render: () => h(Fragment, null, []) }
+</script>
+
 <script setup lang="ts">
 import { inject, onBeforeUnmount, onMounted, useAttrs, useSlots } from 'vue'
 import { PARTS_KEY, type TooltipAlign, type TooltipPart, type TooltipPoint, type TooltipSide } from './tip-shared'
@@ -38,5 +49,3 @@ const part: TooltipPart = {
 onMounted(() => parts.register(part))
 onBeforeUnmount(() => parts.unregister(part))
 </script>
-
-<template><!-- content is rendered by the parent Tooltip --></template>

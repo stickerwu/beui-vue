@@ -21,7 +21,8 @@ export type NotificationStackClassNames = {
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, shallowRef, watchEffect, type FunctionalComponent, type VNodeChild } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, type FunctionalComponent, type VNodeChild } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, layoutSpring, swapSpring } from '../core/motion'
 import { formatMessage, notificationStackMessages } from './messages'
 
@@ -164,57 +165,10 @@ function onClick() {
 // somewhere else stands in for the pointer leaving, and it is consumed rather
 // than passed through — the expanded stack covers the page, so the tap that
 // dismisses it is aimed at nothing else.
-const dismissOpen = computed(() => tapExpanded.value && isExpanded.value)
-let dismissRoot: HTMLElement | null = null
-
-function consumeActivation(source: Event) {
-  const swallow = (event: MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-    release()
-  }
-  const restart = (event: Event) => { if (event !== source) release() }
-  const release = () => {
-    window.removeEventListener('click', swallow, true)
-    window.removeEventListener('pointerdown', restart, true)
-    window.removeEventListener('pointercancel', restart, true)
-    window.removeEventListener('keydown', release, true)
-  }
-  window.addEventListener('click', swallow, true)
-  window.addEventListener('pointerdown', restart, true)
-  window.addEventListener('pointercancel', restart, true)
-  window.addEventListener('keydown', release, true)
-}
-
-function outsideDismiss(event: PointerEvent) {
-  if (event.target instanceof Node && dismissRoot?.contains(event.target)) return
-  consumeActivation(event)
-  collapse()
-}
-function escapeDismiss(event: KeyboardEvent) {
-  if (event.key === 'Escape') collapse()
-}
-function bindRoot(element: unknown) {
-  const node = element as (HTMLElement & { $el?: HTMLElement }) | null
-  dismissRoot = node?.$el ?? node ?? null
-  applyDismiss()
-}
-function applyDismiss() {
-  if (typeof window === 'undefined') return
-  window.removeEventListener('pointerdown', outsideDismiss, true)
-  window.removeEventListener('keydown', escapeDismiss)
-  if (!dismissOpen.value) return
-  window.addEventListener('pointerdown', outsideDismiss, true)
-  window.addEventListener('keydown', escapeDismiss)
-}
-watchEffect(applyDismiss)
-onBeforeUnmount(() => {
-  // `dispose` here means only the listeners: the stack keeps its state.
-  dismissRoot = null
-  window.removeEventListener('pointerdown', outsideDismiss, true)
-  window.removeEventListener('keydown', escapeDismiss)
-  tapDrop()
-})
+const dismissRoot = shallowRef<unknown>(null)
+function bindRoot(element: unknown) { dismissRoot.value = element }
+useDismiss(() => tapExpanded.value && isExpanded.value, collapse, dismissRoot, { behavior: 'consume' })
+onBeforeUnmount(tapDrop)
 
 /* ---- geometry and motion ------------------------------------------------ */
 

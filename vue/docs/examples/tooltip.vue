@@ -73,19 +73,19 @@ function toggle(id: string) {
 .variant { margin-bottom: .5rem; }
 .stack { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 2rem; padding: 1.5rem 0; }
 .grid { display: grid; grid-template-columns: repeat(3, auto); column-gap: .75rem; row-gap: 1.25rem; }
-.place { display: inline-flex; height: 2.5rem; width: 5rem; align-items: center; justify-content: center; gap: .375rem; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-card); font: inherit; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1), border-color .15s cubic-bezier(.4, 0, .2, 1), outline-color .15s cubic-bezier(.4, 0, .2, 1); }
+.place { display: inline-flex; height: 2.5rem; width: 5rem; align-items: center; justify-content: center; gap: .375rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-card); font: inherit; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1), border-color .15s cubic-bezier(.4, 0, .2, 1), outline-color .15s cubic-bezier(.4, 0, .2, 1); }
 .place:hover { background: var(--beui-muted); }
 .place:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 4px; }
 .icon { color: var(--beui-muted-foreground); }
 .note { margin: 0; text-align: center; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .note.narrow { max-width: 20rem; }
-.toolbar { display: flex; align-items: center; gap: .25rem; border: 1px solid var(--beui-border); border-radius: .75rem; background: var(--beui-card); padding: .25rem; }
-.tool { display: grid; width: 2rem; height: 2rem; place-items: center; border: 0; border-radius: .5rem; background: transparent; padding: 0; color: var(--beui-muted-foreground); outline: none; cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1); }
+.toolbar { display: flex; align-items: center; gap: .25rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-card); padding: .25rem; }
+.tool { display: grid; width: 2rem; height: 2rem; place-items: center; border: 0; border-radius: 9999px; background: transparent; padding: 0; color: var(--beui-muted-foreground); outline: none; cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1); }
 .tool:hover { background: var(--beui-muted); color: var(--beui-foreground); }
 .tool.on { background: var(--beui-muted); color: var(--beui-foreground); }
 .tool:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .tool:disabled { opacity: .4; cursor: default; }
 .rule { margin: 0 .25rem; width: 1px; height: 1.25rem; background: var(--beui-border); }
 .label { display: flex; align-items: center; gap: .5rem; }
-.keys { font-size: 10px; color: var(--beui-muted-foreground); }
+.keys { font-size: 11px; color: var(--beui-muted-foreground); }
 </style>

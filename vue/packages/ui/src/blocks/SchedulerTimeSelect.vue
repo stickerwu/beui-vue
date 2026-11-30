@@ -2,6 +2,7 @@
 import { animate, motion, useMotionValue, useTransform } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, nextTick, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut } from '../core/motion'
 import type { TimeOption } from './scheduler-model'
 
@@ -152,19 +153,8 @@ function choose(value: string) {
   close()
 }
 
-watch(() => props.open, (open, _previous, onCleanup) => {
-  if (!open) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-  const onPointer = (event: PointerEvent) => {
-    if (root.value && !root.value.contains(event.target as Node)) emit('update:open', false)
-  }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  onCleanup(() => {
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('pointerdown', onPointer)
-  })
-}, { immediate: true })
+// A Select: Escape hands focus back to the trigger, an outside press only closes.
+useDismiss(() => props.open, reason => (reason === 'escape' ? close() : emit('update:open', false)), root)
 
 /* ---- keyboard: the active option is resolved during render --------------- */
 

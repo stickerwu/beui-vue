@@ -6,15 +6,15 @@ export type { ActivityItem, AgentActivityMessages, AgentSearchResult, AgentStepS
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, onMounted, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useId } from 'vue'
 import { easeOut, layoutSpring, swapSpring } from '../core/motion'
-import { useOpenState } from '../primitives/state'
 import ThinkingShimmer from '../effects/ThinkingShimmer.vue'
 import ActivityRow from './ActivityRow.vue'
 import AgentIcon from './AgentIcon.vue'
 import AgentReveal from './AgentReveal.vue'
 import { agentActivityMessages, type ActivityContentType, type ActivityItem, type AgentActivityTranslate, type AgentSearchResult } from './activity-types'
 import type { Labels } from './shared'
+import { useStatusOpen } from './use-status-open'
 
 const props = withDefaults(defineProps<{
   items: ActivityItem[], contentType?: ActivityContentType, status?: 'working' | 'complete', duration?: number,
@@ -31,7 +31,14 @@ defineSlots<{
   'result-icon'?(props: { result: AgentSearchResult }): unknown
   'trace-icon'?(props: { item: ActivityItem }): unknown
 }>()
-const { open: currentOpen, setOpen } = useOpenState(() => props.open, props.defaultOpen, next => { emit('update:open', next); emit('openChange', next) })
+// When the work completes, the panel stays open or folds as asked.
+const { open: currentOpen, setOpen } = useStatusOpen({
+  status: () => props.status,
+  open: () => props.open,
+  defaultOpen: props.defaultOpen,
+  onOpenChange: next => { emit('update:open', next); emit('openChange', next) },
+  decide: (previous, next) => previous === 'working' && next === 'complete' ? !props.collapseOnComplete : undefined,
+})
 
 const reduce = useReducedMotion()
 const baseId = useId()
@@ -116,9 +123,6 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(measureFrame)
 })
 
-watch(() => props.status, (next, previous) => {
-  if (previous === 'working' && next === 'complete') setOpen(!props.collapseOnComplete)
-})
 let frame = 0
 function toggle() {
   const next = !currentOpen.value
@@ -164,7 +168,7 @@ const itemTransition = computed(() => reduce.value ? { duration: 0 } : { opacity
 <style scoped>
 .aa { width: 100%; font-size: .875rem; line-height: 1.25rem; }
 .aa-status { display: flex; height: 1.75rem; min-width: 0; align-items: center; color: var(--beui-muted-foreground); }
-.aa-trigger { display: flex; height: 1.75rem; min-width: 0; align-items: center; gap: .375rem; padding: 0; border: 0; border-radius: .375rem; background: none; font: inherit; font-weight: 500; text-align: left; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s; }
+.aa-trigger { display: flex; height: 1.75rem; min-width: 0; align-items: center; gap: .375rem; padding: 0; border: 0; border-radius: 9999px; background: none; font: inherit; font-weight: 500; text-align: left; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s; }
 .aa-trigger:hover { color: var(--beui-foreground); }
 .aa-trigger:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
 .aa-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

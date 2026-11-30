@@ -10,7 +10,9 @@ import { useReducedMotion } from '../core/reduced-motion'
 import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { easeOut, panelSpring } from '../core/motion'
 import PresenceGate from './PresenceGate.vue'
-import { elementOf, focusablesIn, useBodyLock, useFocusTrap } from './overlay-kit'
+import { elementOf, focusablesIn } from '../core/focusable'
+import { useFocusTrap } from '../core/focus-trap'
+import { useScrollLock } from '../core/scroll-lock'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
@@ -44,7 +46,7 @@ function close() {
 // Focus moves into the panel on open, Tab stays inside it, Escape closes, and
 // focus returns to the opener on close.
 useFocusTrap(() => open.value, () => elementOf(panel.value), { onEscape: close })
-useBodyLock(() => open.value)
+useScrollLock(() => open.value)
 
 // The current view, not the one still fading out under it.
 function currentView() {
@@ -84,7 +86,8 @@ const enterScale = computed(() => (reduce.value ? 1 : 0.97))
   <AnimatePresence :initial="false">
     <PresenceGate v-if="open" key="backdrop" v-slot="{ gate }">
       <motion.button type="button" class="be-mm-backdrop" :aria-label="t.close" tabindex="-1"
-        :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :exit="{ opacity: 0 }" :transition="{ duration: 0.2, ease: easeOut }"
+        :initial="{ opacity: 0 }" :animate="{ opacity: 1 }"
+        :exit="{ opacity: 0, transition: { duration: 0.15, ease: easeOut } }" :transition="{ duration: 0.2, ease: easeOut }"
         :inert="gate.inert" :style="gate.style" @click="close" />
     </PresenceGate>
     <PresenceGate v-if="open" key="panel-layer" v-slot="{ isPresent }">
@@ -125,10 +128,10 @@ const enterScale = computed(() => (reduce.value ? 1 : 0.97))
 </template>
 
 <style scoped>
-.be-mm-backdrop { pointer-events: auto; position: fixed; inset: 0; z-index: 80; padding: 0; border: 0; background: color-mix(in srgb, var(--beui-background) 5%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); cursor: default; }
+.be-mm-backdrop { pointer-events: auto; position: fixed; inset: 0; z-index: 80; padding: 0; border: 0; background: color-mix(in srgb, var(--beui-background) 5%, transparent); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); cursor: default; }
 .be-mm-layer { pointer-events: none; position: fixed; inset: 1rem; z-index: 80; display: flex; justify-content: center; }
 .be-mm-bottom { align-items: flex-end; padding-bottom: 1rem; }
 .be-mm-center { align-items: center; }
-.be-mm-panel { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 24rem; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1.5rem; background: var(--beui-background); color: var(--beui-foreground); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); outline: none; will-change: transform; }
+.be-mm-panel { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 24rem; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1rem; background: var(--beui-background); color: var(--beui-foreground); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); outline: none; will-change: transform; }
 .be-mm-body { padding: 1.25rem; }
 </style>

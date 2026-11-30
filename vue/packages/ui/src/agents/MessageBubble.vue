@@ -18,9 +18,6 @@ export const bubbleKey: InjectionKey<{
   variant: ComputedRef<MessageBubbleVariant>
   labels: ComputedRef<Partial<MessageBubbleMessages> | undefined>
 }> = Symbol('MessageBubble')
-
-/** Lets the collapsible re-measure the animated surface after it resizes. */
-export const bubbleLayoutKey: InjectionKey<() => void> = Symbol('MessageBubbleLayout')
 </script>
 
 <script setup lang="ts">
@@ -31,6 +28,7 @@ import { layoutSpring } from '../core/motion'
 import { sideKey } from './shared'
 
 const props = withDefaults(defineProps<{
+  /** Fill and border style of the bubble. Default: "soft" */
   variant?: MessageBubbleVariant
   /** Defaults to the surrounding Message alignment when omitted. */
   align?: MessageBubbleAlign

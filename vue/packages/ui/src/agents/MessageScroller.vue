@@ -2,6 +2,7 @@
 /** English defaults. Override per instance with `labels`. */
 export const messageScrollerMessages = {
   label: 'Conversation',
+  jumpToLatest: 'Jump to latest',
   navigationLabel: 'Message navigation',
   preview: 'Message',
   goToUser: 'Go to user message {index} of {total}',
@@ -12,9 +13,13 @@ export type MessageScrollerMessages = typeof messageScrollerMessages
 </script>
 
 <script setup lang="ts">
+import { AnimatePresence, motion } from 'motion-v'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
+import { easeOut } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
 import PreviewRail, { type PreviewRailItem } from '../layout/PreviewRail.vue'
+import AgentIcon from './AgentIcon.vue'
 
 const props = withDefaults(defineProps<{
   /** Keep streamed output pinned while the reader remains near the end. */
@@ -29,10 +34,15 @@ const props = withDefaults(defineProps<{
   busy?: boolean
   /** Adds a compact rail for navigating between rendered Message rows. */
   navigation?: 'rail'
+  /** Shows a button back to the latest message once the reader scrolls up. Default true. */
+  jumpButton?: boolean
   /** Accessible label for the optional message navigation rail. */
   navigationLabel?: string
+  /** Classes merged onto the scrolling viewport. */
   viewportClassName?: string
+  /** Classes merged onto the log element that wraps the messages. */
   contentClassName?: string
+  /** Classes merged onto the navigation rail, used with `navigation="rail"`. */
   railClassName?: string
   className?: string
   /** Mirrors the React `viewportRef`: a callback or a ref-like object. */
@@ -49,7 +59,7 @@ const props = withDefaults(defineProps<{
   contentProps?: Record<string, unknown>
   /** Override any built-in string. */
   labels?: Partial<MessageScrollerMessages>
-}>(), { followOutput: true, followThreshold: 56, smooth: true })
+}>(), { followOutput: true, followThreshold: 56, smooth: true, jumpButton: true })
 
 const emit = defineEmits<{ followChange: [following: boolean] }>()
 defineSlots<{ default?(): unknown }>()
@@ -57,6 +67,9 @@ defineSlots<{ default?(): unknown }>()
 const PREVIEW_TITLE_LENGTH = 56
 const PREVIEW_DESCRIPTION_LENGTH = 88
 const HANDLER_KEYS = ['onScroll', 'onWheel', 'onTouchStart', 'onKeyDown'] as const
+// The jump button rises in from the bottom edge and drops back out, faster.
+const JUMP_IN = { duration: 0.2, ease: easeOut } as const
+const JUMP_OUT = { duration: 0.14, ease: easeOut } as const
 
 const reduce = useReducedMotion()
 const text = computed(() => ({ ...messageScrollerMessages, ...props.labels }))
@@ -66,6 +79,8 @@ const contentEl = useTemplateRef<HTMLElement>('contentEl')
 const railItems = shallowRef<PreviewRailItem[]>([])
 const activeRailId = shallowRef('')
 const railOverflowing = shallowRef(false)
+// Mirrors `following` for rendering: the jump button shows while false.
+const atLiveEdge = shallowRef(true)
 
 let following = props.followOutput
 let programmatic = false
@@ -143,6 +158,7 @@ function getMessagePreview(message: HTMLElement, emptyLabel: string, assistantRe
 function setFollowing(next: boolean) {
   if (following === next) return
   following = next
+  atLiveEdge.value = next
   emit('followChange', next)
 }
 
@@ -236,6 +252,31 @@ function scheduleRailSync() {
   })
 }
 
+// A scroll this component started must not read as the reader scrolling away. A smooth scroll can
+// outlast any fixed guess, so the flag clears on `scrollend`; the timer is the fallback where that
+// event doesn't exist.
+let releaseScroll: (() => void) | undefined
+function releaseAfterScroll(viewport: HTMLElement, behavior: ScrollBehavior) {
+  if (scrollTimer) clearTimeout(scrollTimer)
+  releaseScroll?.()
+  const release = () => {
+    programmatic = false
+    viewport.removeEventListener('scrollend', release)
+    if (scrollTimer) clearTimeout(scrollTimer)
+    scrollTimer = undefined
+    if (releaseScroll === detach) releaseScroll = undefined
+  }
+  const detach = () => viewport.removeEventListener('scrollend', release)
+  releaseScroll = detach
+  if (behavior !== 'smooth') {
+    scrollTimer = setTimeout(release, 0)
+    return
+  }
+  const hasScrollEnd = 'onscrollend' in window
+  if (hasScrollEnd) viewport.addEventListener('scrollend', release)
+  scrollTimer = setTimeout(release, hasScrollEnd ? 1200 : 320)
+}
+
 function scrollToEnd(behavior: ScrollBehavior) {
   const viewport = viewportEl.value
   if (!viewport) return
@@ -243,8 +284,7 @@ function scrollToEnd(behavior: ScrollBehavior) {
   programmatic = true
   if (typeof viewport.scrollTo === 'function') viewport.scrollTo({ top: viewport.scrollHeight, behavior })
   else viewport.scrollTop = viewport.scrollHeight
-  if (scrollTimer) clearTimeout(scrollTimer)
-  scrollTimer = setTimeout(() => { programmatic = false }, behavior === 'smooth' ? 320 : 0)
+  releaseAfterScroll(viewport, behavior)
 }
 
 function leaveLiveEdge() { programmatic = false }
@@ -278,6 +318,7 @@ function handleKeyDown(event: KeyboardEvent) {
 // flips, jumping (never smoothing) so a fresh transcript lands at its live edge.
 function followOutputToEnd() {
   following = props.followOutput
+  atLiveEdge.value = following
   if (!props.followOutput) return
   if (followFrame) cancelAnimationFrame(followFrame)
   followFrame = requestAnimationFrame(() => {
@@ -351,8 +392,13 @@ function scrollToRailItem(item: PreviewRailItem) {
 
   if (typeof viewport.scrollTo === 'function') viewport.scrollTo({ top, behavior })
   else viewport.scrollTop = top
-  if (scrollTimer) clearTimeout(scrollTimer)
-  scrollTimer = setTimeout(() => { programmatic = false }, behavior === 'smooth' ? 320 : 0)
+  releaseAfterScroll(viewport, behavior)
+}
+
+const showJump = computed(() => props.jumpButton && props.followOutput && !atLiveEdge.value)
+function jumpToLatest() {
+  setFollowing(true)
+  scrollToEnd(reduce.value || !props.smooth ? 'auto' : 'smooth')
 }
 
 watch(() => props.followOutput, followOutputToEnd, { flush: 'post' })
@@ -369,6 +415,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if (scrollTimer) clearTimeout(scrollTimer)
+  releaseScroll?.()
   if (followFrame) cancelAnimationFrame(followFrame)
   if (railFrame) cancelAnimationFrame(railFrame)
   contentObserver?.disconnect()
@@ -437,11 +484,40 @@ onBeforeUnmount(() => {
         <slot />
       </div>
     </section>
+    <!-- Back to the live edge, once the reader has scrolled away from it. -->
+    <AnimatePresence>
+      <motion.div
+        v-if="showJump"
+        key="jump"
+        class="be-ms-jump"
+        :initial="reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.95 }"
+        :animate="{ opacity: 1, y: 0, scale: 1, transition: JUMP_IN }"
+        :exit="reduce ? { opacity: 0, transition: JUMP_OUT } : { opacity: 0, y: 8, scale: 0.95, transition: JUMP_OUT }"
+      >
+        <Tooltip :content="text.jumpToLatest" side="top">
+          <!-- Card fill and the strong border: it floats over messages that share the background, and must read as a control. -->
+          <button type="button" class="be-ms-jump-button" :aria-label="text.jumpToLatest" @click="jumpToLatest">
+            <AgentIcon name="ArrowDown" :size="16" />
+          </button>
+        </Tooltip>
+      </motion.div>
+    </AnimatePresence>
   </div>
 </template>
 
 <style scoped>
-.be-message-scroller { min-height: 0; }
+.be-message-scroller { position: relative; min-height: 0; }
+
+.be-ms-jump { position: absolute; inset-inline: 0; bottom: .75rem; display: flex; justify-content: center; pointer-events: none; }
+.be-ms-jump-button {
+  display: inline-flex; box-sizing: border-box; width: 2rem; height: 2rem; align-items: center; justify-content: center;
+  margin: 0; padding: 0; border: 1px solid var(--beui-border-strong); border-radius: 9999px; background: var(--beui-card);
+  color: var(--beui-muted-foreground); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); outline: none; cursor: pointer; pointer-events: auto;
+  transition: color .15s cubic-bezier(.4, 0, .2, 1);
+}
+.be-ms-jump-button:hover { color: var(--beui-foreground); }
+.be-ms-jump-button:focus-visible { box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16), 0 0 0 2px var(--beui-ring); }
+.be-ms-jump-button:active { transform: scale(.97); }
 
 .be-ms-viewport {
   box-sizing: border-box;

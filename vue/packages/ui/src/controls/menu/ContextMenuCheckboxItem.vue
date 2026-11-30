@@ -12,7 +12,9 @@ function toggle() { emit('update:checked', !props.checked); emit('checkedChange'
 
 <template>
   <ContextMenuItem role="menuitemcheckbox" :aria-checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :tone="tone" :inset="inset" :text-value="textValue" @select="toggle">
-    <span class="be-ctx-slot">
+    <slot />
+    <!-- The mark sits at the end of the row, never before the label. -->
+    <span aria-hidden="true" class="be-ctx-mark">
       <AnimatePresence :initial="false">
         <motion.span
           v-if="checked" key="check" :initial="root.reduce.value ? false : { opacity: 0, scale: 0.75 }" :animate="{ opacity: 1, scale: 1 }"
@@ -22,6 +24,5 @@ function toggle() { emit('update:checked', !props.checked); emit('checkedChange'
         </motion.span>
       </AnimatePresence>
     </span>
-    <slot />
   </ContextMenuItem>
 </template>

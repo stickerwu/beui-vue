@@ -2,8 +2,10 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useFocusTrap } from '../core/focus-trap'
 import { layoutSpring, pressSpring } from '../core/motion'
 import { useMountedMedia } from '../core/mounted-media'
+import { useScrollLock } from '../core/scroll-lock'
 import { useOpenState } from '../primitives/state'
 import { formatMessage, projectFolderMessages } from './messages'
 
@@ -45,14 +47,6 @@ defineSlots<{
 }>()
 
 const MAX_PREVIEWS = 5
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',')
 
 function getPreviewTransform(index: number, count: number) {
   const offset = index - (count - 1) / 2
@@ -129,39 +123,15 @@ watch([reduce, isClosing], () => {
   if (reduce.value && isClosing.value) finishClose()
 })
 
-// The expanded overlay owns the body scroll, Escape, and a Tab loop for as long
-// as it is open.
+// The expanded overlay owns the body scroll, Escape and a Tab loop for as long
+// as it is open; Escape is answered only while it is the innermost open layer.
+useFocusTrap(() => isExpanded.value && mounted.value, dialog, { onEscape: closeOverlay })
+useScrollLock(isExpanded)
 watch(isExpanded, (expanded, _previous, onCleanup) => {
-  if (!expanded) return
-  const previousOverflow = document.body.style.overflow
+  // `defaultExpanded` makes this run during a server render, where there is no frame to wait for.
+  if (!expanded || typeof window === 'undefined') return
   const focusFrame = requestAnimationFrame(() => closeButton.value?.focus())
-  document.body.style.overflow = 'hidden'
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      closeOverlay()
-      return
-    }
-    if (event.key !== 'Tab' || !dialog.value) return
-    const focusable = Array.from(dialog.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(element => element.tabIndex >= 0)
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (!first || !last) return
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
-  document.addEventListener('keydown', onKeyDown)
-  onCleanup(() => {
-    cancelAnimationFrame(focusFrame)
-    document.body.style.overflow = previousOverflow
-    document.removeEventListener('keydown', onKeyDown)
-  })
+  onCleanup(() => cancelAnimationFrame(focusFrame))
 }, { immediate: true, flush: 'post' })
 
 function onPointerEnter() {

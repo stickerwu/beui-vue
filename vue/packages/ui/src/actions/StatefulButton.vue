@@ -119,7 +119,7 @@ watch([textKey, cascade], () => nextTick(syncWidth), { flush: 'post' })
 </script>
 
 <template>
-  <ButtonBase :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple" :disabled="disabled || busy" :aria-busy="busy" :hover="false">
+  <ButtonBase :variant="variant" :size="size" :press-scale="pressScale" :ripple="ripple" :disabled="disabled || busy" :aria-busy="busy">
     <span class="be-stateful-row" aria-live="polite">
       <AnimatePresence :initial="false">
         <motion.span v-if="state === 'loading'" key="loading-icon" class="be-stateful-icon" v-bind="iconMotion">

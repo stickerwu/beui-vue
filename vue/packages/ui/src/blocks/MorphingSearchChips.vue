@@ -2,6 +2,7 @@
 import { AnimatePresence, motion, mountedStates } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, onBeforeUpdate, onMounted, shallowRef, useId, useSlots, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, layoutSpring, swapSpring } from '../core/motion'
 import { formatMessage, morphingSearchChipsMessages } from './messages'
 
@@ -469,32 +470,14 @@ function onRootFocusOut(event: FocusEvent) {
   close()
 }
 
-function onDocumentKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape') return
-  setOpen(false)
-}
-function onDocumentPointer(event: PointerEvent) {
-  const target = event.target as Node | null
-  if (!target || root.value?.contains(target)) return
-  setOpen(false)
-}
-// A pointerdown outside the widget is a dismissal, in the capture phase so no
-// handler in between can hide it; Escape closes too.
-watch(open, isOpen => {
-  if (typeof document === 'undefined') return
-  document.removeEventListener('keydown', onDocumentKey)
-  document.removeEventListener('pointerdown', onDocumentPointer, true)
-  if (!isOpen) return
-  document.addEventListener('keydown', onDocumentKey)
-  document.addEventListener('pointerdown', onDocumentPointer, true)
-}, { immediate: true })
+// A pointerdown outside the widget is a dismissal; Escape closes too while it
+// is the innermost open layer.
+useDismiss(open, close, root)
 
 onMounted(() => { restoreRecents() })
 onBeforeUnmount(() => {
   panelObserver?.disconnect()
   rowsObserver?.disconnect()
-  document.removeEventListener('keydown', onDocumentKey)
-  document.removeEventListener('pointerdown', onDocumentPointer, true)
 })
 
 /* ---- rendering helpers --------------------------------------------------- */
@@ -627,20 +610,20 @@ const rowsLabel = computed(() => (trimmed.value ? text.value.suggestions : text.
 .chips-content { position: relative; padding: .5rem; }
 .chips-head { display: flex; align-items: center; justify-content: space-between; height: 2.25rem; padding-inline: .75rem; }
 .chips-heading { color: var(--beui-muted-foreground); font-size: .75rem; line-height: calc(1 / .75); font-weight: 500; }
-.chips-clear { padding: .125rem .375rem; border: 0; border-radius: .375rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: calc(1 / .75); cursor: pointer; outline: none; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.chips-clear { padding: .125rem .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: calc(1 / .75); cursor: pointer; outline: none; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
 .chips-clear:hover { color: var(--beui-foreground); }
 .chips-clear:focus-visible { outline: 2px solid var(--beui-ring); }
 .chips-list { max-height: min(20rem, 45vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.chips-option { position: relative; display: flex; align-items: center; gap: .75rem; height: 2.75rem; padding-inline: .75rem; border-radius: 1rem; color: var(--beui-foreground); font-size: .875rem; line-height: calc(1.25 / .875); cursor: pointer; }
-.chips-active { position: absolute; inset: 0; border-radius: 1rem; background: color-mix(in srgb, var(--beui-foreground) 6%, transparent); }
+.chips-option { position: relative; display: flex; align-items: center; gap: .75rem; height: 2.5rem; padding-inline: .75rem; border-radius: 9999px; color: var(--beui-foreground); font-size: .875rem; line-height: calc(1.25 / .875); cursor: pointer; }
+.chips-active { position: absolute; inset: 0; border-radius: 9999px; background: color-mix(in srgb, var(--beui-foreground) 6%, transparent); }
 .chips-glyph { position: relative; width: 1rem; height: 1rem; flex: none; color: var(--beui-muted-foreground); }
 .chips-option-label { position: relative; min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.chips-option-label strong { font-weight: 600; }
+.chips-option-label strong { font-weight: 500; }
 .chips-option-remove { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex: none; border-radius: 50%; color: var(--beui-muted-foreground); transition: background-color .15s cubic-bezier(.4, 0, .2, 1), color .15s cubic-bezier(.4, 0, .2, 1); }
 .chips-option-remove svg { width: .875rem; height: .875rem; }
 .chips-option-remove:hover { background: color-mix(in srgb, var(--beui-foreground) 10%, transparent); color: var(--beui-foreground); }
 .chips-empty { padding: .25rem .75rem .5rem; color: var(--beui-muted-foreground); font-size: .875rem; line-height: calc(1.25 / .875); }
-.chips-loading { display: flex; align-items: center; gap: .75rem; height: 2.75rem; padding-inline: .75rem; color: var(--beui-muted-foreground); font-size: .875rem; line-height: calc(1.25 / .875); }
+.chips-loading { display: flex; align-items: center; gap: .75rem; height: 2.5rem; padding-inline: .75rem; color: var(--beui-muted-foreground); font-size: .875rem; line-height: calc(1.25 / .875); }
 .chips-spinner { width: 1rem; height: 1rem; }
 @media (prefers-reduced-motion: no-preference) { .chips-spinner { animation: chips-spin 1s linear infinite; } }
 @keyframes chips-spin { to { transform: rotate(360deg); } }

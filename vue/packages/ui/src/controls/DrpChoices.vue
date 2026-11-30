@@ -7,7 +7,8 @@ import { pressSpring } from '../core/motion'
 const props = defineProps<{
   id: string
   label: string
-  choices: { id: string; label: string; disabled: boolean }[]
+  /** `label` is the full name; `short` is what the grid shows. */
+  choices: { id: string; label: string; short: string; disabled: boolean }[]
   selected: string
   focusOnMount: boolean
   reduce: boolean
@@ -57,6 +58,7 @@ function onKey(event: KeyboardEvent) {
       class="drp-choice"
       :class="{ 'drp-choice-selected': choice.id === selected }"
       :disabled="choice.disabled"
+      :aria-label="choice.label === choice.short ? undefined : choice.label"
       :aria-pressed="choice.id === selected"
       :tabindex="choice.id === active ? 0 : -1"
       :while-press="reduce ? undefined : { scale: 0.96 }"
@@ -65,7 +67,8 @@ function onKey(event: KeyboardEvent) {
       @keydown="onKey"
       @click="emit('select', choice.id)"
     >
-      {{ choice.label }}
+      <!-- The cell stays a full-size tap target that fills the grid; only the pill inside it carries the selection, hover and focus. -->
+      <span class="drp-choice-pill">{{ choice.short }}</span>
     </motion.button>
   </fieldset>
 </template>
@@ -73,12 +76,15 @@ function onKey(event: KeyboardEvent) {
 <style scoped>
 .drp-choices { display: grid; min-height: 15.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 0.5rem; margin: 0; min-width: 0; border: 0; padding: 0.25rem 0 0; }
 .drp-choice {
-  display: flex; box-sizing: border-box; height: 3.25rem; align-items: center; justify-content: center; margin: 0; padding: 0 0.25rem; border: 0; border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--beui-muted) 40%, transparent); color: inherit; font: inherit; font-size: 13px; line-height: 1.25rem; font-variant-numeric: tabular-nums; cursor: pointer; outline: none;
-  transition: color 150ms, background-color 150ms, box-shadow 150ms;
+  display: flex; box-sizing: border-box; height: 3.25rem; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0;
+  background: transparent; color: inherit; font: inherit; font-size: 0.875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; cursor: pointer; outline: none;
 }
-@media (hover: hover) { .drp-choice:hover:not(:disabled, .drp-choice-selected) { background: var(--beui-muted); } }
-.drp-choice-selected { background: var(--beui-foreground); color: var(--beui-background); font-weight: 500; }
-.drp-choice:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
+.drp-choice-pill {
+  display: inline-flex; box-sizing: border-box; height: 2.25rem; min-width: 3.5rem; align-items: center; justify-content: center; padding: 0 0.75rem; border-radius: 9999px;
+  color: var(--beui-foreground); transition: color 150ms, background-color 150ms, box-shadow 150ms;
+}
+@media (hover: hover) { .drp-choice:hover:not(:disabled, .drp-choice-selected) .drp-choice-pill { background: var(--beui-muted); } }
+.drp-choice-selected .drp-choice-pill { background: var(--beui-primary); color: var(--beui-primary-foreground); font-weight: 500; }
+.drp-choice:focus-visible .drp-choice-pill { box-shadow: 0 0 0 2px var(--beui-card), 0 0 0 4px var(--beui-ring); }
 .drp-choice:disabled { opacity: 0.25; cursor: default; }
 </style>

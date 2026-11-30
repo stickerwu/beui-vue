@@ -84,7 +84,7 @@ onBeforeUnmount(() => { for (const timer of timers.values()) clearInterval(timer
 .upload-demo-panel { box-sizing: border-box; width: 100%; max-width: 28rem; padding: .75rem; border: 1px solid var(--beui-border); border-radius: 2rem; background: var(--beui-background); }
 .upload-demo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; padding-inline: .25rem; }
 .upload-demo-head p { margin: 0; }
-.upload-demo-title { font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--beui-foreground); }
+.upload-demo-title { font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 .upload-demo-sub { font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .upload-demo-tools { display: flex; align-items: center; gap: .375rem; }
 .upload-demo-switch { display: flex; padding: .25rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-muted); }

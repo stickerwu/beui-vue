@@ -46,15 +46,15 @@ const tasks = [
 <style scoped>
 .studio { width: 100%; max-width: 28rem; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; padding: 0 .25rem; }
-.eyebrow { margin: 0 0 .25rem; font-size: 10px; font-weight: 500; letter-spacing: .18em; line-height: 1.5; text-transform: uppercase; color: var(--beui-muted-foreground); }
+.eyebrow { margin: 0 0 .25rem; font-size: 11px; font-weight: 500; letter-spacing: .18em; line-height: 1.5; text-transform: uppercase; color: var(--beui-muted-foreground); }
 .title { margin: 0; padding: 0; border: 0; color: var(--beui-foreground); font-size: 1.125rem; font-weight: 500; line-height: 1.75rem; letter-spacing: -.025em; }
 .count { flex: none; font-size: .75rem; line-height: 1rem; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .row { display: flex; width: 100%; align-items: center; gap: .75rem; }
-.tile { display: flex; width: 2.5rem; height: 2.5rem; flex: none; align-items: center; justify-content: center; border-radius: .75rem; }
+.tile { display: flex; width: 2.5rem; height: 2.5rem; flex: none; align-items: center; justify-content: center; border-radius: 9999px; }
 .copy { min-width: 0; flex: 1; }
 .name { margin: 0; color: var(--beui-foreground); font-size: .875rem; font-weight: 500; line-height: 1.25rem; }
 .detail { margin: .125rem 0 0; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
-.index { font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.index { font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .circle { color: var(--beui-border); flex: none; }
 .tone-amber { background: color-mix(in oklab, oklch(76.9% .188 70.08) 10%, transparent); color: oklch(66.6% .179 58.318); }
 .tone-rose { background: color-mix(in oklab, oklch(64.5% .246 16.439) 10%, transparent); color: oklch(58.6% .253 17.585); }

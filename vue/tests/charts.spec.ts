@@ -47,3 +47,27 @@ test('calendar ranges support keyboard anchoring, extension and dismissal', asyn
   await february.press('Escape')
   await expect(january).toHaveAttribute('aria-pressed', 'false')
 })
+
+// A chart tip is a layer in the overlay stack, so Escape closes it and a press elsewhere does too.
+test('a chart tip opens on keyboard focus and closes on Escape', async ({ page }) => {
+  await openDemo(page, 'heat-calendar')
+  await page.keyboard.press('Shift')
+  await page.locator('[data-heat-cell]').nth(10).focus()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+})
+
+test('a chart tip opens on a tap and closes on a tap elsewhere or Escape', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'needs a touch screen')
+  await openDemo(page, 'bump-chart')
+  const dot = page.getByRole('button', { name: /^Studio, Jun/ })
+  await dot.tap()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+  await page.touchscreen.tap(4, 4)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await dot.tap()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+})

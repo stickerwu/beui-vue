@@ -18,19 +18,34 @@ export function useValue<Value>(controlled: () => Value | undefined, initial: Va
   return { value, set }
 }
 
+/**
+ * A copy action and a `copied` flag that holds for a moment after it works (the upstream `useCopy`).
+ * `copy(text, custom)` runs `custom` when given, else writes `text` to the clipboard. The flag turns
+ * on only once that succeeded: no clipboard (an insecure origin), a refused write or a throwing
+ * `custom` leave it off rather than claiming a copy that never happened.
+ */
 export function useCopy() {
   const copied = shallowRef(false)
   let timer: ReturnType<typeof setTimeout> | undefined
-  async function copy(text: string, custom?: () => void | Promise<void>) {
+  // Only the newest request may update the flag, and nothing runs once the owner unmounted.
+  let latest = 0
+  let disposed = false
+  async function copy(text?: string, custom?: () => void | Promise<void>) {
+    const request = ++latest
+    let ok = false
     try {
       if (custom) await custom()
-      else await navigator.clipboard.writeText(text)
-      copied.value = true
-      clearTimeout(timer)
-      timer = setTimeout(() => { copied.value = false }, 1600)
-    } catch { copied.value = false }
+      else if (text !== undefined && typeof navigator !== 'undefined' && navigator.clipboard) await navigator.clipboard.writeText(text)
+      else throw new Error('No clipboard')
+      ok = true
+    } catch { /* reported below as a failed copy */ }
+    if (disposed || request !== latest) return
+    clearTimeout(timer)
+    // A failed copy also clears the confirmation an earlier one left on.
+    copied.value = ok
+    if (ok) timer = setTimeout(() => { copied.value = false }, 1600)
   }
-  onBeforeUnmount(() => clearTimeout(timer))
+  onBeforeUnmount(() => { disposed = true; clearTimeout(timer) })
   return { copied, copy }
 }
 

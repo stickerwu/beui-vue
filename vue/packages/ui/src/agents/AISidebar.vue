@@ -33,6 +33,8 @@ import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, watch } from 'vue'
 import FloatingPanel from '../controls/FloatingPanel.vue'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
+import { useMenuNavigation } from '../controls/menu/use-menu-navigation'
 import { layoutSpring } from '../core/motion'
 import AgentIcon from './AgentIcon.vue'
 import type { AgentIconName } from './icons'
@@ -58,10 +60,22 @@ function t(key: keyof AISidebarMessages, values: Record<string, string> = {}) {
   return text.value[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '')
 }
 
-const store = useValue<SidebarResource[]>(() => props.items, props.defaultItems, next => { emit('update:items', next); emit('itemsChange', next) })
+// The rows come from `items` (controlled) or from the sidebar's own copy. A move or rename shows at once:
+// when `items` is controlled it shows on top of the items it was made from until the parent passes new ones.
+// Derived, not copied by a watcher, so no render holds the old list.
+const local = shallowRef(props.defaultItems)
+const optimistic = shallowRef<{ base: SidebarResource[], items: SidebarResource[] } | null>(null)
+watch(() => props.items, () => { optimistic.value = null }, { flush: 'sync' })
+const rendered = computed(() => props.items === undefined ? local.value : optimistic.value?.base === props.items ? optimistic.value.items : props.items)
+function updateItems(next: SidebarResource[]) {
+  if (props.items === undefined) local.value = next
+  else optimistic.value = next === props.items ? null : { base: props.items, items: next }
+  emit('update:items', next)
+  emit('itemsChange', next)
+}
 const selected = useValue<string | null>(() => props.activeId, props.defaultActiveId, next => { if (next) { emit('update:activeId', next); emit('activeChange', next) } })
 const expanded = shallowRef(new Set(props.defaultExpandedIds))
-const visible = computed(() => flatten(store.value.value, expanded.value))
+const visible = computed(() => flatten(rendered.value, expanded.value))
 const focusId = shallowRef<string | null>(props.activeId ?? props.defaultActiveId)
 // The roving tab stop is resolved during render so the first paint (and the SSR markup) already has one.
 const focusedRow = computed(() => {
@@ -126,10 +140,10 @@ function commitRename(item: SidebarResource) {
   renaming.value = null
   focus(item.id)
   if (!label || label === item.label) return
-  const previous = store.value.value
-  store.set(renameItem(previous, item.id, label))
+  const previous = rendered.value
+  updateItems(renameItem(previous, item.id, label))
   Promise.resolve(props.onRename?.(item, label)).catch(() => {
-    store.set(previous)
+    updateItems(previous)
     note.value = t('renameFailed', { item: item.label })
   })
 }
@@ -165,11 +179,11 @@ const MOVED = { before: 'movedBefore', inside: 'movedInside', after: 'movedAfter
 async function move(request: ResourceMove | null) {
   if (!request) return
   if (pending) { note.value = t('movePending'); return }
-  const previous = store.value.value
+  const previous = rendered.value
   const next = moveItem(previous, request)
   if (!next || next === previous) return
   pending = true
-  store.set(next)
+  updateItems(next)
   drop.value = null
   dragging.value = null
   const moved = find(previous, request.itemId)
@@ -177,7 +191,7 @@ async function move(request: ResourceMove | null) {
   const label = moved?.label ?? t('unnamedItem')
   note.value = target ? t(MOVED[request.position], { item: label, target: target.label }) : t('movedToTop', { item: label })
   try { await props.onMove?.(request) }
-  catch (error) { store.set(previous); note.value = t('moveFailed', { item: label }); emit('moveError', error, request) }
+  catch (error) { updateItems(previous); note.value = t('moveFailed', { item: label }); emit('moveError', error, request) }
   finally { pending = false }
 }
 
@@ -245,8 +259,12 @@ function closeMenu(refocus = false) {
 const menuRow = computed(() => visible.value.find(row => row.item.id === menu.value))
 const menuMoves = computed(() => (menuRow.value ? commands(menuRow.value) : {}))
 const menuNode = shallowRef<HTMLElement | null>(null)
+const navigateMenu = useMenuNavigation()
+let menuFrame = 0
 function focusMenu() {
-  menuNode.value?.querySelector<HTMLElement>('button, a[href]')?.focus()
+  // The panel is placed in this commit but still hidden until the next frame, and a hidden element takes no focus.
+  cancelAnimationFrame(menuFrame)
+  menuFrame = requestAnimationFrame(() => menuNode.value?.querySelector<HTMLElement>('button, a[href]')?.focus())
 }
 function runFromMenu(action: () => void) {
   closeMenu(true)
@@ -266,7 +284,7 @@ function dragEnd() {
 function dragOver(event: DragEvent, row: ResourceRow) {
   const id = dragging.value
   if (!id || id === row.item.id) return
-  const source = find(store.value.value, id)
+  const source = find(rendered.value, id)
   if (source && holds(source, row.item.id)) return
   event.preventDefault()
   event.stopPropagation()
@@ -300,7 +318,7 @@ function iconName(item: SidebarResource): AgentIconName {
 const rowTransition = computed(() => reduce.value ? { duration: 0 } : layoutSpring)
 
 onMounted(() => document.addEventListener('dragend', dragEnd))
-onBeforeUnmount(() => { document.removeEventListener('dragend', dragEnd); cancelAnimationFrame(frame) })
+onBeforeUnmount(() => { document.removeEventListener('dragend', dragEnd); cancelAnimationFrame(frame); cancelAnimationFrame(menuFrame) })
 watch(menu, value => { if (!value) menuAnchor.value = null })
 </script>
 
@@ -331,10 +349,12 @@ watch(menu, value => { if (!value) menuAnchor.value = null })
             @click.stop @dblclick.stop @blur="renameBlur(row.item)" @keydown="renameKey($event, row.item)"
           />
           <SidebarMarquee v-else :active="hovered === row.item.id || menu === row.item.id">{{ row.item.label }}</SidebarMarquee>
-          <button
-            v-if="renaming !== row.item.id && !row.item.disabled" :id="`${rowId(row.item.id)}-actions`" type="button" draggable="false" tabindex="-1" class="be-ais-more"
-            :aria-label="t('actions', { item: row.item.label })" aria-haspopup="menu" :aria-expanded="menu === row.item.id" @click="toggleMenu($event, row.item.id)"
-          ><AgentIcon name="MoreHorizontal" :size="16" /></button>
+          <Tooltip v-if="renaming !== row.item.id && !row.item.disabled" :content="t('actions', { item: row.item.label })" side="top" :disabled="menu === row.item.id">
+            <button
+              :id="`${rowId(row.item.id)}-actions`" type="button" draggable="false" tabindex="-1" class="be-ais-more"
+              :aria-label="t('actions', { item: row.item.label })" aria-haspopup="menu" :aria-expanded="menu === row.item.id" @click="toggleMenu($event, row.item.id)"
+            ><AgentIcon name="MoreHorizontal" :size="16" /></button>
+          </Tooltip>
         </motion.div>
       </AnimatePresence>
       <div v-if="dragging" aria-hidden="true" class="be-ais-top" :data-active="drop?.id === null ? 'true' : undefined">{{ t('moveToTop') }}</div>
@@ -343,14 +363,14 @@ watch(menu, value => { if (!value) menuAnchor.value = null })
       v-if="menuRow" :open="!!menu" :anchor="menuAnchor" side="bottom" align="end" :gap="8" variant="morph" role="menu" :aria-label="t('actions', { item: menuRow.item.label })"
       class="be-ais-menu" @dismiss="reason => closeMenu(reason === 'escape')" @placed="focusMenu"
     >
-      <div ref="menuNode" class="be-ais-menu-body" @keydown.esc.stop="closeMenu(true)">
+      <div ref="menuNode" class="be-ais-menu-body" data-level="0" @keydown="navigateMenu($event, menuNode)" @keydown.esc.stop="closeMenu(true)">
         <slot name="renderMenu" :item="menuRow.item" :rename="() => startRename(menuRow!.item)" :close="() => closeMenu(true)" :moves="menuMoves">
-          <button type="button" role="menuitem" class="be-ais-action" @click="runFromMenu(() => startRename(menuRow!.item))"><AgentIcon name="Pencil" :size="14" /><span class="be-ais-action-text">{{ t('rename') }}</span></button>
+          <button type="button" role="menuitem" data-menu-item data-level="0" class="be-ais-action" @click="runFromMenu(() => startRename(menuRow!.item))"><AgentIcon name="Pencil" :size="14" /><span class="be-ais-action-text">{{ t('rename') }}</span></button>
           <div v-if="menuMoves.up || menuMoves.down || menuMoves.into || menuMoves.out" aria-hidden="true" class="be-ais-sep" />
-          <button v-if="menuMoves.up" type="button" role="menuitem" class="be-ais-action" @click="runFromMenu(menuMoves.up)"><AgentIcon name="ArrowUp" :size="14" /><span class="be-ais-action-text">{{ t('moveUp') }}</span></button>
-          <button v-if="menuMoves.down" type="button" role="menuitem" class="be-ais-action" @click="runFromMenu(menuMoves.down)"><AgentIcon name="ArrowDown" :size="14" /><span class="be-ais-action-text">{{ t('moveDown') }}</span></button>
-          <button v-if="menuMoves.into" type="button" role="menuitem" class="be-ais-action" @click="runFromMenu(menuMoves.into.run)"><AgentIcon name="FolderInput" :size="14" /><span class="be-ais-action-text">{{ t('moveInto', { target: menuMoves.into.label }) }}</span></button>
-          <button v-if="menuMoves.out" type="button" role="menuitem" class="be-ais-action" @click="runFromMenu(menuMoves.out)"><AgentIcon name="Undo2" :size="14" /><span class="be-ais-action-text">{{ t('moveOut') }}</span></button>
+          <button v-if="menuMoves.up" type="button" role="menuitem" data-menu-item data-level="0" class="be-ais-action" @click="runFromMenu(menuMoves.up)"><AgentIcon name="ArrowUp" :size="14" /><span class="be-ais-action-text">{{ t('moveUp') }}</span></button>
+          <button v-if="menuMoves.down" type="button" role="menuitem" data-menu-item data-level="0" class="be-ais-action" @click="runFromMenu(menuMoves.down)"><AgentIcon name="ArrowDown" :size="14" /><span class="be-ais-action-text">{{ t('moveDown') }}</span></button>
+          <button v-if="menuMoves.into" type="button" role="menuitem" data-menu-item data-level="0" class="be-ais-action" @click="runFromMenu(menuMoves.into.run)"><AgentIcon name="FolderInput" :size="14" /><span class="be-ais-action-text">{{ t('moveInto', { target: menuMoves.into.label }) }}</span></button>
+          <button v-if="menuMoves.out" type="button" role="menuitem" data-menu-item data-level="0" class="be-ais-action" @click="runFromMenu(menuMoves.out)"><AgentIcon name="Undo2" :size="14" /><span class="be-ais-action-text">{{ t('moveOut') }}</span></button>
         </slot>
       </div>
     </FloatingPanel>
@@ -377,12 +397,12 @@ watch(menu, value => { if (!value) menuAnchor.value = null })
 .be-ais-row[data-drop=after]::after { bottom: -.125rem; }
 .be-ais-icon { display: grid; flex: none; width: 1.25rem; height: 1.25rem; place-items: center; }
 .be-ais-input {
-  box-sizing: border-box; flex: 1 1 0%; min-width: 0; height: 1.75rem; margin: 0 .25rem; padding: 0 .5rem; border: 1px solid var(--beui-border); border-radius: .375rem;
+  box-sizing: border-box; flex: 1 1 0%; min-width: 0; height: 1.75rem; margin: 0 .25rem; padding: 0 .75rem; border: 1px solid var(--beui-border); border-radius: 9999px;
   background: var(--beui-background); color: var(--beui-foreground); font: inherit; font-size: .875rem; outline: none;
 }
 .be-ais-input:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-ais-more {
-  display: grid; flex: none; width: 1.75rem; height: 1.75rem; padding: 0; place-items: center; border: 0; border-radius: .5rem; background: transparent; color: inherit;
+  display: grid; flex: none; width: 1.75rem; height: 1.75rem; padding: 0; place-items: center; border: 0; border-radius: 9999px; background: transparent; color: inherit;
   cursor: pointer; opacity: 0; outline: none; transition: opacity .15s, background-color .15s;
 }
 .be-ais-more:hover { background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
@@ -392,21 +412,22 @@ watch(menu, value => { if (!value) menuAnchor.value = null })
 @media (hover: none) { .be-ais-more { opacity: 1; } }
 .be-ais-top {
   position: absolute; left: .25rem; right: .25rem; bottom: 0; display: flex; height: 2rem; align-items: center; justify-content: center; border: 1px dashed var(--beui-border);
-  border-radius: .5rem; color: var(--beui-muted-foreground); font-size: 10px; line-height: 1rem;
+  border-radius: .5rem; color: var(--beui-muted-foreground); font-size: 11px; line-height: 1rem;
 }
 .be-ais-top[data-active] { border-color: color-mix(in srgb, var(--beui-primary) 50%, transparent); background: var(--beui-muted); color: var(--beui-foreground); }
 .be-ais-menu-body { display: flex; flex-direction: column; }
+/* The same row shape as every library menu: rounded-lg inside the panel's 8px padding (16 - 8), and a foreground tint for hover and focus. */
 .be-ais-action {
-  display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: 100%; height: 2rem; padding: 0 .625rem; border: 0; border-radius: .5rem; background: transparent;
+  display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: 100%; height: 2rem; padding: 0 .75rem; border: 0; border-radius: .5rem; background: transparent;
   color: var(--beui-foreground); font: inherit; font-size: .75rem; line-height: 1rem; text-align: left; cursor: pointer; outline: none; transition: background-color .15s;
 }
 .be-ais-action :deep(svg) { width: .875rem; height: .875rem; }
 .be-ais-action-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.be-ais-action:hover, .be-ais-action:focus-visible { background: var(--beui-muted); }
+.be-ais-action:hover, .be-ais-action:focus-visible { background: color-mix(in oklab, var(--beui-foreground) 7%, transparent); }
 .be-ais-action:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-ais-sep { height: 1px; margin: .25rem 0; background: var(--beui-border); }
 </style>
 
 <style>
-.be-ais-menu.be-ais-menu { box-sizing: border-box; width: 10rem; padding: .375rem; border-radius: .75rem; background: var(--beui-background); box-shadow: 0 10px 18px rgb(0 0 0 / .14); }
+.be-ais-menu.be-ais-menu { box-sizing: border-box; width: 10rem; padding: .5rem; border-radius: 1rem; background: var(--beui-background); box-shadow: 0 10px 18px rgb(0 0 0 / .14); }
 </style>

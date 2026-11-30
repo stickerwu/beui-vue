@@ -540,12 +540,12 @@ function trackAngle(book: BookshelfBook, latest: Record<string, unknown>) {
 .be-book-spine-rule { pointer-events: none; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; opacity: .3; }
 .be-book-spine-rule-top { top: .5rem; }
 .be-book-spine-rule-bottom { bottom: .5rem; }
-.be-book-spine-author { position: relative; max-height: 30%; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 9px; text-transform: uppercase; letter-spacing: .14em; opacity: .75; writing-mode: vertical-rl; }
-.be-book-spine-title { position: relative; margin-top: .75rem; min-height: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; line-height: 1; writing-mode: vertical-rl; }
+.be-book-spine-author { position: relative; max-height: 30%; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; opacity: .75; writing-mode: vertical-rl; }
+.be-book-spine-title { position: relative; margin-top: .75rem; min-height: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Georgia, 'Times New Roman', serif; font-size: .875rem; line-height: 1; writing-mode: vertical-rl; }
 .be-book-cover { flex-direction: column; justify-content: space-between; padding: 1.25rem; text-align: left; border-radius: 2px 3px 3px 2px; }
 .be-book-cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .be-book-cover-title { position: relative; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; font-size: 1.25rem; line-height: 1.25; }
-.be-book-cover-author { position: relative; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; opacity: .75; }
+.be-book-cover-author { position: relative; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; opacity: .75; }
 .be-book-hinge { pointer-events: none; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .35), rgb(255 255 255 / .1) 3%, rgb(0 0 0 / .12) 5%, rgb(0 0 0 / 0) 9%); }
 .be-book-shade { pointer-events: none; position: absolute; inset: 0; display: block; background: #000; }
 .be-book-hit { position: absolute; top: 0; left: 0; padding: 0; border: 0; background: transparent; outline: none; cursor: pointer; }

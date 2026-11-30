@@ -47,11 +47,12 @@ const value = ref('studio')
 /* Unscoped: the panel is portalled to <body>, outside this component's scope. */
 .cb-demo { width: 100%; max-width: 18rem; }
 .cb-title { margin: 0 0 .5rem; color: var(--beui-muted-foreground); font-size: .75rem; line-height: 1rem; font-weight: 500; }
-.be-combo-trigger.cb-trigger { height: 3rem; border-radius: 1rem; padding: 0 .625rem; }
-.be-combo-panel.cb-content { width: 18rem; border-radius: 1rem; }
+.be-combo-trigger.cb-trigger { height: 3rem; padding: 0 .625rem; }
+.be-combo-panel.cb-content { width: 18rem; }
 .be-combo-list.cb-list { padding: .5rem; }
+.be-combo-item.cb-item { padding-top: .5rem; padding-bottom: .5rem; }
 .cb-row { display: flex; min-width: 0; align-items: center; gap: .625rem; }
-.cb-mark { display: grid; width: 1.75rem; height: 1.75rem; flex: none; place-items: center; border-radius: .5rem; }
+.cb-mark { display: grid; width: 1.75rem; height: 1.75rem; flex: none; place-items: center; border-radius: 9999px; }
 .cb-mark[data-tone=studio] { background: oklch(82.8% .189 84.429 / .2); color: oklch(55.5% .163 48.4); }
 .cb-mark[data-tone=product] { background: oklch(74.6% .16 232.661 / .2); color: oklch(50% .134 242.749); }
 .cb-mark[data-tone=playground] { background: oklch(76.5% .177 163.223 / .2); color: oklch(50.8% .118 165.612); }

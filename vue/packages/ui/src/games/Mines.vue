@@ -335,7 +335,7 @@ const cells = computed(() => Array.from({ length: tiles.value }, (_, tile) => {
 .mine-value { display: inline-flex; align-items: center; gap: 6px; }
 .mine-glyph { width: 16px; height: 16px; color: var(--beui-muted-foreground); }
 .readout { text-align: right; }
-.multiplier { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--beui-foreground); }
+.multiplier { font-size: 24px; line-height: 32px; font-weight: 500; color: var(--beui-foreground); }
 .lost { color: var(--beui-muted-foreground); font-variant-numeric: tabular-nums; text-decoration: line-through; text-decoration-thickness: 2px; }
 .odds { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 12px; line-height: 16px; color: var(--beui-muted-foreground); font-variant-numeric: tabular-nums; }
 
@@ -357,7 +357,7 @@ const cells = computed(() => Array.from({ length: tiles.value }, (_, tile) => {
 /* The mine's shockwave paints over its neighbours. */
 .tile[data-hit='true'] { z-index: 10; }
 .shock { position: absolute; inset: 0; border: 2px solid #f43f5e; border-radius: 12px; pointer-events: none; }
-.order { position: absolute; top: 6px; left: 8px; font-size: 10px; line-height: 15px; font-weight: 500; color: color-mix(in srgb, var(--beui-primary) 70%, transparent); font-variant-numeric: tabular-nums; }
+.order { position: absolute; top: 6px; left: 8px; font-size: 11px; line-height: 1.5; font-weight: 500; color: color-mix(in srgb, var(--beui-primary) 70%, transparent); font-variant-numeric: tabular-nums; }
 .icon { display: grid; place-items: center; }
 .icon[data-kind='gem'] { color: var(--beui-primary); }
 .icon[data-kind='mine'] { color: #f43f5e; }

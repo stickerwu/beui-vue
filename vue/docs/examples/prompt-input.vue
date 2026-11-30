@@ -16,6 +16,13 @@ const actions = [
   { value: 'skill', label: 'Use a skill', description: 'Give the agent a specialized workflow.', icon: 'Puzzle' },
   { value: 'context', label: 'Add context', description: 'Include a file with supporting details.', icon: 'FileText' },
 ]
+// Type "/" in the input to list these.
+const commands = [
+  { value: 'review', label: 'Review', description: 'Check the open changes', icon: 'ScanSearch' },
+  { value: 'fix', label: 'Fix', description: 'Repair a failing test', icon: 'Bug' },
+  { value: 'plan', label: 'Plan', description: 'Break the task into steps', icon: 'ListChecks' },
+  { value: 'summarize', label: 'Summarize', description: 'Shorten the thread', icon: 'FileText' },
+]
 
 const broken = reactive<Record<string, boolean>>({})
 const loading = shallowRef(false)
@@ -49,9 +56,11 @@ onBeforeUnmount(() => clearTimeout(timer))
       default-model="gpt-5.2"
       default-value="Review the current implementation and suggest the next improvement."
       :loading="loading"
+      :commands="commands"
       @submit="submit"
       @stop="stop"
       @action="choose"
+      @command="notice = `Command /${$event} added.`"
     >
       <template #model-icon="{ model }">
         <svg v-if="broken[model.value]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2M20 14h2M15 13v2M9 13v2" /></svg>

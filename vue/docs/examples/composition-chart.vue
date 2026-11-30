@@ -7,7 +7,7 @@ const series = [
   { id: 'direct', name: 'Direct', color: '#38bdf8', base: 24, trend: .12 },
   { id: 'referral', name: 'Referrals', color: '#0d9488', base: 10, trend: .32 },
   { id: 'social', name: 'Social', color: '#fbbf24', base: 12, trend: .06 },
-  { id: 'email', name: 'Email', color: '#a78bfa', base: 5, trend: .09 },
+  { id: 'email', name: 'Email', color: '#f472b6', base: 5, trend: .09 },
   { id: 'other', name: 'Other', color: '#a1a1aa', base: 3, trend: .02 },
 ].map(({ base, trend, ...row }, index) => ({ ...row, values: periods.map((_, day) => Math.round((base + day * trend + Math.sin(day * 1.7 + index * 2) * Math.min(base / 3, 5)) * 120)) }))
 const views = ['bar', 'area'] as const

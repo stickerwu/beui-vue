@@ -4,7 +4,8 @@ import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useTemplateR
 import { selectActiveKey, useSelectContext } from './select-context'
 import { useChoiceListbox } from './use-listbox'
 
-const RADIUS = 12
+// The panel is rounded-2xl, the radius every floating list in the library uses.
+const PANEL_RADIUS = 16
 // How far the open panel sits from the trigger once it has pulled away.
 const GAP = 8
 // The surface starts as a thin lip flush against the trigger's edge.
@@ -18,8 +19,10 @@ const { open, progress, reduce } = ctx
 const panel = useTemplateRef<{ $el: HTMLElement }>('panel')
 const panelEl = computed(() => panel.value?.$el ?? null)
 const height = shallowRef(0)
-const { activeId, onKeyDown } = useChoiceListbox({ open, rows: ctx.rows, selected: ctx.value, list: panelEl })
-provide(selectActiveKey, activeId)
+const { activeId, onKeyDown, moveTo } = useChoiceListbox({ open, rows: ctx.rows, selected: ctx.value, list: panelEl })
+// The highlight glides after the pointer and jumps after a key.
+const glide = shallowRef(true)
+provide(selectActiveKey, { activeId, glide, setActive: moveTo })
 
 // Keep descendants laid out while hidden: display:none resets nested scrollers in Chromium. Collapse only the
 // hidden outer footprint after exit so it cannot extend page scrolling. Opening restores the full box before
@@ -71,8 +74,8 @@ watch(isTop, value => topValue.set(value ? 1 : 0), { flush: 'sync' })
 watch(height, value => heightValue.set(value), { flush: 'sync' })
 const detach = useTransform(progress, [0.4, 1], [0, 1])
 const y = useTransform([detach, readyValue, topValue] as const, ([d, isReady, top]: number[]) => lerp(isReady ? (top ? GAP : -GAP) : 0, 0, d))
-const nearRadius = useTransform([detach, readyValue] as const, ([d, isReady]: number[]) => isReady ? RADIUS * d : RADIUS)
-const borderRadius = useTransform([nearRadius, topValue] as const, ([near, top]: number[]) => top ? `${RADIUS}px ${RADIUS}px ${near}px ${near}px` : `${near}px ${near}px ${RADIUS}px ${RADIUS}px`)
+const nearRadius = useTransform([detach, readyValue] as const, ([d, isReady]: number[]) => isReady ? PANEL_RADIUS * d : PANEL_RADIUS)
+const borderRadius = useTransform([nearRadius, topValue] as const, ([near, top]: number[]) => top ? `${PANEL_RADIUS}px ${PANEL_RADIUS}px ${near}px ${near}px` : `${near}px ${near}px ${PANEL_RADIUS}px ${PANEL_RADIUS}px`)
 const clipPath = useTransform([progress, nearRadius, readyValue, topValue, heightValue] as const, ([p, near, isReady, top, full]: number[]) => {
   if (!isReady) return 'none'
   // Clamp overshoot so the clip never extends into the trigger or exposes overflowing children. At rest remove
@@ -81,7 +84,7 @@ const clipPath = useTransform([progress, nearRadius, readyValue, topValue, heigh
   if (reveal === 1) return 'none'
   const hidden = Math.max(0, (full - LIP) * (1 - reveal))
   const inset = top ? `${hidden}px 0 0 0` : `0 0 ${hidden}px 0`
-  const corners = top ? `${RADIUS}px ${RADIUS}px ${near}px ${near}px` : `${near}px ${near}px ${RADIUS}px ${RADIUS}px`
+  const corners = top ? `${PANEL_RADIUS}px ${PANEL_RADIUS}px ${near}px ${near}px` : `${near}px ${near}px ${PANEL_RADIUS}px ${PANEL_RADIUS}px`
   return `inset(${inset} round ${corners})`
 })
 // The surface materialises over its first frames rather than popping in as a lip; with reduced motion the fade
@@ -98,19 +101,25 @@ const style = computed(() => ({
 }) as never)
 
 function onPanelKey(event: KeyboardEvent) {
+  // Set before the key moves the active option, so its highlight jumps.
+  glide.value = false
   // Tab leaves the list from the trigger, so focus moves on to the control after the select rather than into
   // the closing panel.
-  if (event.key === 'Tab') ctx.close()
+  if (event.key === 'Tab') ctx.close(true)
   else onKeyDown(event)
+}
+function onPanelPointerMove(event: PointerEvent) {
+  if (event.pointerType !== 'touch') glide.value = true
 }
 </script>
 
 <template>
-  <!-- Flush against the trigger, then separates into its own rounded pill; sits above or below depending on available space. -->
+  <!-- Flush against the trigger, then separates into its own rounded panel; sits above or below depending on available space.
+       The same soft shadow as the menus, so floating lists read as one family. -->
   <motion.div
     :id="ctx.listId" ref="panel" role="listbox" class="be-select-panel" :class="{ 'is-top': isTop }" :aria-label="ctx.label.value"
     :aria-labelledby="ctx.label.value ? undefined : ctx.triggerId" :aria-hidden="!open" :inert="(open ? undefined : '') as never"
-    :style="style" @keydown="onPanelKey"
+    :style="style" @keydown="onPanelKey" @pointermove="onPanelPointerMove"
   >
     <!-- Reduced motion has no row travel: the rows rest in their shown state, whatever the panel does. -->
     <motion.div :initial="false" :animate="open || reduce ? 'show' : 'hidden'" class="be-select-list">
@@ -120,7 +129,7 @@ function onPanelKey(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.be-select-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; box-sizing: border-box; overflow: hidden; border: 1px solid var(--beui-border); background: var(--beui-background); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+.be-select-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; box-sizing: border-box; overflow: hidden; border: 1px solid var(--beui-border); background: var(--beui-background); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); }
 .be-select-panel.is-top { top: auto; bottom: 100%; }
-.be-select-list { box-sizing: border-box; padding: .25rem; }
+.be-select-list { box-sizing: border-box; padding: .5rem; }
 </style>

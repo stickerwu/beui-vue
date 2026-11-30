@@ -75,9 +75,9 @@ const ticks = computed(() => {
 .be-slider:active { cursor: grabbing; }
 .be-slider-disabled { pointer-events: none; opacity: .5; }
 .be-slider-fill { position: absolute; inset: 0 2px; overflow: hidden; border-radius: .5rem; pointer-events: none; }
-.be-slider-fill-bar { position: absolute; inset: 0; border-radius: .5rem; background: color-mix(in srgb, var(--beui-foreground) 15%, transparent); }
+.be-slider-fill-bar { position: absolute; inset: 0; border-radius: .5rem; background: color-mix(in srgb, var(--beui-primary) 15%, transparent); }
 .be-slider-ticks { position: absolute; inset: 0 10px; pointer-events: none; }
 .be-slider-tick { position: absolute; top: 50%; width: .25rem; height: .25rem; transform: translate(-50%, -50%); border-radius: 999px; background: color-mix(in srgb, var(--beui-foreground) 25%, transparent); }
-.be-slider-thumb { position: absolute; left: 0; top: 50%; width: .25rem; height: 1.5rem; border-radius: 999px; background: var(--beui-foreground); outline: none; }
-.be-slider-thumb:focus-visible { box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--beui-foreground) 30%, transparent); }
+.be-slider-thumb { position: absolute; left: 0; top: 50%; width: .25rem; height: 1.5rem; border-radius: 999px; background: var(--beui-primary); outline: none; }
+.be-slider-thumb:focus-visible { box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--beui-primary) 30%, transparent); }
 </style>

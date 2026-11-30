@@ -66,5 +66,5 @@ const overflowTabs = ['Overview', 'Activity', 'Analytics', 'Members', 'Billing',
 .section { display: flex; min-width: 0; flex-direction: column; gap: .5rem; }
 .overflow { width: 100%; max-width: 20rem; }
 .panel { font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
-.caption { font-size: .625rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
+.caption { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
 </style>

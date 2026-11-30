@@ -16,7 +16,8 @@ const selection = computed(() => {
 </script>
 
 <template>
-  <p class="drp-selection"><slot>{{ selection }}</slot></p>
+  <!-- A single day has no count or next step to describe. -->
+  <p v-if="!ctx.single.value || $slots.default" class="drp-selection"><slot>{{ selection }}</slot></p>
 </template>
 
 <style>

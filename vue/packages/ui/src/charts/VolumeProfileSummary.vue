@@ -7,7 +7,7 @@ const { rows, model, formatPrice, formatVolume, unit, color, pocColor, t } = use
 <template>
   <dl v-if="rows.length" class="summary" data-slot="volume-profile-summary">
     <div><dt class="plain">{{ t('totalVolume') }}</dt><dd class="mono strong">{{ t('amount', { volume: formatVolume(model.totalVolume), unit }) }}</dd></div>
-    <div><dt><span aria-hidden="true" class="dot" :style="{ backgroundColor: pocColor }" />{{ t('poc') }}</dt><dd class="mono strong">{{ model.poc ? formatPrice(model.poc.price) : '—' }}</dd></div>
+    <div><dt><span aria-hidden="true" class="dot" :style="{ backgroundColor: pocColor }" />{{ t('poc') }}</dt><dd class="mono strong">{{ model.poc ? formatPrice(model.poc.price) : '–' }}</dd></div>
     <div v-if="model.valueArea" class="wide"><dt><span aria-hidden="true" class="dot" :style="{ backgroundColor: color }" />{{ t('valueArea', { target: Math.round(model.valueArea.target * 100) }) }}</dt>
       <dd class="mono strong">{{ formatPrice(model.valueArea.priceLow) }} – {{ formatPrice(model.valueArea.priceHigh) }}</dd>
       <dd class="muted">{{ t('shareOfVolume', { share: `${(model.valueArea.share * 100).toFixed(1)}%` }) }}</dd></div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 
 defineOptions({ inheritAttrs: false })
 const { open, anchor, side = 'bottom', align = 'start', gap = 6, point, matchWidth, variant = 'slide', dismissBlur = false } = defineProps<{
@@ -52,24 +53,21 @@ watch([panel, () => anchor, () => point, () => side, () => align], (_, __, clean
   const resize = new ResizeObserver(place)
   resize.observe(target)
   if (anchor) resize.observe(anchor)
-  const contains = (event: Event) => event.composedPath().includes(target) || Boolean(anchor && event.composedPath().includes(anchor))
-  function outside(event: PointerEvent) { if (!contains(event)) emit('dismiss', 'outside') }
-  function key(event: KeyboardEvent) { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); emit('dismiss', 'escape') } }
-  function blur(event: FocusEvent) { if (dismissBlur && !contains(event)) emit('dismiss', 'blur') }
   window.addEventListener('scroll', place, true)
   window.addEventListener('resize', place)
-  document.addEventListener('pointerdown', outside, true)
-  document.addEventListener('keydown', key)
-  document.addEventListener('focusin', blur)
   cleanup(() => {
     resize.disconnect()
     window.removeEventListener('scroll', place, true)
     window.removeEventListener('resize', place)
-    document.removeEventListener('pointerdown', outside, true)
-    document.removeEventListener('keydown', key)
-    document.removeEventListener('focusin', blur)
   })
 }, { flush: 'post' })
+// A press or focus outside the panel and its anchor, or Escape while this is the
+// innermost open layer, asks the owner to close it.
+const reasons = { pointer: 'outside', escape: 'escape', focus: 'blur' } as const
+useDismiss(() => Boolean(panel.value), reason => emit('dismiss', reasons[reason]), panel, {
+  focusOutside: dismissBlur,
+  ignore: target => Boolean(anchor?.contains(target)),
+})
 defineExpose({ focus: () => nextTick(() => panel.value?.focus()) })
 </script>
 <template>

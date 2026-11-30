@@ -44,7 +44,7 @@ export function useVolumeProfileModel(props: VolumeProfileProps, emit: VolumePro
   const unit = computed(() => props.unit ?? t('unit'))
   const formatPrice = (price: number) => (props.formatPrice ?? format)(price)
   const formatVolume = (size: number) => (props.formatVolume ?? format)(size)
-  const color = computed(() => props.color ?? '#6366f1')
+  const color = computed(() => props.color ?? '#0285f7')
   const pocColor = computed(() => props.pocColor ?? '#f59e0b')
   const model = computed(() => buildVolumeProfile(props.data, props.valueArea ?? 0.7))
   const rows = computed(() => model.value.rows)

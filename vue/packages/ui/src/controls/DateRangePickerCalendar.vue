@@ -33,7 +33,8 @@ const summaryShown = computed(() => props.showSummary ?? ctx.showSummary.value)
       <DateRangePickerFooter />
     </template>
     <p :id="ctx.help" class="drp-sr">{{ ctx.t('help') }}</p>
-    <span role="status" class="drp-sr">{{ ctx.announcement.value }}</span>
+    <!-- Single mode announces from the root, which outlives the popover. -->
+    <span v-if="!ctx.single.value" role="status" class="drp-sr">{{ ctx.announcement.value }}</span>
   </section>
 </template>
 

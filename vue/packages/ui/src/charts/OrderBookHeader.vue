@@ -13,7 +13,7 @@ const { baseSymbol, quoteSymbol, t } = useOrderBook()
 </template>
 
 <style scoped>
-.head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; font-size: 10px; line-height: calc(4 / 3); text-transform: uppercase; letter-spacing: .05em; color: var(--beui-muted-foreground); }
+.head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; font-size: 11px; line-height: calc(4 / 3); text-transform: uppercase; letter-spacing: .05em; color: var(--beui-muted-foreground); }
 .head span { padding: 0 16px; }
 .right { text-align: right; }
 </style>

@@ -17,18 +17,18 @@ import type { MenuItemSpec } from './menu-types'
 const props = defineProps<{ items: readonly MenuItemSpec[] }>()
 const emit = defineEmits<{ select: [item: MenuItemSpec] }>()
 
-type Block = { kind: 'item'; item: MenuItemSpec; inset?: boolean } | { kind: 'radios'; items: MenuItemSpec[] }
+// Check marks sit at the end of the row, so labels above checkbox and radio rows stay flush.
+type Block = { kind: 'item'; item: MenuItemSpec } | { kind: 'radios'; items: MenuItemSpec[] }
 const blocks = computed<Block[]>(() => {
   const out: Block[] = []
-  props.items.forEach((item, index) => {
+  props.items.forEach(item => {
     if (item.type === 'radio') {
       const last = out[out.length - 1]
       if (last?.kind === 'radios') last.items.push(item)
       else out.push({ kind: 'radios', items: [item] })
       return
     }
-    const next = props.items[index + 1]
-    out.push({ kind: 'item', item, inset: item.type === 'label' && (next?.type === 'checkbox' || next?.type === 'radio') })
+    out.push({ kind: 'item', item })
   })
   return out
 })
@@ -42,9 +42,9 @@ function checkedValue(items: MenuItemSpec[]) { return items.find(item => item.ch
         :close-on-select="item.closeOnSelect ?? false" @select="emit('select', item)">{{ item.label }}</DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
     <DropdownMenuSeparator v-else-if="block.item.type === 'separator'" />
-    <DropdownMenuLabel v-else-if="block.item.type === 'label'" :inset="block.inset">{{ block.item.label }}</DropdownMenuLabel>
+    <DropdownMenuLabel v-else-if="block.item.type === 'label'">{{ block.item.label }}</DropdownMenuLabel>
     <DropdownMenuCheckboxItem v-else-if="block.item.type === 'checkbox'" :checked="Boolean(block.item.checked)" :disabled="block.item.disabled"
-      :text-value="block.item.textValue ?? block.item.label" :close-on-select="block.item.closeOnSelect ?? false" @check-change="emit('select', block.item)">{{ block.item.label }}</DropdownMenuCheckboxItem>
+      :text-value="block.item.textValue ?? block.item.label" :close-on-select="block.item.closeOnSelect ?? false" @checked-change="emit('select', block.item)">{{ block.item.label }}</DropdownMenuCheckboxItem>
     <DropdownMenuSub v-else-if="block.item.children?.length">
       <DropdownMenuSubTrigger :disabled="block.item.disabled" :text-value="block.item.textValue ?? block.item.label">
         <component :is="block.item.icon" v-if="block.item.icon" aria-hidden="true" />{{ block.item.label }}

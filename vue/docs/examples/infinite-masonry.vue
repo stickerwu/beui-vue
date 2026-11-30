@@ -69,7 +69,7 @@ async function loadMore() {
 .gallery { width: 100%; max-width: 64rem; }
 .gallery-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; padding-inline: .25rem; }
 .gallery-head p { margin: 0; }
-.gallery-title { font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--beui-foreground); }
+.gallery-title { font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 .gallery-hint { margin-top: .125rem !important; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .gallery-count { font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .gallery-masonry { height: 34rem; }
@@ -79,5 +79,5 @@ async function loadMore() {
 .card-caption { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .75rem; }
 .card-caption p { margin: 0; }
 .card-name { font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
-.card-category { flex-shrink: 0; font-size: 10px; line-height: 1rem; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
+.card-category { flex-shrink: 0; font-size: 11px; line-height: 1rem; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
 </style>

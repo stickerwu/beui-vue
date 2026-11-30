@@ -22,5 +22,5 @@ const { rise, ceiling, label, tone } = defineProps<{ rise: number; ceiling: numb
 .crash-mark[data-tone='target'] { border-color: color-mix(in oklab, var(--beui-primary) 70%, transparent); color: color-mix(in oklab, var(--beui-primary) 75%, black); }
 :global(.dark .crash-mark[data-tone='target']) { color: color-mix(in oklab, var(--beui-primary) 80%, white); }
 :global([data-beui-theme='dark'] .crash-mark[data-tone='target']) { color: color-mix(in oklab, var(--beui-primary) 80%, white); }
-.mark-label { position: absolute; right: 0; bottom: 2px; font-size: 10px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mark-label { position: absolute; right: 0; bottom: 2px; font-size: 11px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

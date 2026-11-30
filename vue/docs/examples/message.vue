@@ -39,10 +39,15 @@ function submit(prompt: string) {
   if (loading.value) return
   const index = run++
   const assistantId = `sent-assistant-${index}`
-  rows.value = [...rows.value, { id: `sent-user-${index}`, from: 'user', content: prompt, animateIn: true }]
+  // The reply's bubble opens with the typing dots in it and streams into the same bubble, so nothing
+  // swaps when the first words arrive.
+  rows.value = [
+    ...rows.value,
+    { id: `sent-user-${index}`, from: 'user', content: prompt, animateIn: true },
+    { id: assistantId, from: 'assistant', content: '', animateIn: true, streaming: true },
+  ]
   pending.value = true
   replyTimer = setTimeout(() => {
-    rows.value = [...rows.value, { id: assistantId, from: 'assistant', content: '', animateIn: true, streaming: true }]
     pending.value = false
     activeReply.value = REPLY
     stream(assistantId, REPLY)
@@ -52,7 +57,8 @@ function stop() {
   clearTimeout(replyTimer)
   cancelAnimationFrame(frame)
   pending.value = false
-  rows.value = rows.value.map(row => (row.streaming ? { ...row, streaming: false } : row))
+  // A reply stopped before its first word leaves no empty bubble behind.
+  rows.value = rows.value.filter(row => !(row.streaming && !row.content)).map(row => (row.streaming ? { ...row, streaming: false } : row))
   activeReply.value = null
 }
 onMounted(() => { reduce.value = matchMedia('(prefers-reduced-motion: reduce)').matches })
@@ -70,7 +76,7 @@ onBeforeUnmount(() => { clearTimeout(replyTimer); cancelAnimationFrame(frame) })
               <span class="chat-demo-name">{{ row.from === 'user' ? 'You' : 'Assistant' }}</span>
               <span>{{ row.streaming ? 'Responding' : 'Now' }}</span>
             </MessageHeader>
-            <MessageBubble :variant="row.from === 'user' ? 'solid' : 'ghost'" :animate-in="false">
+            <MessageBubble :variant="row.from === 'user' ? 'solid' : 'ghost'" :animate-in="row.from === 'assistant' && row.animateIn">
               <MessageBubbleContent>
                 <StreamingResponse v-if="row.from === 'assistant'" :status="row.streaming ? 'streaming' : 'complete'" :show-actions="false" :announce="false">
                   <template v-if="row.content">{{ row.content }}</template><MessageTyping v-else />
@@ -80,10 +86,6 @@ onBeforeUnmount(() => { clearTimeout(replyTimer); cancelAnimationFrame(frame) })
             </MessageBubble>
             <MessageFooter v-if="row.from === 'user'">Sent</MessageFooter>
           </MessageContent>
-        </Message>
-        <Message v-if="pending" id="pending-assistant" from="assistant">
-          <MessageAvatar><AgentIcon name="Bot" /></MessageAvatar>
-          <MessageContent><MessageTyping label="Preparing response" /></MessageContent>
         </Message>
       </MessageGroup>
     </MessageScroller>

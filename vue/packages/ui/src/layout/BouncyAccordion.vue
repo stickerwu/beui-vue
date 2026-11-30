@@ -169,10 +169,10 @@ function panelHeight(item: Item, open: boolean) {
 .be-accordion-trigger:focus-visible { outline: none; background: color-mix(in srgb, var(--beui-muted) 25%, transparent); }
 .be-accordion-trigger:disabled { pointer-events: none; }
 .be-accordion-icon { display: grid; height: 1.75rem; width: 1.75rem; flex: none; place-items: center; color: var(--beui-muted-foreground); }
-.be-accordion-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--beui-foreground); }
+.be-accordion-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--beui-foreground); }
 .be-accordion-chevron { display: grid; height: 1.5rem; width: 1.5rem; flex: none; place-items: center; color: var(--beui-muted-foreground); }
 .be-accordion-chevron svg { width: 1rem; height: 1rem; }
 .be-accordion-panel { overflow: hidden; }
 .be-accordion-body { padding: 0 1.25rem 1.25rem; }
-.be-accordion-description { font-size: 15px; line-height: 1.5rem; color: var(--beui-muted-foreground); }
+.be-accordion-description { font-size: .875rem; line-height: 1.5rem; color: var(--beui-muted-foreground); }
 </style>

@@ -272,12 +272,12 @@ function onFocusCapture(event: FocusEvent) {
 <style scoped>
 .be-scroll-frame { position: relative; isolation: isolate; display: flex; align-items: center; width: 100%; max-width: 100%; min-width: 0; }
 .be-scroll-frame.is-pill[data-overflow=true] { border-radius: 9999px; background: var(--beui-card); }
-.be-scroll-frame.is-segment[data-overflow=true] { border-radius: .5rem; background: var(--beui-card); }
+.be-scroll-frame.is-segment[data-overflow=true] { border-radius: 9999px; background: var(--beui-card); }
 .be-viewport { width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .be-viewport::-webkit-scrollbar { display: none; }
 .be-scroll-frame[data-overflow=true] .be-viewport { border-radius: inherit; }
 .be-list { position: relative; display: inline-flex; align-items: center; gap: .25rem; width: max-content; padding: .25rem; border-radius: 9999px; background: var(--beui-card); }
-.be-list.is-segment { gap: 0; padding: .125rem; border-radius: .5rem; }
+.be-list.is-segment { gap: 0; padding: .125rem; border-radius: 9999px; }
 .be-list.is-underline { padding: 0; border-radius: 0; border: 0 solid var(--beui-border); border-bottom-width: 1px; background: transparent; }
 .be-list[data-placed=false] :deep(.be-trigger[aria-selected=true]) { background: var(--beui-primary); }
 .be-scroll { position: absolute; inset-block: 0; z-index: 20; display: inline-flex; width: 2.25rem; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--beui-foreground); font: inherit; cursor: pointer; transition: opacity .15s cubic-bezier(.4, 0, .2, 1); }

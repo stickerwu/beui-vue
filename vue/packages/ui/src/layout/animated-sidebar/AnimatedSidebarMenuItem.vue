@@ -41,6 +41,6 @@ onBeforeUnmount(() => unregister?.())
 <style>
 :where(.be-asb-item) { position: relative; }
 .be-asb-pill-track { pointer-events: none; position: absolute; top: 0; left: 0; right: 0; height: 2.25rem; }
-.be-asb-pill { pointer-events: none; width: 100%; height: 100%; border-radius: .75rem; background: color-mix(in srgb, var(--beui-muted) 70%, transparent); }
+.be-asb-pill { pointer-events: none; width: 100%; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--beui-muted) 70%, transparent); }
 .be-asb-item-content { position: relative; z-index: 10; }
 </style>

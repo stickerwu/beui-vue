@@ -9,7 +9,10 @@ import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion-v
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import PresenceGate from './PresenceGate.vue'
-import { easeDrawer, elementOf, useBodyLock, useFocusTrap } from './overlay-kit'
+import { easeDrawer } from '../core/motion'
+import { elementOf } from '../core/focusable'
+import { useFocusTrap } from '../core/focus-trap'
+import { useScrollLock } from '../core/scroll-lock'
 
 // `class` and other attributes land on the sheet itself, not on the teleport.
 defineOptions({ inheritAttrs: false })
@@ -46,7 +49,7 @@ watch(open, isOpen => { if (isOpen) snap.value = props.defaultSnap })
 function close() { open.value = false }
 useFocusTrap(() => open.value, () => elementOf(sheet.value), { onEscape: close })
 // overflow:hidden alone is ignored by iOS Safari, so the body is pinned too.
-useBodyLock(() => open.value, 'fixed')
+useScrollLock(() => open.value, { fixed: true })
 
 function onDragEnd(_: unknown, info: PanInfo) {
   const velocity = info.velocity.y
@@ -107,13 +110,13 @@ const heightStyle = computed(() => {
 
 <style scoped>
 .be-sheet-backdrop { pointer-events: auto; position: fixed; inset: 0; z-index: 50; padding: 0; border: 0; background: color-mix(in srgb, var(--beui-background) 40%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
-.be-sheet { pointer-events: auto; position: fixed; right: 0; bottom: 0; left: 0; z-index: 50; box-sizing: border-box; display: flex; flex-direction: column; max-width: 42rem; margin-inline: auto; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1.5rem 1.5rem 0 0; background: var(--beui-background); color: var(--beui-foreground); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); outline: none; will-change: transform; }
+.be-sheet { pointer-events: auto; position: fixed; right: 0; bottom: 0; left: 0; z-index: 50; box-sizing: border-box; display: flex; flex-direction: column; max-width: 42rem; margin-inline: auto; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1rem 1rem 0 0; background: var(--beui-background); color: var(--beui-foreground); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); outline: none; will-change: transform; }
 .be-sheet-head { display: flex; flex-direction: column; align-items: center; padding: .75rem 1rem .5rem; }
 .be-sheet-grip { display: flex; align-items: center; justify-content: center; padding: .25rem 0; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
 .be-sheet-grip:active { cursor: grabbing; }
 .be-sheet-pill { width: 2.5rem; height: .375rem; border-radius: 999px; background: color-mix(in srgb, var(--beui-muted-foreground) 40%, transparent); }
 .be-sheet-text { width: 100%; margin-top: .5rem; }
-.be-sheet-text h2 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--beui-foreground); }
+.be-sheet-text h2 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--beui-foreground); }
 .be-sheet-text p { margin: .125rem 0 0; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 .be-sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 1.5rem; }
 @media (pointer: coarse) { .be-sheet-grip { user-select: none; } }

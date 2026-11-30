@@ -74,8 +74,10 @@ export function useHeatCalendarModel(props: HeatCalendarProps, emit: HeatCalenda
   const internal = shallowRef(props.defaultSelection ?? null)
   const requested = computed(() => props.selection === undefined ? internal.value : props.selection)
   function setSelection(next: HeatCalendarSelection | null) {
+    // As upstream's controllable state: setting the value it already holds is not reported.
+    const current = requested.value
     if (props.selection === undefined) internal.value = next
-    emit('update:selection', next); emit('selectionChange', next)
+    if (current !== next) { emit('update:selection', next); emit('selectionChange', next) }
   }
   /** The grid element; `HeatCalendarGrid` registers it so the tooltip can find its cells. */
   const gridEl = shallowRef<HTMLElement | null>(null)

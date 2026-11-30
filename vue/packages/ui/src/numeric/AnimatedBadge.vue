@@ -14,7 +14,7 @@ export type AnimatedBadgeMessages = typeof animatedBadgeMessages
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { Comment, computed, Text, useSlots } from 'vue'
-import { easeOut, layoutSpring, swapSpring } from '../core/motion'
+import { easeInOut, easeOut, layoutSpring, swapSpring } from '../core/motion'
 
 const props = withDefaults(defineProps<{
   status?: AnimatedBadgeStatus
@@ -95,7 +95,7 @@ const textMotion = computed(() => iconMotion.value)
       class="be-animated-badge-pulse"
       :initial="{ opacity: .06 }"
       :animate="{ opacity: [.06, .18, .06] }"
-      :transition="{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }"
+      :transition="{ duration: 1.6, repeat: Infinity, ease: easeInOut }"
     />
     <!-- The badge animates its width with a scale transform. Slots opt into
          position-only layout so motion counter-scales them and the glyphs keep

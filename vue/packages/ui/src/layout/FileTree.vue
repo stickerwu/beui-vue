@@ -200,11 +200,11 @@ function keydown(event: KeyboardEvent, row: Row) {
           :class="[{ 'is-selected': selectedId() === row.item.id }, classNames?.item, row.item.className]"
           :aria-level="row.depth + 1" :aria-posinset="row.position" :aria-setsize="row.setSize" :aria-selected="selectedId() === row.item.id"
           :aria-expanded="row.item.type === 'folder' ? ctx.open.has(row.item.id) : undefined" :aria-disabled="row.item.disabled || undefined"
-          :tabindex="tabStop(ctx.rows) === row.item.id ? 0 : -1" :style="{ paddingLeft: `${8 + row.depth * indent}px` }"
+          :tabindex="tabStop(ctx.rows) === row.item.id ? 0 : -1" :style="{ paddingLeft: `${12 + row.depth * indent}px` }"
           @focus="focusedId = row.item.id" @keydown="keydown($event, row)" @click="activate(row)">
           <motion.span v-if="row.depth > 0" aria-hidden="true" class="be-ft-branch"
             :initial="reduce ? false : { opacity: 0, scaleY: 0 }" :animate="{ opacity: 1, scaleY: 1 }"
-            :transition="reduce ? instant : BRANCH_DRAW" :style="{ left: `${16 + (row.depth - 1) * indent}px` }" />
+            :transition="reduce ? instant : BRANCH_DRAW" :style="{ left: `${20 + (row.depth - 1) * indent}px` }" />
           <motion.span aria-hidden="true" class="be-ft-chevron" :class="{ 'is-hidden': row.item.type !== 'folder' }"
             :animate="{ rotate: ctx.open.has(row.item.id) && row.item.type === 'folder' ? 90 : 0 }" :transition="reduce ? instant : swapSpring">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
@@ -239,9 +239,9 @@ function keydown(event: KeyboardEvent, row: Row) {
 
 <style>
 .be-ft { min-width: 0; }
-.be-shared-bg .be-ft-pill { border-radius: .75rem; background: var(--beui-muted); }
+.be-shared-bg .be-ft-pill { border-radius: 9999px; background: var(--beui-muted); }
 .be-shared-bg .be-ft-pill-box { top: 0; bottom: auto; height: 2.25rem; }
-.be-ft-row { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 2.25rem; align-items: center; gap: .5rem; overflow: hidden; margin: 0; padding-block: 0; padding-right: .5rem; border: 0; border-radius: .5rem; background: none; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; outline: none; cursor: pointer; transition: color .15s; }
+.be-ft-row { position: relative; display: flex; box-sizing: border-box; width: 100%; height: 2.25rem; align-items: center; gap: .5rem; overflow: hidden; margin: 0; padding-block: 0; padding-right: .75rem; border: 0; border-radius: 9999px; background: none; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; outline: none; cursor: pointer; transition: color .15s; }
 .be-ft-row:hover { color: var(--beui-foreground); }
 .be-ft-row:focus-visible { box-shadow: inset 0 0 0 2px var(--beui-ring); }
 .be-ft-row[aria-disabled=true] { cursor: not-allowed; }

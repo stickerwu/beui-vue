@@ -88,14 +88,14 @@ const stretch = useTransform(lean, value => 1 - Math.abs(value) * 0.12)
   -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
 }
 .be-range-bubble-track:active { cursor: grabbing; }
-.be-range-bubble-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--beui-foreground); }
-.be-range-bubble-thumb { position: absolute; top: 50%; box-sizing: border-box; width: 1.25rem; height: 1.25rem; border: 2px solid var(--beui-foreground); border-radius: 999px; background: var(--beui-background); box-shadow: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
+.be-range-bubble-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--beui-primary); }
+.be-range-bubble-thumb { position: absolute; top: 50%; box-sizing: border-box; width: 1.25rem; height: 1.25rem; border: 2px solid var(--beui-primary); border-radius: 999px; background: var(--beui-background); box-shadow: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
 .be-range-bubble-anchor { position: absolute; bottom: 1.5rem; pointer-events: none; }
 .be-range-bubble-pop {
-  position: relative; padding: .25rem .625rem; border-radius: .75rem; background: var(--beui-foreground); color: var(--beui-background);
+  position: relative; padding: .25rem .75rem; border-radius: 999px; background: var(--beui-primary); color: var(--beui-primary-foreground);
   font-size: .875rem; line-height: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
 }
-.be-range-bubble-tail { position: absolute; bottom: -.25rem; left: 50%; width: .625rem; height: .625rem; transform: translateX(-50%) rotate(45deg); border-radius: 3px; background: var(--beui-foreground); }
+.be-range-bubble-tail { position: absolute; bottom: -.25rem; left: 50%; width: .625rem; height: .625rem; transform: translateX(-50%) rotate(45deg); border-radius: 3px; background: var(--beui-primary); }
 .be-range-bubble-button { position: absolute; top: -1.25rem; bottom: -1.25rem; left: 0; right: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; outline: none; touch-action: none; }
 .be-range-bubble-button:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--beui-foreground) 30%, transparent); }
 </style>

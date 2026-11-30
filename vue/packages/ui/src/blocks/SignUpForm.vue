@@ -229,7 +229,7 @@ const formErrorId = `${baseId}-form-error`
 .be-signup { display: flex; flex-direction: column; gap: 1.25rem; box-sizing: border-box; width: 100%; max-width: 24rem; padding: 1.5rem; border: 1px solid var(--beui-border); border-radius: 1.5rem; color: var(--beui-foreground); font-size: 1rem; line-height: 1.5; text-align: start; }
 .be-signup-header { display: flex; flex-direction: column; gap: .25rem; }
 /* Explicit resets: a host stylesheet's heading and paragraph rules must not reshape the header. */
-.be-signup-title { margin: 0; padding: 0; border: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.025em; color: var(--beui-foreground); }
+.be-signup-title { margin: 0; padding: 0; border: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -.025em; color: var(--beui-foreground); }
 .be-signup-description { margin: 0; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 .be-signup-fields { display: flex; flex-direction: column; gap: .25rem; }
 .be-signup-password { display: flex; flex-direction: column; gap: .5rem; }

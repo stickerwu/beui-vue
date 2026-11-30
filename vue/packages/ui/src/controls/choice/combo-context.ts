@@ -1,4 +1,5 @@
 import { computed, inject, provide, shallowRef, useId, watch, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue'
+import { useDismiss } from '../../core/dismiss'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { defaultFilter, type ComboFilter, type ComboLabels } from './combo-types'
 import { comboboxMessages, multiSelectMessages } from './messages'
@@ -200,18 +201,12 @@ export function useComboRoot({ kind, props, emit }: RootSource) {
     else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom
   }, { flush: 'post' })
 
-  // Dismiss on outside press, outside focus and Escape while open.
-  watch(open, (isOpen, _, onCleanup) => {
-    if (!isOpen || typeof window === 'undefined') return
-    const inside = (target: Node) => rootEl.value?.contains(target) || contentEl.value?.contains(target)
-    const onPointerDown = (event: PointerEvent) => { if (!inside(event.target as Node)) setOpen(false) }
-    const onFocusIn = (event: FocusEvent) => { if (!inside(event.target as Node)) setOpen(false) }
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false, true) } }
-    window.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('focusin', onFocusIn)
-    window.addEventListener('keydown', onKeyDown)
-    onCleanup(() => { window.removeEventListener('pointerdown', onPointerDown); window.removeEventListener('focusin', onFocusIn); window.removeEventListener('keydown', onKeyDown) })
-  }, { immediate: true })
+  // Dismiss on outside press, outside focus and Escape while open. Escape hands
+  // focus back to the trigger; it is answered only while this is the innermost layer.
+  useDismiss(open, reason => setOpen(false, reason === 'escape'), rootEl, {
+    focusOutside: true,
+    ignore: target => Boolean(contentEl.value?.contains(target)),
+  })
 
   const context: ComboContext = {
     kind, multiple, open, setOpen, values, value, choose, remove, query, setQuery,

@@ -37,7 +37,7 @@ import { ButtonBase, Popover, PopoverContent, PopoverTrigger } from 'beui-vue'
 .fields { margin-top: .75rem; display: flex; flex-direction: column; gap: .5rem; }
 .fields label { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .875rem; line-height: 1.25rem; }
 .fields span { color: var(--beui-muted-foreground); }
-.fields input { box-sizing: border-box; height: 2rem; width: 8rem; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); padding: 0 .625rem; font: inherit; font-size: .875rem; color: var(--beui-foreground); outline: none; }
+.fields input { box-sizing: border-box; height: 2rem; width: 8rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); padding: 0 .75rem; font: inherit; font-size: .875rem; color: var(--beui-foreground); outline: none; }
 .fields input:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 20%, transparent); }
 :global(.popover-demo-wide) { width: 18rem; }
 :global(.popover-demo-narrow) { width: 14rem; }

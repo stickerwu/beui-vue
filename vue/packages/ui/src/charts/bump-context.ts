@@ -34,7 +34,7 @@ export type BumpChartEmit = {
 }
 
 export const BUMP_PLOT = { width: 560, left: 32, right: 100, top: 28, bottom: 36, rowHeight: 44 }
-const COLORS = ['#8b5cf6', '#0d9488', '#f59e0b', '#3b82f6', '#f43f5e', '#a3a33a']
+const COLORS = ['#0285f7', '#0d9488', '#f59e0b', '#16a34a', '#f43f5e', '#a3a33a']
 
 export function useBumpChartModel(props: BumpChartProps, emit: BumpChartEmit) {
   const t = (key: keyof BumpChartMessages, values?: Record<string, string | number>) => interpolate(props.labels?.[key] ?? bumpChartMessages[key], values)
@@ -74,8 +74,10 @@ export function useBumpChartModel(props: BumpChartProps, emit: BumpChartEmit) {
     if (focused.value !== null && !valid(focused.value)) focused.value = null
   })
   function select(id: string | null) {
+    // Like upstream's controllable state, a selection that does not change anything is not reported.
+    const current = props.active === undefined ? internal.value : props.active
     if (props.active === undefined) internal.value = id
-    emit('update:active', id); emit('activeChange', id)
+    if (current !== id) { emit('update:active', id); emit('activeChange', id) }
   }
   function escape() { select(null); focused.value = null; hovered.value = null }
 

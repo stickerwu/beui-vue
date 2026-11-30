@@ -38,7 +38,7 @@ const features = ['Premium animated sections', 'Complete Next.js templates', 'Ed
 .stage { display: flex; width: 100%; min-height: 420px; align-items: center; justify-content: center; }
 .press { transition: transform 120ms cubic-bezier(.16, 1, .3, 1); }
 .press:active { transform: scale(.97); }
-.trigger { display: inline-flex; box-sizing: border-box; height: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--beui-foreground); color: var(--beui-background); font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; cursor: pointer; }
+.trigger { display: inline-flex; box-sizing: border-box; height: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--beui-primary); color: var(--beui-primary-foreground); font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; cursor: pointer; }
 .trigger:focus-visible, .cta:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .content { padding: 2rem; }
 @media (max-width: 639px) { .content { padding: 1.75rem; } }
@@ -50,5 +50,5 @@ h2 { max-width: 20rem; margin: 1.25rem 0 0; padding-right: 2rem; font-size: 1.5r
 .feature { display: flex; align-items: center; gap: .75rem; font-size: .875rem; line-height: 1.25rem; color: var(--beui-foreground); }
 svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .feature svg { color: var(--beui-muted-foreground); }
-.cta { display: inline-flex; box-sizing: border-box; width: 100%; height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; margin-top: 1.75rem; padding: 0 1.25rem; border-radius: 999px; background: var(--beui-foreground); color: var(--beui-background); font-size: .875rem; line-height: 1.25rem; font-weight: 500; text-decoration: none; }
+.cta { display: inline-flex; box-sizing: border-box; width: 100%; height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; margin-top: 1.75rem; padding: 0 1.25rem; border-radius: 999px; background: var(--beui-primary); color: var(--beui-primary-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; text-decoration: none; }
 </style>

@@ -15,7 +15,8 @@ defineSlots<{
 }>()
 const ctx = inject(DRP_KEY)
 if (!ctx) throw new Error('DateRangePickerPreset must be used within DateRangePicker')
-const selected = computed(() => ctx.value.value?.from === props.value.from && ctx.value.value?.to === props.value.to)
+// In single mode a preset is its `from` day.
+const selected = computed(() => ctx.value.value?.from === props.value.from && (ctx.single.value || ctx.value.value?.to === props.value.to))
 </script>
 
 <template>
@@ -27,8 +28,8 @@ const selected = computed(() => ctx.value.value?.from === props.value.from && ct
 </template>
 
 <style>
-.drp-preset { margin: 0; padding: 0.375rem 0.75rem; border: 0; border-radius: 0.5rem; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); color: var(--beui-muted-foreground); font: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; cursor: pointer; outline: none; transition: color 150ms, background-color 150ms, box-shadow 150ms; }
+.drp-preset { margin: 0; padding: 0.375rem 0.75rem; border: 0; border-radius: 9999px; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); color: var(--beui-muted-foreground); font: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; cursor: pointer; outline: none; transition: color 150ms, background-color 150ms, box-shadow 150ms; }
 @media (hover: hover) { .drp-preset:hover:not(:disabled, .drp-preset-on) { background: var(--beui-muted); color: var(--beui-foreground); } }
-.drp-preset-on { background: var(--beui-foreground); color: var(--beui-background); }
+.drp-preset-on { background: var(--beui-primary); color: var(--beui-primary-foreground); }
 .drp-preset:disabled { opacity: 0.4; }
 </style>

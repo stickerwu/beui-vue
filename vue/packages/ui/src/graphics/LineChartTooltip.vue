@@ -45,7 +45,7 @@ const position = computed(() => {
   <Teleport v-if="overlay && inspecting" :to="overlay">
     <motion.div class="tooltip-position" :initial="position" :animate="position" :transition="reduced || touching ? { duration: 0 } : FOLLOW">
       <div ref="panel">
-        <motion.div :id="tooltipId" class="tooltip" role="tooltip" :initial="{ opacity: 0, scale: reduced ? 1 : .94 }" :animate="{ opacity: 1, scale: 1 }" :transition="{ duration: .18, ease: [0.16, 1, 0.3, 1] }">
+        <motion.div :id="tooltipId" class="tooltip" role="tooltip" :initial="{ opacity: 0, scale: reduced ? 1 : .97 }" :animate="{ opacity: 1, scale: 1 }" :transition="{ duration: .18, ease: [0.16, 1, 0.3, 1] }">
           <slot :category="category" :index="index" :rows="rows">
             <div class="tooltip-content">
               <strong>{{ category }}</strong>
@@ -62,7 +62,7 @@ const position = computed(() => {
 
 <style scoped>
 .tooltip-position { position: absolute; top: 0; left: 0; z-index: 1; width: max-content; pointer-events: none; }
-.tooltip { box-sizing: border-box; max-width: min(calc(100vw - 32px), 20rem); padding: 8px 10px; border: 1px solid var(--beui-border); border-radius: 8px; background: var(--beui-chart-bg, var(--beui-background)); color: var(--beui-chart-fg, var(--beui-foreground)); font-size: 12px; line-height: 1.3333; font-weight: 500; box-shadow: 0 10px 15px -3px #0002, 0 4px 6px -4px #0002; }
+.tooltip { box-sizing: border-box; max-width: min(calc(100vw - 32px), 20rem); padding: 8px 12px; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-chart-bg, var(--beui-background)); color: var(--beui-chart-fg, var(--beui-foreground)); font-size: 12px; line-height: 1.3333; font-weight: 500; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); }
 .tooltip-content { width: 224px; max-width: 100%; }.tooltip-content strong { display: block; margin-bottom: 8px; font-weight: 500; }
 .value-row { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: inherit; color: var(--beui-chart-muted, var(--beui-muted-foreground)); }
 .value-row + .value-row { margin-top: 6px; }.value-row b { margin-inline-start: auto; padding-inline-start: 12px; font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-chart-fg, var(--beui-foreground)); }

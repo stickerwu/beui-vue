@@ -45,8 +45,8 @@ function select(event: MouseEvent) {
 
 <style scoped>
 .be-asb-sub-button {
-  display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: 100%; min-width: 0; min-height: 2rem; margin: 0; padding: 0 .5rem;
-  border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem;
+  display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: 100%; min-width: 0; min-height: 2rem; margin: 0; padding: 0 .75rem;
+  border: 0; border-radius: 999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem;
   text-align: left; text-decoration: none; cursor: pointer; outline: none; transition: color .15s, background-color .15s;
 }
 .be-asb-sub-button:hover { background: color-mix(in srgb, var(--beui-muted) 60%, transparent); color: var(--beui-foreground); }

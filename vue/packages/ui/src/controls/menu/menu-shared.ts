@@ -1,19 +1,21 @@
-import { inject, onBeforeUnmount, onMounted, shallowRef, watch, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
+import { inject, onBeforeUnmount, onMounted, shallowRef, type ComputedRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 
-// Shared machinery for DropdownMenu and ContextMenu: placement math, the
-// root/level/sub contexts and the dismissal listeners. Ports of the helpers in
-// `components/motion/dropdown-menu.tsx` and `popover-position.ts`.
+// Shared machinery for DropdownMenu and ContextMenu: placement math and the
+// root/level/sub contexts. Ports of `components/motion/dropdown-menu/`
+// (`context.ts`, `placement.ts`) and `popover-position.ts`. Row navigation
+// lives in `use-menu-navigation.ts`, dismissal in `core/dismiss.ts`.
+
+export { TYPEAHEAD_RESET, enabledItems } from './use-menu-navigation'
 
 export const VIEWPORT_PADDING = 8
 /** The panel's border and padding, so a submenu's first row lines up with the row that opened it. */
-export const SUB_ALIGN_OFFSET = 5
+export const SUB_ALIGN_OFFSET = 9
 /** How far a submenu stacked under its row sits in, so it reads as nested. */
 export const SUB_STACK_INDENT = 16
 /** Long enough to skip the submenus a pointer crosses on its way somewhere else. */
 export const SUB_OPEN_DELAY = 100
 /** How long a pointer heading for an open submenu may cross sibling rows. */
 export const SUB_GRACE = 300
-export const TYPEAHEAD_RESET = 500
 
 export type Side = 'top' | 'bottom' | 'left' | 'right'
 export type Align = 'start' | 'center' | 'end'
@@ -32,8 +34,14 @@ export interface Placement {
 
 export interface RootContext {
   open: Readonly<Ref<boolean>>
-  setOpen: (open: boolean, focus?: FocusTarget) => void
+  /**
+   * `instant` skips the open or close animation: the keyboard asked for it,
+   * and keyboard users open and close menus far too often to wait on motion.
+   */
+  setOpen: (open: boolean, focus?: FocusTarget, instant?: boolean) => void
   focusTarget: Readonly<Ref<FocusTarget>>
+  /** Whether the latest open or close skips its animation. */
+  instant: Readonly<Ref<boolean>>
   menuId: string
   triggerId: string
   triggerEl: ShallowRef<HTMLElement | null>
@@ -49,9 +57,14 @@ export interface LevelContext {
   panelEl: ShallowRef<HTMLElement | null>
   activeId: Readonly<Ref<string | null>>
   setActiveId: (id: string | null) => void
+  /** The highlight glides after the pointer, and jumps after a key. */
+  glide: Readonly<Ref<boolean>>
   openSub: Readonly<Ref<string | null>>
-  setOpenSub: (id: string | null, focus?: FocusTarget) => void
+  /** `instant` defaults to true when a focus target says the keyboard opened it. */
+  setOpenSub: (id: string | null, focus?: FocusTarget, instant?: boolean) => void
   subFocus: Readonly<Ref<FocusTarget>>
+  /** Whether the submenu's latest open or close skips its animation. */
+  subInstant: Readonly<Ref<boolean>>
   /** A pointer on its way from a submenu trigger to the submenu it opened. */
   grace: { current: { polygon: Point[]; until: number } | null }
 }
@@ -64,7 +77,7 @@ export interface SubContext {
   focus: Readonly<Ref<FocusTarget>>
   triggerEl: ShallowRef<HTMLElement | null>
   panelEl: ShallowRef<HTMLElement | null>
-  setOpen: (open: boolean, focus?: FocusTarget) => void
+  setOpen: (open: boolean, focus?: FocusTarget, instant?: boolean) => void
 }
 export const subKey: InjectionKey<SubContext> = Symbol('beui-menu-sub')
 
@@ -84,11 +97,6 @@ export function useLevel(component: string) {
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), Math.max(min, max))
-}
-
-export function enabledItems(panel: HTMLElement | null) {
-  if (!panel) return []
-  return Array.from(panel.querySelectorAll<HTMLElement>(`[data-menu-item][data-level="${panel.dataset.level}"]:not([data-disabled])`))
 }
 
 export function insidePolygon(point: Point, polygon: Point[]) {
@@ -178,24 +186,5 @@ export function useMenuLayout(anchor: () => HTMLElement | null, panelEl: Shallow
     window.removeEventListener('resize', update)
   })
   return { layout, update }
-}
-
-/** Escape or a pointerdown outside closes the menu (`useDismiss`, pass-through). `ignore` returns true for targets that count as inside. */
-export function useMenuDismiss(open: Readonly<Ref<boolean>>, onDismiss: () => void, ignore: (target: Element) => boolean) {
-  watch(open, (isOpen, _prev, cleanup) => {
-    if (!isOpen) return
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onDismiss() }
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Element | null
-      if (!target || ignore(target)) return
-      onDismiss()
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', onPointer, true)
-    cleanup(() => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onPointer, true)
-    })
-  }, { immediate: true })
 }
 

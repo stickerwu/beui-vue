@@ -13,9 +13,9 @@ const ratio = computed(() => total.value ? book.value.bidTotal / total.value : 0
 <template>
   <div class="balance" data-slot="order-book-balance">
     <div class="labels">
-      <span class="bid-text">{{ t('bids') }} {{ total ? `${(ratio * 100).toFixed(1)}%` : '—' }}</span>
+      <span class="bid-text">{{ t('bids') }} {{ total ? `${(ratio * 100).toFixed(1)}%` : '–' }}</span>
       <span class="muted">{{ t('visibleDepth') }}</span>
-      <span class="ask-text">{{ t('asks') }} {{ total ? `${((1 - ratio) * 100).toFixed(1)}%` : '—' }}</span>
+      <span class="ask-text">{{ t('asks') }} {{ total ? `${((1 - ratio) * 100).toFixed(1)}%` : '–' }}</span>
     </div>
     <div class="track" aria-hidden="true"><motion.div tabindex="-1" class="meter" :initial="false" :animate="{ transform: `scaleX(${ratio})` }" :transition="reduce ? { duration: 0 } : panelSpring" /></div>
   </div>
@@ -23,7 +23,7 @@ const ratio = computed(() => total.value ? book.value.bidTotal / total.value : 0
 
 <style scoped>
 .balance { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--beui-border); }
-.labels { display: flex; justify-content: space-between; font-size: 10px; }
+.labels { display: flex; justify-content: space-between; font-size: 11px; }
 .bid-text { color: var(--ob-bid); }
 .ask-text { color: var(--ob-ask); }
 .muted { color: var(--beui-muted-foreground); }

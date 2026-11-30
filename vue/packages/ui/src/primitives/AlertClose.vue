@@ -34,7 +34,7 @@ function activate(event: MouseEvent) {
 <style scoped>
 .be-alert-close {
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem;
-  margin: -.375rem; padding: 0; border: 0; border-radius: .5rem; background: transparent;
+  margin: -.375rem; padding: 0; border: 0; border-radius: 9999px; background: transparent;
   color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1);
 }
 .be-alert-close:focus-visible { outline: 2px solid var(--beui-ring); }

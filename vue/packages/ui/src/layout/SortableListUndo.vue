@@ -24,7 +24,7 @@ const unavailable = computed(() => props.disabled || context.disabled.value || !
 </template>
 
 <style>
-.be-sortable-list-undo { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1rem; padding: .25rem .5rem; border: 0; border-radius: .375rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.be-sortable-list-undo { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1rem; padding: .25rem .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
 .be-sortable-list-undo:hover { color: var(--beui-foreground); }
 .be-sortable-list-undo:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-sortable-list-undo:disabled { opacity: .4; }

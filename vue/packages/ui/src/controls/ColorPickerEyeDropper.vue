@@ -37,7 +37,7 @@ async function sample() {
 </template>
 
 <style>
-.be-picker-eye { display: inline-flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); color: var(--beui-muted-foreground); outline: none; cursor: pointer; transition: color .15s; }
+.be-picker-eye { display: inline-flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-muted-foreground); outline: none; cursor: pointer; transition: color .15s; }
 .be-picker-eye:hover { color: var(--beui-foreground); }
 .be-picker-eye:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-picker-eye:disabled { cursor: not-allowed; }

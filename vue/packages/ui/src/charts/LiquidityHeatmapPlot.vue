@@ -126,9 +126,9 @@ function keydown(event: KeyboardEvent, rowIndex: number, columnIndex: number) {
 .cell:focus-visible { z-index: 10; box-shadow: 0 0 0 2px var(--beui-foreground); }
 .fill { position: absolute; inset: 0; border-radius: 2px; pointer-events: none; }
 .ring { position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px #fff; pointer-events: none; }
-.y-axis { position: absolute; top: 0; bottom: 0; right: -72px; display: flex; flex-direction: column; justify-content: space-around; width: 64px; text-align: right; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.y-axis { position: absolute; top: 0; bottom: 0; right: -72px; display: flex; flex-direction: column; justify-content: space-around; width: 64px; text-align: right; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.x-axis { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 10px; line-height: 1.5; color: var(--beui-muted-foreground); }
+.x-axis { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
 .tip { display: flex; flex-direction: column; gap: 4px; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 12px; }
 .amount { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
 .muted { color: var(--beui-muted-foreground); }

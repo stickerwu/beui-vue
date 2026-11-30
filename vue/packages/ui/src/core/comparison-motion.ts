@@ -61,9 +61,10 @@ export function useComparisonMotion(frame: Ref<HTMLElement | null>, current: Rea
   })
   onMounted(() => {
     if (!frame.value) return
+    // The clip path is in the frame's own pixels, so read the layout size, which a scaled or zoomed ancestor does not change, not the on-screen box.
     function measure() {
-      const bounds = frame.value?.getBoundingClientRect()
-      if (bounds) { width.set(bounds.width); height.set(bounds.height) }
+      const target = frame.value
+      if (target) { width.set(target.offsetWidth); height.set(target.offsetHeight) }
     }
     measure()
     resize = new ResizeObserver(measure)

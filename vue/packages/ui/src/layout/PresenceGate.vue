@@ -1,6 +1,7 @@
 <script lang="ts">
 import { usePresence } from 'motion-v'
 import { Comment, defineComponent, getCurrentInstance, shallowRef } from 'vue'
+import { setLayerInert } from '../core/layer-inert'
 
 /**
  * Reads whether the subtree is leaving an `AnimatePresence` and hands it to the
@@ -35,14 +36,18 @@ export default defineComponent({
       onExit() {
         present.value = false
         const element = rootElement()
-        element?.setAttribute('inert', '')
-        if (element) element.style.pointerEvents = 'none'
+        if (element) {
+          setLayerInert(element, 'exit', true)
+          element.style.pointerEvents = 'none'
+        }
       },
       onEnter() {
         present.value = true
         const element = rootElement()
-        element?.removeAttribute('inert')
-        if (element) element.style.pointerEvents = ''
+        if (element) {
+          setLayerInert(element, 'exit', false)
+          element.style.pointerEvents = ''
+        }
       },
     })
     return () => {

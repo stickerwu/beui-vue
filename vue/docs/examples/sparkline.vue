@@ -56,7 +56,7 @@ const cards = computed(() => [
 .bar .muted { font-size: 14px; line-height: 20px; }
 .small { font-size: 12px; line-height: 16px; }
 .cards { display: grid; gap: 12px; }
-.card { min-width: 0; padding: 16px; border: 1px solid var(--beui-border); border-radius: 12px; background: var(--beui-card); }
+.card { min-width: 0; padding: 16px; border: 1px solid var(--beui-border); border-radius: 16px; background: var(--beui-card); }
 .card > * + * { margin-top: 12px; }
 .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .figure { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }

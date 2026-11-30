@@ -32,6 +32,6 @@ const smoothOffset = useTransform(smooth, progress => 1 - progress)
   <motion.div v-else aria-hidden="true" class="progress-bar" :style="{ position: fixed ? 'fixed' : 'absolute', [position]: 0, height: `${height}px`, scaleX: value }" />
 </template>
 <style scoped>
-.progress-bar { z-index: 50; left: 0; right: 0; background: var(--beui-foreground); transform-origin: left; pointer-events: none; }
+.progress-bar { z-index: 50; left: 0; right: 0; background: var(--beui-primary); transform-origin: left; pointer-events: none; }
 .progress-circle { fill: none; stroke: currentColor; color: var(--beui-foreground); }
 </style>

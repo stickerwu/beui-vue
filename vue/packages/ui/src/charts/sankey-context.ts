@@ -62,7 +62,9 @@ export function useSankeyModel(props: SankeyChartProps, emit: SankeyChartEmit) {
     const link = links.value.find(item => item.id === requested.value)
     return link ? { type: 'link', link } : null
   })
-  watch(active, current => { if (props.activeId === undefined && local.value !== null && !current) local.value = null })
+  // Resolved by id like upstream's `useInspection`: a node or link that left the data clears (also an initial id that never
+  // matched), so one that comes back cannot revive it.
+  watch(active, current => { if (props.activeId === undefined && local.value !== null && !current) local.value = null }, { immediate: true })
   function setActive(id: string | null) {
     if (requested.value === id) return
     if (props.activeId === undefined) local.value = id

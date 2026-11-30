@@ -187,4 +187,6 @@ usePresence({
 .drp-portal-shadow { filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.14)); }
 .drp-surface { box-sizing: border-box; border: 1px solid var(--beui-border); background: var(--beui-background); color: var(--beui-foreground); outline: none; }
 .drp-surface:focus-visible { box-shadow: inset 0 0 0 2px var(--beui-ring); }
+/* On phones, fade the full calendar in so the clip cannot hide controls or cut their tap targets while the panel is visible. */
+@media (width < 40rem) { .drp-surface { clip-path: none !important; } }
 </style>

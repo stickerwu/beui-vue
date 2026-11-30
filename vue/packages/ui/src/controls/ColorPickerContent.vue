@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, provide, shallowRef, useSlots, watch, ty
 import { flattenSlot } from '../core/flatten-slot'
 import { easeOut, layoutSpring } from '../core/motion'
 import { useReducedMotion } from '../core/reduced-motion'
-import { useDismiss } from './popover/pop-helpers'
+import { useDismiss } from '../core/dismiss'
 import ColorPickerArea from './ColorPickerArea.vue'
 import { colorPickerMorphKey, useColorPickerContext } from './color-picker-context'
 
@@ -50,7 +50,7 @@ function entries(): Entry[] {
   })
 }
 
-useDismiss(context.open, () => { context.open.value = false }, target => Boolean(panel.value?.contains(target) || context.triggerEl.value?.contains(target)))
+useDismiss(context.open, () => { context.open.value = false }, panel, { ignore: target => Boolean(context.triggerEl.value?.contains(target)) })
 // Keep the panel on screen horizontally, before motion measures the area.
 function keepOnScreen() {
   const element = panel.value
@@ -69,9 +69,17 @@ onMounted(() => { mountedOnce = true })
 watch(context.open, (next, previous) => {
   if (!mountedOnce) return
   if (next) {
+    // A close and a reopen in one call stack never re-render: Vue sees `open`
+    // true before and after, so the panel the close just made inert stays in
+    // place. Release it now, and again once the render has settled on the
+    // element that is actually showing, before focusing into it.
+    if (panel.value) panel.value.inert = false
     nextTick(() => {
+      const element = panel.value
+      if (!context.open.value || !element) return
+      element.inert = false
       keepOnScreen()
-      panel.value?.querySelector<HTMLElement>('[role="slider"]:not([aria-disabled]), input:not(:disabled), button:not(:disabled)')?.focus({ preventScroll: true })
+      element.querySelector<HTMLElement>('[role="slider"]:not([aria-disabled]), input:not(:disabled), button:not(:disabled)')?.focus({ preventScroll: true })
     })
     return
   }

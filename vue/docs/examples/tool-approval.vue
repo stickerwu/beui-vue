@@ -29,7 +29,7 @@ onBeforeUnmount(clear)
 </template>
 <style scoped>
 .demo { position: relative; width: 100%; max-width: 32rem; height: 360px; }
-.replay { position: absolute; bottom: 0; left: 0; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.5rem; border: 0; border-radius: 0.375rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; cursor: pointer; outline: none; transition: color 0.15s, background-color 0.15s; }
+.replay { position: absolute; bottom: 0; left: 0; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; cursor: pointer; outline: none; transition: color 0.15s, background-color 0.15s; }
 .replay:hover { background: var(--beui-muted); color: var(--beui-foreground); }
 .replay:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 </style>

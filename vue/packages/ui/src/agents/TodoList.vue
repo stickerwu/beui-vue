@@ -12,17 +12,16 @@ import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, useId, useTemplateRef, watch } from 'vue'
 import { easeOut, layoutSpring, swapSpring } from '../core/motion'
-import { useOpenState } from '../primitives/state'
 import AgentIcon from './AgentIcon.vue'
-import AgentReveal from './AgentReveal.vue'
 import AgentRollText from './AgentRollText.vue'
+import ClipResizeFrame from './ClipResizeFrame.vue'
 import './agent-tokens.css'
 import type { Labels } from './shared'
+import { useStatusOpen } from './use-status-open'
 
 const props = withDefaults(defineProps<{ items: TodoItem[], title?: string, open?: boolean, defaultOpen?: boolean, collapseOnComplete?: boolean, maxHeight?: number, labels?: Labels }>(), { open: undefined, defaultOpen: true, collapseOnComplete: true, maxHeight: 248 })
 const emit = defineEmits<{ 'update:open': [value: boolean], openChange: [value: boolean] }>()
 const reduce = useReducedMotion()
-const { open, setOpen } = useOpenState(() => props.open, props.defaultOpen, next => { emit('update:open', next); emit('openChange', next) })
 const uid = useId()
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const format = (value: number) => new Intl.NumberFormat('en').format(value)
@@ -35,9 +34,19 @@ const spinning = (item: TodoItem) => (item.status ?? 'pending') === 'in-progress
 const statusTransition = (item: TodoItem) => spinning(item) ? { rotate: { duration: 1.1, repeat: Infinity, ease: 'linear' } } : reduce.value ? { duration: 0 } : layoutSpring
 const sweep = computed(() => reduce.value ? { duration: 0 } : { duration: 0.24, ease: easeOut })
 
-watch(allComplete, (next, previous) => {
-  if (previous && !next) setOpen(true)
-  if (!previous && next && props.collapseOnComplete) setOpen(false)
+// Reopens when finished work gets a new item; folds once everything is done, if asked to, including
+// a list that mounts already complete.
+const { open, setOpen } = useStatusOpen({
+  status: () => allComplete.value,
+  initialStatus: false,
+  open: () => props.open,
+  defaultOpen: props.defaultOpen,
+  onOpenChange: next => { emit('update:open', next); emit('openChange', next) },
+  decide: (wasComplete, isComplete) => {
+    if (wasComplete && !isComplete) return true
+    if (!wasComplete && isComplete && props.collapseOnComplete) return false
+    return undefined
+  },
 })
 
 let frame = 0
@@ -53,7 +62,7 @@ watch(() => [props.items.length, reduce.value] as const, ([count]) => {
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 <template>
-  <section class="be-ag be-td" :aria-label="t('label')">
+  <ClipResizeFrame class="be-ag be-td" role="region" :aria-label="t('label')">
     <button :id="`${uid}-trigger`" type="button" class="be-td-trigger" :aria-expanded="open" :aria-controls="`${uid}-content`" @click="setOpen(!open)">
       <span aria-hidden="true" class="be-td-headicon">
         <AnimatePresence :initial="false" mode="popLayout">
@@ -71,7 +80,9 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       </span>
       <motion.span aria-hidden="true" class="be-td-chevron" :animate="{ rotate: open ? 180 : 0 }" :transition="reduce ? { duration: 0 } : swapSpring"><AgentIcon name="ChevronDown" :size="14" /></motion.span>
     </button>
-    <AgentReveal :id="`${uid}-content`" role="region" :aria-labelledby="`${uid}-trigger`" :open="open">
+    <!-- The list leaves the layout at once when folding (popLayout) and fades under the rising edge; opening, it fades in as the edge drops. -->
+    <AnimatePresence :initial="false" mode="popLayout">
+    <motion.div v-if="open" key="list" :id="`${uid}-content`" role="region" :aria-labelledby="`${uid}-trigger`" class="be-td-panel" :initial="{ opacity: 0 }" :animate="{ opacity: 1, transition: { duration: 0.2, ease: easeOut } }" :exit="{ opacity: 0, transition: { duration: 0.14, ease: easeOut } }">
       <div ref="viewport" class="be-td-viewport be-ag-hide-scroll" :style="{ maxHeight: `${maxHeight}px` }">
         <ol v-if="items.length" aria-live="polite" class="be-td-items">
           <AnimatePresence :initial="false" mode="popLayout">
@@ -90,11 +101,14 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         </ol>
         <p v-else class="be-td-empty">{{ t('empty') }}</p>
       </div>
-    </AgentReveal>
-  </section>
+    </motion.div>
+    </AnimatePresence>
+  </ClipResizeFrame>
 </template>
 <style scoped>
-.be-td { box-sizing: border-box; width: 100%; overflow: hidden; border: 1px solid color-mix(in srgb, var(--beui-border) 70%, transparent); border-radius: 1rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--beui-foreground); }
+/* The frame (ClipResizeFrame) draws the card's border and background; its bottom edge glides as the list folds or opens. */
+.be-td { box-sizing: border-box; width: 100%; font-size: 0.875rem; line-height: 1.25rem; color: var(--beui-foreground); }
+.be-td-panel { width: 100%; }
 .be-td-trigger { display: flex; box-sizing: border-box; height: 2.75rem; width: 100%; align-items: center; gap: 0.625rem; padding: 0 0.875rem; border: 0; border-radius: 1rem; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; outline: none; }
 .be-td-trigger:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-td-headicon { position: relative; display: grid; flex: none; width: 1.5rem; height: 1.5rem; place-items: center; }

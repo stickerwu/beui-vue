@@ -113,7 +113,7 @@ const barOpacity = (item: VolumeProfileRow) => item.isPoc || item.inValueArea ||
 .y-axis { position: relative; flex: none; text-align: right; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .spacer { display: block; visibility: hidden; }
 .tick { position: absolute; right: 0; transform: translateY(-50%); }
-@media (max-width: 639px) { .y-axis, .x-axis { font-size: 10px; } }
+@media (max-width: 639px) { .y-axis, .x-axis { font-size: 11px; } }
 .plot { position: relative; flex: 1; min-width: 0; border-radius: 2px; }
 .plot:has(:focus-visible) { outline: 2px solid var(--beui-ring); outline-offset: 4px; }
 .layers { position: absolute; inset: 0; pointer-events: none; }
@@ -122,7 +122,7 @@ const barOpacity = (item: VolumeProfileRow) => item.isPoc || item.inValueArea ||
 .bar { width: 100%; height: 100%; border-radius: 0 2px 2px 0; }
 .sheen { position: absolute; inset: 0; background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
 .poc-line { position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed; }
-.poc-badge { position: absolute; right: 0; transform: translateY(-50%); padding: 2px 6px; border-radius: 4px; background: var(--beui-background); color: var(--beui-foreground); font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 10px; line-height: 1.5; font-weight: 500; }
+.poc-badge { position: absolute; right: 0; transform: translateY(-50%); padding: 1px 6px; border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 11px; line-height: 1; font-weight: 500; }
 .inspector { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; writing-mode: vertical-lr; direction: rtl; touch-action: pan-x; }
 .x-axis { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--beui-font-mono, var(--font-mono, ui-monospace, monospace)); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 </style>

@@ -6,8 +6,11 @@ import { motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import { pressSpring } from '../core/motion'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
 import AgentCodeLine from './AgentCodeLine.vue'
 import AgentIcon from './AgentIcon.vue'
+import AgentRollText from './AgentRollText.vue'
+import IconSwap from './IconSwap.vue'
 import './agent-tokens.css'
 import { useCopy, type Labels } from './shared'
 
@@ -41,8 +44,13 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       <AgentIcon name="FileCode2" :size="14" class="be-cb-file" />
       <span v-if="filename || $slots.filename" class="be-cb-name"><slot name="filename">{{ filename }}</slot></span>
       <span class="be-cb-lang">{{ language }}</span>
-      <span class="be-cb-status" :data-streaming="streaming"><AgentIcon v-if="streaming" name="LoaderCircle" :size="12" :class="{ 'be-ag-spin': !reduce }" /><AgentIcon v-else name="Check" :size="12" />{{ streaming ? t('writing') : t('ready') }}</span>
-      <motion.button v-if="copyable || onCopy" type="button" class="be-cb-copy" :aria-label="copied ? t('copied') : t('copy')" :title="copied ? t('copied') : t('copy')" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="copy(code, onCopy)"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></motion.button>
+      <span class="be-cb-status" :data-streaming="streaming">
+        <IconSwap :id="streaming ? 'writing' : 'ready'"><AgentIcon v-if="streaming" name="LoaderCircle" :size="12" :class="{ 'be-ag-spin': !reduce }" /><AgentIcon v-else name="Check" :size="12" /></IconSwap>
+        <AgentRollText :value="status">{{ streaming ? t('writing') : t('ready') }}</AgentRollText>
+      </span>
+      <Tooltip v-if="copyable || onCopy" :content="copied ? t('copied') : t('copy')" side="top">
+        <motion.button type="button" class="be-cb-copy" :aria-label="copied ? t('copied') : t('copy')" :while-press="reduce ? undefined : { scale: 0.95 }" :transition="pressSpring" @click="copy(code, onCopy)"><IconSwap :id="copied ? 'copied' : 'copy'"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></IconSwap></motion.button>
+      </Tooltip>
     </div>
     <div ref="viewport" class="be-cb-body be-ag-hide-scroll" :role="streaming ? 'log' : undefined" :aria-live="streaming ? 'polite' : undefined" :style="{ maxHeight: `${maxHeight}px` }">
       <pre class="be-cb-pre"><code><span v-for="(line, index) in lines" :key="index" class="be-cb-line" :data-numbers="showLineNumbers" :data-highlight="highlighted.has(index + 1) || undefined"><span v-if="showLineNumbers" class="be-cb-num">{{ index + 1 }}</span><AgentCodeLine :code="line" :language="language" class="be-cb-code" :data-wrap="wrap || undefined" /></span></code></pre>
@@ -54,8 +62,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 .be-cb-head { display: flex; height: 2.5rem; align-items: center; gap: 0.625rem; padding-inline: 0.75rem; }
 .be-cb-file { color: color-mix(in srgb, var(--beui-muted-foreground) 70%, transparent); }
 .be-cb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; line-height: 1rem; color: color-mix(in srgb, var(--beui-foreground) 80%, transparent); }
-.be-cb-lang { font-size: 10px; line-height: calc(1.25 / .875); font-weight: 500; letter-spacing: 0.025em; text-transform: uppercase; color: color-mix(in srgb, var(--beui-muted-foreground) 55%, transparent); }
-.be-cb-status { margin-inline-start: auto; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; font-size: 10px; line-height: calc(1.25 / .875); font-weight: 500; color: var(--ag-green); }
+.be-cb-lang { font-size: 11px; line-height: calc(1.25 / .875); font-weight: 500; letter-spacing: 0.025em; text-transform: uppercase; color: color-mix(in srgb, var(--beui-muted-foreground) 55%, transparent); }
+.be-cb-status { margin-inline-start: auto; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; font-size: 11px; line-height: calc(1.25 / .875); font-weight: 500; color: var(--ag-green); }
 .be-cb-status[data-streaming=true] { color: var(--ag-blue); }
 .be-cb-copy { display: grid; flex: none; width: 1.75rem; height: 1.75rem; place-items: center; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color 0.15s, background-color 0.15s; }
 .be-cb-copy:hover { background: color-mix(in srgb, var(--beui-background) 70%, transparent); color: var(--beui-foreground); }
@@ -65,7 +73,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 .be-cb-pre code { font: inherit; }
 .be-cb-line { display: grid; min-height: 1.25rem; grid-template-columns: minmax(0, 1fr); }
 .be-cb-line[data-numbers=true] { grid-template-columns: 2.75rem minmax(0, 1fr); }
-.be-cb-line[data-highlight] { background: oklch(62.3% 0.214 259.815 / 0.07); }
+/* Tint plus a 2px edge, like changed lines in File Diff: a tint alone melts into the panel. */
+.be-cb-line[data-highlight] { background: color-mix(in srgb, var(--ag-blue-500) 10%, transparent); box-shadow: inset 2px 0 0 var(--ag-blue-500); }
 .be-cb-num { user-select: none; padding-right: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--beui-muted-foreground) 35%, transparent); }
 .be-cb-code { padding-right: 1rem; padding-left: 1rem; white-space: pre; }
 .be-cb-line[data-numbers=true] .be-cb-code { padding-left: 0.25rem; }

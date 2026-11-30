@@ -1,25 +1,7 @@
-<script lang="ts">
-// Several viewers can be open at once (a gallery opened from inside a dialog),
-// so sibling inertness and the body scroll lock are reference-counted across
-// instances, exactly like the React `useModalScope`. Module scope keeps the
-// counts shared between every mounted lightbox.
-const inertOwners = new Map<HTMLElement, { count: number; previous: boolean }>()
-let scrollOwners = 0
-let previousOverflow = ''
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not(:disabled)',
-  "input:not(:disabled):not([type='hidden'])",
-  'select:not(:disabled)',
-  'textarea:not(:disabled)',
-  "[tabindex]:not([tabindex='-1'])",
-].join(',')
-</script>
-
 <script setup lang="ts">
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion-v'
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useModalScope } from '../core/modal-scope'
 import { easeOut, layoutSpring } from '../core/motion'
 import ImageViewerCaption from './ImageViewerCaption.vue'
 import ImageViewerClose from './ImageViewerClose.vue'
@@ -106,102 +88,17 @@ function applyGate(present: boolean) {
 }
 
 // --- Modal scope ----------------------------------------------------------
-// A portal root owns sibling inertness, the scroll lock, the focus trap and
-// focus restore until its open state ends. Mirrors `useModalScope`.
-let scopeCleanup: (() => void) | undefined
-
+// The portal root owns sibling inertness, the scroll lock, the focus trap and
+// focus restore until its open state ends (`useModalScope`). Several viewers
+// can be open at once, and the shared layer stack keeps them in order.
 function panelElement() {
   return portal.value?.querySelector<HTMLElement>('[role="dialog"]') ?? null
 }
+const depth = useModalScope(() => mounted.value && open.value, portal, panelElement, close)
 
-function startScope() {
-  if (scopeCleanup) return
-  const root = portal.value
-  const panel = panelElement()
-  if (!root || !panel) return
-  const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  const siblings = Array.from(document.body.children).filter(
-    (element): element is HTMLElement => element instanceof HTMLElement && element !== root,
-  )
-  for (const element of siblings) {
-    const owner = inertOwners.get(element) ?? { count: 0, previous: element.inert }
-    owner.count += 1
-    inertOwners.set(element, owner)
-    element.inert = true
-  }
-  if (scrollOwners++ === 0) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-  }
-  const focusables = () => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-    .filter(element => element.tabIndex >= 0 && !element.closest('[inert]'))
-  const focusFirst = () => (focusables()[0] ?? panel).focus({ preventScroll: true })
-  focusFirst()
-  const onFocus = (event: FocusEvent) => {
-    if (event.target instanceof Node && !root.contains(event.target)) focusFirst()
-  }
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      close()
-    }
-    if (event.key !== 'Tab') return
-    const elements = focusables()
-    const first = elements[0]
-    const last = elements[elements.length - 1]
-    if (!first || !last) {
-      event.preventDefault()
-      panel.focus()
-    } else if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
-  document.addEventListener('focusin', onFocus)
-  document.addEventListener('keydown', onKey)
-  scopeCleanup = () => {
-    document.removeEventListener('focusin', onFocus)
-    document.removeEventListener('keydown', onKey)
-    for (const element of siblings) {
-      const owner = inertOwners.get(element)
-      if (owner && --owner.count === 0) {
-        element.inert = owner.previous
-        inertOwners.delete(element)
-      }
-    }
-    if (--scrollOwners === 0) document.body.style.overflow = previousOverflow
-    if (returnFocus?.isConnected && !returnFocus.closest('[inert]')) returnFocus.focus({ preventScroll: true })
-  }
-}
-
-function stopScope() {
-  scopeCleanup?.()
-  scopeCleanup = undefined
-}
-
-watch(open, isOpen => {
-  if (isOpen) {
-    applyGate(true)
-    startScope()
-    return
-  }
-  applyGate(false)
-  stopScope()
-}, { flush: 'post' })
-watch(mounted, isMounted => {
-  if (isMounted && open.value) {
-    applyGate(true)
-    startScope()
-  }
-}, { flush: 'post' })
-onBeforeUnmount(() => {
-  clearTimeout(settleTimer)
-  stopScope()
-})
+watch(open, isOpen => applyGate(isOpen), { flush: 'post' })
+watch(mounted, isMounted => { if (isMounted && open.value) applyGate(true) }, { flush: 'post' })
+onBeforeUnmount(() => clearTimeout(settleTimer))
 
 // --- Frame presentation ---------------------------------------------------
 // The frame keeps its shared-layout identity and stays mounted; only the image
@@ -391,14 +288,11 @@ function toggleZoom() {
   else animate(scale, zoom.value ? 2 : 1, layoutSpring)
 }
 
-// The first session opens while the panel is still hidden from focus order in
-// the same commit; make sure the trap is installed once it is laid out.
-watch(mounted, () => { void nextTick(() => { if (open.value && !scopeCleanup) startScope() }) })
 </script>
 
 <template>
     <Teleport v-if="mounted" to="body">
-      <div ref="portal" class="be-lightbox-portal">
+      <div ref="portal" class="be-lightbox-portal" :style="{ '--be-viewer-base': 100 + 2 * depth }">
         <AnimatePresence>
           <div v-if="image" key="viewer" class="be-lightbox-viewer">
             <motion.button
@@ -507,14 +401,14 @@ watch(mounted, () => { void nextTick(() => { if (open.value && !scopeCleanup) st
 </template>
 
 <style>
-.be-lightbox-backdrop { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / .9); cursor: default; }
-.be-lightbox-stage { pointer-events: none; position: fixed; inset: .75rem; z-index: 101; }
+.be-lightbox-backdrop { position: fixed; inset: 0; z-index: var(--be-viewer-base); width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / .9); cursor: default; }
+.be-lightbox-stage { pointer-events: none; position: fixed; inset: .75rem; z-index: calc(var(--be-viewer-base) + 1); }
 @media (min-width: 640px) { .be-lightbox-stage { inset: 1.5rem; } }
 .be-lightbox-panel { box-sizing: border-box; display: flex; height: 100%; flex-direction: column; outline: none; pointer-events: auto; color: #fff; }
 .be-lightbox-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-bottom: .75rem; }
 .be-lightbox-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; }
 .be-lightbox-frame { position: relative; display: flex; min-height: 0; flex: 1 1 0%; align-items: center; justify-content: center; }
-.be-lightbox-bounds { display: flex; height: 100%; width: 100%; align-items: center; justify-content: center; overflow: hidden; border-radius: .5rem; }
+.be-lightbox-bounds { display: flex; height: 100%; width: 100%; align-items: center; justify-content: center; overflow: hidden; border-radius: 1rem; }
 .be-lightbox-image-box { position: relative; display: flex; max-height: 100%; max-width: 100%; align-items: center; justify-content: center; }
 .be-lightbox-image-clip { position: absolute; inset: 0; }
 .be-lightbox-image-clip:not([data-zoom]) { overflow: hidden; }

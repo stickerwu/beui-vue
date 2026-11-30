@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { easeOut } from '../core/motion'
+import { elementOf } from '../core/focusable'
+import { useFocusTrap } from '../core/focus-trap'
+import { useScrollLock } from '../core/scroll-lock'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
 import { useCenterMorphModal } from './center-morph-context'
-import { elementOf } from './overlay-kit'
 import PresenceGate from './PresenceGate.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -17,6 +20,7 @@ const { ariaLabel, ariaDescribedBy, dismissible = true, showCloseButton = true, 
   dismissible?: boolean
   /** Render the close control inside the panel's top-right corner. Default true. */
   showCloseButton?: boolean
+  /** Accessible name and tooltip for the close button. Default: "Close modal" */
   closeButtonLabel?: string
   /** Extra classes for the backdrop. */
   backdropClassName?: string
@@ -30,61 +34,20 @@ const mounted = shallowRef(false)
 const panel = useTemplateRef<unknown>('panel')
 onMounted(() => { mounted.value = true })
 
-const FOCUSABLE = ['a[href]', 'button:not([disabled])', 'input:not([disabled])', 'select:not([disabled])', 'textarea:not([disabled])', '[tabindex]:not([tabindex="-1"])'].join(',')
-function focusableElements(root: HTMLElement | null) {
-  if (!root) return []
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(element => element.tabIndex >= 0)
-}
-
 // Complex clip-path strings can snap when a spring resolves its final distance.
 // Keep the radius constant so the whole duration reads as surface unfolding,
 // rather than finishing early and spending its last frames rounding corners.
-const FOLDED = 'inset(48% 48% 48% 48% round 30px)'
-const OPEN = 'inset(0% 0% 0% 0% round 30px)'
+const FOLDED = 'inset(48% 48% 48% 48% round 16px)'
+const OPEN = 'inset(0% 0% 0% 0% round 16px)'
 const UNFOLD = { duration: 0.43, ease: [0.2, 0, 0.2, 1] } as const
+// Folding back is faster than unfolding: the user is done with it.
+const FOLD = { duration: 0.3, ease: [0.2, 0, 0.2, 1] } as const
 
-onMounted(() => {
-  watch([() => context.open.value, () => dismissible], ([isOpen], _, onCleanup) => {
-    if (!isOpen) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const focusFrame = requestAnimationFrame(() => {
-      const element = elementOf(panel.value)
-      ;(focusableElements(element)[0] ?? element)?.focus()
-    })
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && dismissible) {
-        event.preventDefault()
-        context.setOpen(false)
-        return
-      }
-      if (event.key !== 'Tab') return
-      const element = elementOf(panel.value)
-      const focusable = focusableElements(element)
-      if (focusable.length === 0) {
-        event.preventDefault()
-        element?.focus()
-        return
-      }
-      const first = focusable[0] as HTMLElement
-      const last = focusable[focusable.length - 1] as HTMLElement
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    onCleanup(() => {
-      cancelAnimationFrame(focusFrame)
-      window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
-      document.getElementById(context.triggerId)?.focus()
-    })
-  }, { immediate: true, flush: 'post' })
-})
+// Tab stays in the panel, Escape closes when dismissible, and focus returns to
+// the trigger that opened it.
+function close() { context.setOpen(false) }
+useFocusTrap(() => context.open.value, () => elementOf(panel.value), () => ({ onEscape: dismissible ? close : undefined }))
+useScrollLock(() => context.open.value)
 
 const name = computed(() => ariaLabel ?? context.label.value)
 const closeName = computed(() => closeButtonLabel ?? context.labels.value.close)
@@ -95,7 +58,9 @@ const closeName = computed(() => closeButtonLabel ?? context.labels.value.close)
     <AnimatePresence>
       <PresenceGate v-if="context.open.value" key="backdrop" v-slot="{ gate }">
         <motion.button type="button" class="be-cmm-backdrop" :class="backdropClassName ?? backdropClass" :aria-label="context.labels.value.dismiss" tabindex="-1" :disabled="!dismissible"
-          :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :exit="{ opacity: 0 }" :transition="{ duration: reduce ? 0.1 : 0.28, ease: easeOut }"
+          :initial="{ opacity: 0 }" :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0, transition: { duration: reduce ? 0.1 : 0.2, ease: easeOut } }"
+          :transition="{ duration: reduce ? 0.1 : 0.28, ease: easeOut }"
           :inert="gate.inert" :style="gate.style" @click="context.setOpen(false)" />
       </PresenceGate>
       <PresenceGate v-if="context.open.value" key="layer" v-slot="{ isPresent, gate }">
@@ -109,15 +74,18 @@ const closeName = computed(() => closeButtonLabel ?? context.labels.value.close)
             <motion.div ref="panel" :id="context.contentId" class="be-cmm-panel" :class="$attrs.class" role="dialog" aria-modal="true" :aria-label="name" :aria-describedby="ariaDescribedBy" tabindex="-1"
               :initial="reduce ? { opacity: 0, clipPath: OPEN } : { opacity: 1, clipPath: FOLDED }"
               :animate="{ opacity: 1, clipPath: OPEN }"
-              :exit="reduce ? { opacity: 0, clipPath: OPEN } : { opacity: 1, clipPath: FOLDED }"
+              :exit="reduce ? { opacity: 0, clipPath: OPEN } : { opacity: 1, clipPath: FOLDED, transition: FOLD }"
               :transition="reduce ? { duration: 0.14, ease: easeOut } : UNFOLD" :inert="gate.inert" :style="gate.style">
               <slot :close="() => context.setOpen(false)" />
-              <motion.button v-if="showCloseButton" type="button" class="be-cmm-close" :aria-label="closeName" @click="context.setOpen(false)"
-                :initial="reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }" :animate="{ opacity: 1, scale: 1 }"
-                :exit="{ opacity: 0, scale: reduce ? 1 : 0.88, transition: { duration: 0.1, ease: easeOut } }"
-                :transition="{ delay: reduce ? 0 : 0.16, duration: reduce ? 0.12 : 0.2, ease: easeOut }">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-              </motion.button>
+              <Tooltip v-if="showCloseButton" :content="closeName" side="left">
+                <motion.button type="button" class="be-cmm-close" :aria-label="closeName" @click="context.setOpen(false)"
+                  :initial="reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }" :animate="{ opacity: 1, scale: 1 }"
+                  :while-press="reduce ? undefined : { scale: 0.95 }"
+                  :exit="{ opacity: 0, scale: reduce ? 1 : 0.88, transition: { duration: 0.1, ease: easeOut } }"
+                  :transition="{ delay: reduce ? 0 : 0.16, duration: reduce ? 0.12 : 0.2, ease: easeOut }">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                </motion.button>
+              </Tooltip>
             </motion.div>
           </div>
         </div>
@@ -130,7 +98,7 @@ const closeName = computed(() => closeButtonLabel ?? context.labels.value.close)
 .be-cmm-backdrop { pointer-events: auto; position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; padding: 0; border: 0; cursor: default; background: color-mix(in srgb, var(--beui-background) 10%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .be-cmm-layer { pointer-events: none; position: fixed; inset: 1rem; z-index: 100; display: flex; align-items: center; justify-content: center; overflow-y: auto; filter: drop-shadow(0 25px 25px rgb(0 0 0 / .15)); }
 .be-cmm-inner { display: flex; width: 100%; flex-direction: column; align-items: center; padding: 2rem 0; }
-.be-cmm-panel { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 26rem; transform-origin: center; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 30px; background: var(--beui-background); color: var(--beui-foreground); outline: none; will-change: clip-path; }
+.be-cmm-panel { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 26rem; transform-origin: center; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1rem; background: var(--beui-background); color: var(--beui-foreground); outline: none; will-change: clip-path; }
 .be-cmm-close { position: absolute; top: 1rem; right: 1rem; display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); color: var(--beui-muted-foreground); cursor: pointer; transition: background-color .15s, color .15s; }
 .be-cmm-close:hover { background: color-mix(in srgb, var(--beui-foreground) 8%, transparent); color: var(--beui-foreground); }
 .be-cmm-close:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 0; }

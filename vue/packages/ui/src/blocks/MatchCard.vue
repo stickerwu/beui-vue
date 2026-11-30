@@ -139,8 +139,8 @@ function src(side: TournamentSide) {
   border-radius: 50%;
   background: color-mix(in srgb, var(--beui-foreground) 10%, transparent);
   color: var(--beui-foreground);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1;
 }
 .be-match-shield { width: 1.25rem; height: 1.25rem; color: color-mix(in srgb, var(--beui-muted-foreground) 50%, transparent); }

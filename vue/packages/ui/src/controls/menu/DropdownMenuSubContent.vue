@@ -15,7 +15,7 @@ if (!sub) throw new Error('DropdownMenuSubContent must be used within <DropdownM
 function keyHook(event: KeyboardEvent) {
   if (event.key !== 'ArrowLeft') return false
   event.preventDefault()
-  sub!.setOpen(false)
+  sub!.setOpen(false, 'none', true)
   sub!.triggerEl.value?.focus({ preventScroll: true })
   return true
 }
@@ -24,11 +24,11 @@ function bind(node: unknown) { sub!.panelEl.value = (node as { $el?: HTMLElement
 
 <template>
   <Teleport to="body">
-    <AnimatePresence>
+    <AnimatePresence :custom="level.subInstant.value">
       <MenuPanel
         v-if="sub.open.value" key="panel" v-bind="$attrs" :ref="bind" :id="sub.contentId" :anchor="sub.triggerEl.value" side="right" align="start"
-        :side-offset="sideOffset" :focus="sub.focus.value" :labelled-by="sub.id" :key-hook="keyHook"
-        @close="root.setOpen(false)" @pointer-enter="level.grace.current = null"
+        :side-offset="sideOffset" :focus="sub.focus.value" :instant="level.subInstant.value" :labelled-by="sub.id" :key-hook="keyHook"
+        @close="root.setOpen(false, 'first', true)" @pointer-enter="level.grace.current = null"
       ><slot /></MenuPanel>
     </AnimatePresence>
   </Teleport>

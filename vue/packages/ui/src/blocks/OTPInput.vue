@@ -2,7 +2,7 @@
 import { AnimatePresence, animate, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
-import { easeOut } from '../core/motion'
+import { easeOut, pressSpring } from '../core/motion'
 import { formatMessage, otpInputMessages } from './messages'
 
 export type OTPStatus = 'idle' | 'error' | 'success'
@@ -212,7 +212,7 @@ const digitTransition = computed(() => reduce.value ? { duration: 0 } : { durati
         <motion.span
           v-if="showSuccess" aria-hidden="true" class="be-otp-check"
           :initial="reduce ? { opacity: 0 } : { scale: 0.6, opacity: 0 }" :animate="reduce ? { opacity: 1 } : { scale: 1, opacity: 1 }" :exit="reduce ? { opacity: 0 } : { scale: 0.6, opacity: 0 }"
-          :transition="reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 28 }"
+          :transition="reduce ? { duration: 0 } : pressSpring"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <title>{{ t.verified }}</title>
@@ -235,7 +235,7 @@ const digitTransition = computed(() => reduce.value ? { duration: 0 } : { durati
 .be-otp-input { position: absolute; inset: 0; z-index: 20; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; caret-color: transparent; opacity: 0; outline: none; cursor: text; }
 .be-otp-input:disabled { cursor: not-allowed; }
 .be-otp-slots { display: flex; align-items: center; gap: .5rem; }
-.be-otp-slot { position: relative; display: grid; box-sizing: border-box; place-items: center; width: 3rem; height: 3.5rem; overflow: hidden; border: 1px solid var(--beui-border); border-radius: .75rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s, border-color .2s, background-color .2s; }
+.be-otp-slot { position: relative; display: grid; box-sizing: border-box; place-items: center; width: 3rem; height: 3.5rem; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 9999px; font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s, border-color .2s, background-color .2s; }
 .be-otp-slot.is-filled { border-color: color-mix(in srgb, var(--beui-foreground) 11%, transparent); color: var(--beui-foreground); }
 .be-otp-slot.is-success { border-color: oklch(69.6% .17 162.48 / .6); color: var(--beui-foreground); }
 .be-otp-slot.is-error { border-color: color-mix(in srgb, var(--beui-destructive) 60%, transparent); color: var(--beui-foreground); }

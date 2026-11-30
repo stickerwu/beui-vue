@@ -191,8 +191,8 @@ const attrs = (target: number, disabled = false) => (props.getHref && !disabled 
   .be-pagination-page:hover { background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
 }
 .be-pagination-arrow:disabled { pointer-events: none; opacity: 0.4; }
-.be-pagination-current { font-weight: 500; color: var(--beui-background); }
-.be-pagination-pill { position: absolute; inset: 0; border-radius: 9999px; background: var(--beui-foreground); }
+.be-pagination-current { font-weight: 500; color: var(--beui-primary-foreground); }
+.be-pagination-pill { position: absolute; inset: 0; border-radius: 9999px; background: var(--beui-primary); }
 .be-pagination-number { position: relative; }
 .be-pagination-icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 .be-pagination-dots { transition: opacity 150ms ease-out, transform 150ms ease-out; }

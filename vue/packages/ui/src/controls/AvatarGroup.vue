@@ -27,7 +27,7 @@ import Tooltip from './tooltip/Tooltip.vue'
 import TooltipProvider from './tooltip/TooltipProvider.vue'
 
 const SIZES = {
-  sm: { text: '10px', px: 28 },
+  sm: { text: '11px', px: 28 },
   md: { text: '.75rem', px: 36 },
   lg: { text: '.875rem', px: 44 },
 } as const
@@ -158,7 +158,7 @@ function enter(index: number, event: PointerEvent) {
 .be-avatar-slot { margin: 0; }
 .be-avatar-part { display: block; border-radius: 9999px; }
 .be-avatar-count {
-  border: 0; padding: 0; background: var(--beui-foreground); color: var(--beui-background);
+  border: 0; padding: 0; background: var(--beui-muted); color: var(--beui-foreground);
   font-family: inherit; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .be-avatar-count { outline: none; }

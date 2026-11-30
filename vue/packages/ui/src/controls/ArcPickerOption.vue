@@ -111,9 +111,9 @@ function onClick(event: MouseEvent) {
 <style scoped>
 .be-arc-option {
   position: absolute;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.75rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: 9999px;
   background: transparent;
   color: var(--beui-muted-foreground);
   font: inherit;

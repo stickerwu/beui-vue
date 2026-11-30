@@ -10,10 +10,6 @@ import { DRP_KEY, parse } from './drp-core'
 const ctx = inject(DRP_KEY)
 if (!ctx) throw new Error('DateRangePickerGrid must be used within DateRangePicker')
 
-const weekdayLong = computed(() => Array.from({ length: 7 }, (_, index) =>
-  new Intl.DateTimeFormat(ctx.locale.value, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 4 + index))))
-const weekdayShort = computed(() => Array.from({ length: 7 }, (_, index) =>
-  new Intl.DateTimeFormat(ctx.locale.value, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 4 + index))))
 const slideKey = computed(() => (ctx.view.value === 'days' ? ctx.month.value : `${ctx.view.value}-${ctx.view.value === 'years' ? ctx.yearPage.value : ctx.year.value}`))
 const slideCustom = computed(() => ({ direction: ctx.direction.value, reduce: ctx.reduce.value }))
 const choiceLabel = computed(() => (ctx.view.value === 'months'
@@ -108,7 +104,7 @@ function pickChoice(id: string) {
             >
               <thead>
                 <tr>
-                  <th v-for="(day, index) in weekdayLong" :key="day" scope="col" :abbr="day" class="drp-weekday">{{ weekdayShort[index] }}</th>
+                  <th v-for="day in ctx.formats.value.weekdays" :key="day.long" scope="col" :abbr="day.long" class="drp-weekday">{{ day.short }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -170,13 +166,13 @@ function pickChoice(id: string) {
 .drp-cell-start { border-top-left-radius: 9999px; border-bottom-left-radius: 9999px; }
 .drp-cell-end { border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; }
 /* Range scrubbing follows immediately: independent cell fades leave stale highlights behind a moving pointer. */
-.drp-range { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: color-mix(in srgb, var(--beui-foreground) 8%, transparent); opacity: 0; pointer-events: none; }
+.drp-range { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: color-mix(in srgb, var(--beui-primary) 10%, transparent); opacity: 0; pointer-events: none; }
 .drp-range-on { opacity: 1; }
 .drp-day { position: relative; display: flex; box-sizing: border-box; width: 100%; max-width: 2rem; height: 2rem; align-items: center; justify-content: center; margin: 0 auto; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; line-height: 1rem; font-variant-numeric: tabular-nums; cursor: pointer; outline: none; }
 .drp-day:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
 .drp-day:disabled { opacity: 0.3; cursor: default; }
-.drp-day-endpoint { background: var(--beui-foreground); color: var(--beui-background); font-weight: 500; }
+.drp-day-endpoint { background: var(--beui-primary); color: var(--beui-primary-foreground); font-weight: 500; }
 .drp-day-hover:hover { background: var(--beui-muted); }
-.drp-day-today { font-weight: 600; }
+.drp-day-today { font-weight: 500; }
 .drp-day-today::after { content: ''; position: absolute; bottom: 0.25rem; width: 3px; height: 3px; border-radius: 9999px; background: currentColor; }
 </style>

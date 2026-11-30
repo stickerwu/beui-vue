@@ -96,20 +96,20 @@ function startTimer() {
 .dot { width: .375rem; height: .375rem; border-radius: 9999px; background: var(--success); }
 :deep(.gap-3) { gap: .75rem; }
 :deep(.gap-4) { gap: 1rem; }
-.eyebrow { font-size: 10px; line-height: 1.42857; letter-spacing: .05em; text-transform: uppercase; opacity: .6; }
-.call-copy, .track { display: flex; flex-direction: column; }
-.call-name { font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
+.eyebrow { font-size: 11px; line-height: 1.42857; letter-spacing: .05em; text-transform: uppercase; opacity: .6; }
+.call-copy, .track { display: flex; flex-direction: column; white-space: nowrap; }
+.call-name { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .call-actions { display: flex; align-items: center; gap: .5rem; }
 .round { display: flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 9999px; color: #fff; cursor: pointer; }
 .decline { background: oklch(62% 0.22 25); }
 .accept { background: var(--success); }
 .round :deep(svg), .timer-icon :deep(svg), .art :deep(svg), .timer-icon { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .timer-icon { width: 1rem; height: 1rem; color: var(--warning); }
-.timer-value { font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
-.art { display: flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: .5rem; background: color-mix(in srgb, var(--beui-background) 15%, transparent); }
+.timer-value { font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.art { display: flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; border-radius: 9999px; background: color-mix(in srgb, var(--beui-background) 15%, transparent); }
 .track { text-align: left; }
-.track-name { font-size: .75rem; line-height: 1.25; font-weight: 600; }
-.track-artist { font-size: 10px; line-height: 1.42857; opacity: .6; }
+.track-name { font-size: .75rem; line-height: 1.25; font-weight: 500; }
+.track-artist { font-size: 11px; line-height: 1.42857; opacity: .6; }
 .bars { display: flex; height: 1rem; align-items: flex-end; gap: .125rem; }
 .bar { display: block; width: .125rem; height: 100%; transform-origin: bottom; border-radius: 9999px; background: var(--success); }
 </style>

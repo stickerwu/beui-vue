@@ -68,8 +68,10 @@ export function useReturnsCalendarModel(props: ReturnsCalendarProps, emit: Retur
   const pinned = computed(() => selection.value?.start ?? null)
   const spanEnd = computed(() => selection.value?.end ?? null)
   function setSelection(next: ReturnsCalendarSelection | null) {
+    // As upstream's controllable state: setting the value it already holds is not reported.
+    const current = props.selection === undefined ? internal.value : props.selection
     if (props.selection === undefined) internal.value = next
-    emit('update:selection', next); emit('selectionChange', next)
+    if (current !== next) { emit('update:selection', next); emit('selectionChange', next) }
   }
   const setHover = (cell: ReturnsCalendarCell | null) => { storedHover.value = cell }
   /** The grid element; `ReturnsCalendarGrid` registers it so the tooltip can find its cells. */

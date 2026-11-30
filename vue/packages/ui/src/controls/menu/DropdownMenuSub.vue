@@ -11,7 +11,7 @@ const panelEl = shallowRef<HTMLElement | null>(null)
 const open = computed(() => level.openSub.value === id && level.present.value)
 provide(subKey, {
   id, contentId, open, focus: level.subFocus, triggerEl, panelEl,
-  setOpen(next: boolean, focus: FocusTarget = 'none') { level.setOpenSub(next ? id : null, focus) },
+  setOpen(next: boolean, focus: FocusTarget = 'none', instant?: boolean) { level.setOpenSub(next ? id : null, focus, instant) },
 })
 </script>
 

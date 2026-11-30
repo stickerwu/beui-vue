@@ -24,8 +24,8 @@ const {paused = false, size = 'md', pressScale} = defineProps<{
 .label { position:relative; display:inline-flex; align-items:center; gap:.5rem; }
 @media (prefers-reduced-motion:no-preference) {
   .chrome:not([data-paused=true]) .rim { animation:beui-rim 8s cubic-bezier(.77,0,.175,1) infinite; }
-  .chrome:not([data-paused=true]) .reflection { transition:transform 2.4s cubic-bezier(.77,0,.175,1); }
-  .chrome:not([data-paused=true]):hover .reflection { transform:translateX(310%) skewX(-12deg); }
+  /* One quick sweep on hover. Leaving resets it instantly: both ends sit outside the button, so the jump is invisible and no reverse sweep plays. */
+  .chrome:not([data-paused=true]):hover .reflection { transform:translateX(310%) skewX(-12deg); transition:transform .9s cubic-bezier(.16,1,.3,1); }
 }
 @keyframes beui-rim { 50% { transform:translateX(13%); } }
 </style>

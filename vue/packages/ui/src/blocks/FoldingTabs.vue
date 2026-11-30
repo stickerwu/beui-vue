@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut } from '../core/motion'
 import { useValue } from '../agents/shared'
 import { expandableTabsMessages } from './messages'
@@ -99,19 +100,7 @@ const labelWidths = shallowRef<Record<string, number>>({})
 const labelNodes: Record<string, HTMLElement | null> = {}
 
 // Outside click / Escape closes it: an open panel behaves like an open menu.
-function outside(event: Event) {
-  if (event.target instanceof Node && root.value?.$el?.contains(event.target)) return
-  model.set(null)
-}
-function escape(event: KeyboardEvent) { if (event.key === 'Escape') model.set(null) }
-watch(activeId, id => {
-  if (typeof document === 'undefined') return
-  document.removeEventListener('pointerdown', outside)
-  document.removeEventListener('keydown', escape)
-  if (!id) return
-  document.addEventListener('pointerdown', outside)
-  document.addEventListener('keydown', escape)
-})
+useDismiss(() => Boolean(activeId.value), () => model.set(null), root)
 
 // Closed: one row of icon slots. Open: the measured content plus that row.
 const closedSize = computed<Size>(() => ({
@@ -183,8 +172,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   sizeObserver?.disconnect()
   labelObserver?.disconnect()
-  document.removeEventListener('pointerdown', outside)
-  document.removeEventListener('keydown', escape)
 })
 
 /* ---- interaction --------------------------------------------------------- */

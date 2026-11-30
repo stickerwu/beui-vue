@@ -104,14 +104,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PopoverMorph v-model:open="open" as-child :side="placement.side" :align="placement.align" :side-offset="6" :radius="10" content-class="be-crumb-panel">
+  <PopoverMorph v-model:open="open" as-child :side="placement.side" :align="placement.align" :side-offset="6" content-class="be-crumb-panel">
     <template #trigger>
       <button :ref="bindTrigger" type="button" class="be-crumb-ellipsis" :aria-label="label ?? t.showHidden"
         @pointerenter="enter" @pointerleave="leave" @keydown="triggerKeys">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></svg>
       </button>
     </template>
-    <ol :ref="bindOverflow" class="be-crumb-overflow" :style="{ width: `${placement.width - 14}px` }"
+    <ol :ref="bindOverflow" class="be-crumb-overflow" :style="{ width: `${placement.width - 18}px` }"
       @pointerenter="cancelClose" @pointerleave="leave" @click="panelClick">
       <slot />
     </ol>
@@ -119,15 +119,15 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-.be-crumb-ellipsis { display: inline-flex; box-sizing: border-box; width: 2rem; height: 2rem; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: .375rem; background: none; color: var(--beui-muted-foreground); cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1); }
+.be-crumb-ellipsis { display: inline-flex; box-sizing: border-box; width: 2rem; height: 2rem; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 9999px; background: none; color: var(--beui-muted-foreground); cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1); }
 .be-crumb-ellipsis:hover { background: color-mix(in oklab, var(--beui-muted) 60%, transparent); color: var(--beui-foreground); }
 .be-crumb-ellipsis:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .be-crumb-ellipsis svg { width: 1rem; height: 1rem; }
-.be-crumb-panel { padding: .375rem; }
+.be-crumb-panel { padding: .5rem; }
 .be-crumb-overflow { box-sizing: content-box; display: flex; flex-direction: column; gap: .125rem; max-height: 16rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .be-crumb-hidden { width: 100%; }
 .be-crumb-hidden > [data-breadcrumb-separator] { display: none; }
-.be-crumb-hidden :is(a, button) { box-sizing: border-box; display: flex; width: 100%; align-items: center; padding: .25rem .5rem; border: 0; border-radius: .375rem; background: none; color: var(--beui-muted-foreground); font: inherit; font-weight: 500; text-align: start; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.be-crumb-hidden :is(a, button) { box-sizing: border-box; display: flex; width: 100%; align-items: center; padding: .25rem .75rem; border: 0; border-radius: 9999px; background: none; color: var(--beui-muted-foreground); font: inherit; font-weight: 500; text-align: start; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
 .be-crumb-hidden :is(a, button):hover { background: color-mix(in oklab, var(--beui-muted) 60%, transparent); color: var(--beui-foreground); }
 .be-crumb-hidden :is(a, button):focus-visible { outline: 2px solid var(--beui-ring); outline-offset: -2px; }
 </style>

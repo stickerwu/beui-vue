@@ -157,8 +157,8 @@ const valueText = (index: number) => {
 .readout { flex: none; text-align: right; font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .value { display: block; font-family: var(--font-mono, ui-monospace, monospace); }
 .value :deep(.spark-ticker) { white-space: pre; }
-.caption { display: block; font-size: 10px; color: var(--beui-muted-foreground); }
-.delta { flex: none; border-radius: 6px; padding: 2px 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.caption { display: block; font-size: 11px; color: var(--beui-muted-foreground); }
+.delta { flex: none; border-radius: 9999px; padding: 2px 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .delta.good { background: rgb(16 185 129 / 10%); color: #059669; }
 .delta.bad { background: rgb(244 63 94 / 10%); color: #e11d48; }
 .delta.flat { background: var(--beui-muted); color: var(--beui-muted-foreground); }

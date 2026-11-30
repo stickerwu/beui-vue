@@ -56,7 +56,9 @@ const yearEnd = (y: number) => yearSpan.value ? y === yearSpan.value.lo || y ===
               <Transition name="ring">
                 <span v-if="cellState(y, c.m).on && !cellState(y, c.m).isEnd" class="ring" :style="{ borderColor: cellState(y, c.m).v >= 0 ? UP : DOWN }" />
               </Transition>
-              {{ Math.abs(cellState(y, c.m).v) >= 4 ? Math.round(cellState(y, c.m).v) : '' }}
+              <!-- 11px needs a cell of about 24px: the grid's fixed columns and gaps take 136px, so numbers show from a
+                   26.5rem grid. Narrower grids keep the colour; the value stays in the tooltip and label. -->
+              <span v-if="Math.abs(cellState(y, c.m).v) >= 4" class="num">{{ Math.round(cellState(y, c.m).v) }}</span>
             </motion.span>
           </motion.button>
         </span>
@@ -87,15 +89,17 @@ const yearEnd = (y: number) => yearSpan.value ? y === yearSpan.value.lo || y ===
 </template>
 
 <style scoped>
-.grid { position: relative; display: grid; grid-template-columns: 32px repeat(12, 1fr) 52px; gap: 4px; }
-.head { padding-bottom: 4px; text-align: center; font-size: 10px; line-height: 1.5; color: var(--beui-muted-foreground); transition: color .2s; }
+.grid { position: relative; container-type: inline-size; display: grid; grid-template-columns: 32px repeat(12, 1fr) 52px; gap: 4px; }
+.head { padding-bottom: 4px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); transition: color .2s; }
 .head.hot, .year-label.hot { color: var(--beui-foreground); }
-.year-label { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s; }
+.year-label { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); transition: color .2s; }
 .cell { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; transition: opacity .2s; }
 .total { position: relative; display: block; transition: opacity .2s; }
 .hit { position: absolute; inset: -2px; display: block; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; outline: none; cursor: pointer; }
 .hit:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 12%, transparent); }
-.face { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 4px; pointer-events: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
+.face { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 4px; pointer-events: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
+.num { display: none; }
+@container (min-width: 26.5rem) { .num { display: inline; } }
 .face.year { font-size: 11px; }
 .ring { position: absolute; inset: 0; border: 1.5px solid; border-radius: inherit; pointer-events: none; }
 .ring-enter-active, .ring-leave-active { transition: opacity .12s cubic-bezier(.16, 1, .3, 1); }

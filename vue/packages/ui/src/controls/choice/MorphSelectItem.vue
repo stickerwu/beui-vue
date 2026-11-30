@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { computed, inject, onBeforeUnmount, onMounted, onUpdated, useSlots } from 'vue'
+import MenuItemHighlight, { MENU_ITEM_CLASS } from '../menu/MenuItemHighlight.vue'
 import { morphActiveKey, morphRegistrarKey, plainText, useMorphSelectContext } from './select-context'
 
 defineOptions({ inheritAttrs: false })
@@ -16,11 +17,12 @@ const props = withDefaults(defineProps<{
 defineSlots<{ default?: () => unknown }>()
 
 const ctx = useMorphSelectContext('MorphSelectItem')
-const activeId = inject(morphActiveKey, undefined)
+const activeOption = inject(morphActiveKey, null)
 // The hidden copy only registers; no stray options outside the listbox.
 const registrarOnly = inject(morphRegistrarKey, false)
 const slots = useSlots()
 const selected = computed(() => ctx.value.value === props.value)
+const active = computed(() => activeOption?.activeId.value === props.value)
 
 // The label is read where the slot renders, so it stays reactive to the children; registration follows each
 // render, once the row is in the document.
@@ -41,25 +43,36 @@ function sync() {
 onMounted(sync)
 onUpdated(sync)
 onBeforeUnmount(() => { if (registered) ctx.unregister(registered.value) })
+
+// A resting pointer makes this the active option, so the highlight follows the mouse the same way it follows
+// the arrow keys.
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType !== 'touch' && !props.disabled && !active.value) activeOption?.setActive(props.value)
+}
+// Enter or Space on the option (`detail` 0) closes without the morph.
+function onClick(event: MouseEvent) {
+  ctx.select(props.value, event.detail === 0)
+}
 </script>
 
 <template>
-  <motion.li v-if="track()" role="none" :variants="ctx.reduce.value ? undefined : ITEM">
+  <motion.li v-if="track()" role="none" :variants="ctx.reduce.value || ctx.instant.value ? undefined : ITEM">
     <button
-      v-bind="$attrs" type="button" role="option" class="be-smorph-item" :aria-selected="selected" :disabled="disabled" :data-selected="selected || undefined"
-      :tabindex="activeId === value ? 0 : -1" :data-listbox-id="value" @click="ctx.select(value)"
+      v-bind="$attrs" type="button" role="option" :class="[MENU_ITEM_CLASS, 'be-smorph-item']" :aria-selected="selected" :disabled="disabled"
+      :data-selected="selected || undefined" :tabindex="active ? 0 : -1" :data-listbox-id="value" @pointermove="onPointerMove" @click="onClick"
     >
-      <slot />
+      <!-- One highlight for the whole list: it glides after the pointer and jumps after a key. The selected
+           option is marked by its check. -->
+      <MenuItemHighlight v-if="active && !disabled" :layout-id="`${ctx.listId}-highlight`" :reduce="ctx.reduce.value" :instant="!activeOption?.glide.value" />
+      <span class="be-smorph-item-body"><slot /></span>
       <svg v-if="selected" class="be-smorph-check" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
     </button>
   </motion.li>
 </template>
 
 <style scoped>
-.be-smorph-item { box-sizing: border-box; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; padding: .375rem .625rem; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; outline: none; cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1); }
-@media (hover: hover) { .be-smorph-item:hover { background: var(--beui-muted); color: var(--beui-foreground); } }
-.be-smorph-item:focus-visible { background: var(--beui-muted); }
-.be-smorph-item[data-selected] { background: var(--beui-muted); color: var(--beui-foreground); }
+.be-smorph-item { justify-content: space-between; gap: .5rem; color: var(--beui-foreground); cursor: pointer; }
 .be-smorph-item:disabled { pointer-events: none; opacity: .5; cursor: default; }
+.be-smorph-item-body { display: flex; min-width: 0; flex: 1 1 0%; align-items: center; gap: .5rem; }
 .be-smorph-check { flex: none; }
 </style>

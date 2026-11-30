@@ -2,7 +2,8 @@
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
-import { easeOut, pressSpring } from '../core/motion'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
+import { easeOut, layoutSpring, pressSpring } from '../core/motion'
 import { formatMessage, swapMessages } from './messages'
 import SwapField from './SwapField.vue'
 import SwapIcon from './SwapIcon.vue'
@@ -127,10 +128,12 @@ const dotTransition = { duration: 0.14, ease: easeOut } as const
       <SwapField side="from" :token="from" :chain="fromChain" :amount="amount" editable :quoting="false" :text="t" @amount="amount = $event" @open-picker="picking = 'from'" />
 
       <div class="be-swap-flip-row">
-        <motion.button type="button" class="be-swap-flip" :aria-label="t.reverse" :while-press="reduce ? undefined : { scale: 0.9 }"
-          :animate="reduce ? undefined : { rotate: flipRotation }" :transition="{ type: 'spring', stiffness: 380, damping: 26, mass: 0.6 }" @click="flip">
-          <SwapIcon name="arrow-down-up" />
-        </motion.button>
+        <Tooltip :content="t.reverse" side="right">
+          <motion.button type="button" class="be-swap-flip" :aria-label="t.reverse" :while-press="reduce ? undefined : { scale: 0.9 }"
+            :animate="reduce ? undefined : { rotate: flipRotation }" :transition="layoutSpring" @click="flip">
+            <SwapIcon name="arrow-down-up" />
+          </motion.button>
+        </Tooltip>
       </div>
 
       <SwapField side="to" :token="to" :chain="toChain" :amount="toAmount > 0 ? formatAmount(toAmount) : ''" :editable="false" :quoting="quoting" :text="t" @open-picker="picking = 'to'" />
@@ -201,7 +204,7 @@ const dotTransition = { duration: 0.14, ease: easeOut } as const
 .be-swap { position: relative; isolation: isolate; box-sizing: border-box; width: 100%; max-width: 420px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--beui-border) 20%, transparent); border-radius: 1.5rem; background: var(--beui-card); color: var(--beui-foreground); font-size: 1rem; line-height: 1.5; text-align: left; }
 .be-swap button { font-family: inherit; }
 .be-swap-header { display: flex; height: 3rem; align-items: center; justify-content: space-between; padding: 0 .75rem; border-bottom: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); }
-.be-swap-title { padding: 0 .5rem; font-size: .875rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -.025em; color: var(--beui-foreground); }
+.be-swap-title { padding: 0 .5rem; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -.025em; color: var(--beui-foreground); }
 .be-swap-settings { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; transition: transform .15s, background-color .15s, color .15s; }
 .be-swap-settings :deep(.be-swap-icon) { width: 1rem; height: 1rem; }
 .be-swap-settings:hover { background: color-mix(in srgb, var(--beui-muted) 60%, transparent); color: var(--beui-foreground); }
@@ -210,28 +213,28 @@ const dotTransition = { duration: 0.14, ease: easeOut } as const
 .be-swap-flip-row { position: relative; z-index: 1; display: flex; justify-content: center; margin-block: -1rem; }
 .be-swap-flip { display: inline-flex; box-sizing: border-box; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; margin: 0; padding: 0; border: 3px solid var(--beui-card); border-radius: 9999px; background: var(--beui-muted); color: var(--beui-foreground); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; }
 .be-swap-flip :deep(.be-swap-icon) { width: .875rem; height: .875rem; }
-.be-swap-quote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem 1rem; margin-top: .75rem; padding: .625rem .875rem; border: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); border-radius: .75rem; background: color-mix(in srgb, var(--beui-background) 40%, transparent); font-size: 11px; line-height: 1.5; }
+.be-swap-quote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem 1rem; margin-top: .75rem; padding: .625rem .875rem; border: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--beui-background) 40%, transparent); font-size: 11px; line-height: 1.5; }
 .be-swap-quote-label { color: var(--beui-muted-foreground); }
 .be-swap-quote-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
 .be-swap-quote-value.is-plain { font-variant-numeric: normal; }
 .be-swap-quote-spinner { display: inline-block; width: .75rem; height: .75rem; margin-left: auto; vertical-align: baseline; color: var(--beui-muted-foreground); animation: be-swap-spin 1s linear infinite; }
-.be-swap-dest { margin-top: .25rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); border-radius: .75rem; background: color-mix(in srgb, var(--beui-background) 40%, transparent); }
-.be-swap-dest-toggle { display: flex; box-sizing: border-box; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; padding: .625rem .875rem; border: 0; background: transparent; color: var(--beui-muted-foreground); font-size: 12px; line-height: 1.5; text-align: left; cursor: pointer; transition: color .15s; }
+.be-swap-dest { margin-top: .25rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--beui-background) 40%, transparent); }
+.be-swap-dest-toggle { display: flex; box-sizing: border-box; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; padding: .625rem .875rem; border: 0; background: transparent; color: var(--beui-muted-foreground); font-size: .75rem; line-height: 1rem; text-align: left; cursor: pointer; transition: color .15s; }
 .be-swap-dest-toggle:hover { color: var(--beui-foreground); }
 .be-swap-dest-title { display: flex; align-items: center; gap: .5rem; }
 .be-swap-dest-title :deep(.be-swap-icon), .be-swap-dest-chevron :deep(.be-swap-icon) { width: .875rem; height: .875rem; }
 .be-swap-dest-chevron { display: inline-flex; }
 .be-swap-dest-panel { overflow: hidden; }
 .be-swap-dest-inner { padding: .625rem .875rem .75rem; border-top: 1px solid color-mix(in srgb, var(--beui-border) 50%, transparent); }
-.be-swap-dest-box { display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem; border: 1px solid var(--beui-border); border-radius: .5rem; transition: border-color .15s; }
+.be-swap-dest-box { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid var(--beui-border); border-radius: 9999px; transition: border-color .15s; }
 .be-swap-dest-box.is-invalid { border-color: color-mix(in srgb, var(--beui-destructive) 40%, transparent); }
-.be-swap-dest-input { min-width: 0; flex: 1 1 0%; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--beui-foreground); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.be-swap-dest-input { min-width: 0; flex: 1 1 0%; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--beui-foreground); font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: .75rem; line-height: 1rem; }
 .be-swap-dest-input::placeholder { color: color-mix(in srgb, var(--beui-muted-foreground) 60%, transparent); opacity: 1; }
 .be-swap-dest-check { display: inline-flex; flex: none; color: var(--beui-primary); }
 .be-swap-dest-clear { display: inline-flex; flex: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; transition: color .15s; }
 .be-swap-dest-clear:hover { color: var(--beui-foreground); }
 .be-swap-dest-check :deep(.be-swap-icon), .be-swap-dest-clear :deep(.be-swap-icon) { width: .875rem; height: .875rem; }
-.be-swap-action { display: inline-flex; box-sizing: border-box; width: 100%; height: 3rem; align-items: center; justify-content: center; margin: .75rem 0 0; padding: 0; border: 0; border-radius: 1rem; background: var(--beui-primary); color: var(--beui-primary-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 600; cursor: pointer; transition: background-color .15s, color .15s; }
+.be-swap-action { display: inline-flex; box-sizing: border-box; width: 100%; height: 3rem; align-items: center; justify-content: center; margin: .75rem 0 0; padding: 0; border: 0; border-radius: 9999px; background: var(--beui-primary); color: var(--beui-primary-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s; }
 .be-swap-action:hover:not(:disabled) { background: color-mix(in srgb, var(--beui-primary) 90%, transparent); }
 .be-swap-action:disabled { background: var(--beui-muted); color: var(--beui-muted-foreground); cursor: not-allowed; }
 .be-swap button:focus-visible, .be-swap-dest-toggle:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }

@@ -4,6 +4,7 @@ import { useReducedMotion } from '../core/reduced-motion'
 import { computed } from 'vue'
 import { easeOut, layoutSpring } from '../core/motion'
 import AgentIcon from './AgentIcon.vue'
+import IconSwap from './IconSwap.vue'
 import { sourceUrl } from './shared'
 import type { ActivityItem, AgentActivityTranslate, AgentSearchResult } from './activity-types'
 
@@ -29,7 +30,7 @@ const toolIcon = computed(() => {
 })
 const traceIcon = computed(() => {
   const kind = props.item.type === 'trace' ? props.item.kind : ''
-  if (kind === 'thinking') return 'Sparkles' as const
+  if (kind === 'thinking') return 'Brain' as const
   if (kind === 'message') return 'MessageSquare' as const
   if (kind === 'write') return 'PencilLine' as const
   if (kind === 'run') return 'SquareTerminal' as const
@@ -41,13 +42,16 @@ const resultUrl = (result: AgentSearchResult) => sourceUrl(result.url)
 
 <template>
   <div v-if="item.type === 'step'" class="ar-step">
-    <span class="ar-glyph" aria-hidden="true">
-      <AgentIcon v-if="(item.status ?? 'complete') === 'complete'" name="Check" :size="16" :stroke-width="1.8" />
-      <span v-else-if="item.status === 'active'" class="ar-dot">
-        <motion.span class="ar-dot-halo" :animate="{ opacity: [0.35, 0.8, 0.35] }" :transition="{ duration: 1.5, repeat: Infinity }" />
-        <span class="ar-dot-core" />
-      </span>
-      <AgentIcon v-else name="Circle" :size="12" :stroke-width="1.5" />
+    <!-- The marker morphs as the step moves on: a finished step's dot blurs into its check rather than snapping. -->
+    <span class="ar-glyph ar-marker" aria-hidden="true">
+      <IconSwap :id="item.status ?? 'complete'">
+        <AgentIcon v-if="(item.status ?? 'complete') === 'complete'" name="Check" :size="16" :stroke-width="1.8" />
+        <span v-else-if="item.status === 'active'" class="ar-dot">
+          <motion.span class="ar-dot-halo" :animate="{ opacity: [0.35, 0.8, 0.35] }" :transition="{ duration: 1.5, ease: 'easeInOut', repeat: Infinity }" />
+          <span class="ar-dot-core" />
+        </span>
+        <AgentIcon v-else name="Circle" :size="12" :stroke-width="1.5" />
+      </IconSwap>
     </span>
     <span class="ar-step-label" :data-pending="item.status === 'pending' || undefined">{{ item.label }}</span>
     <span v-if="item.meta" class="ar-meta">{{ item.meta }}</span>
@@ -97,6 +101,7 @@ const resultUrl = (result: AgentSearchResult) => sourceUrl(result.url)
 .ar-step { display: flex; min-height: 1.75rem; align-items: flex-start; gap: .625rem; padding-block: .25rem; }
 .ar-glyph { display: grid; width: 1rem; height: 1rem; flex: none; place-items: center; color: color-mix(in oklab, var(--beui-muted-foreground) 70%, transparent); }
 .ar-step .ar-glyph { margin-top: .125rem; }
+.ar-marker { position: relative; }
 .ar-dot { position: relative; display: grid; width: .75rem; height: .75rem; place-items: center; }
 .ar-dot-halo { position: absolute; inset: 0; border-radius: 9999px; background: color-mix(in oklab, var(--beui-foreground) 10%, transparent); }
 .ar-dot-core { width: .375rem; height: .375rem; border-radius: 9999px; background: color-mix(in oklab, var(--beui-foreground) 60%, transparent); }
@@ -109,6 +114,7 @@ const resultUrl = (result: AgentSearchResult) => sourceUrl(result.url)
 .ar-query :deep(svg) { flex: none; }
 .ar-results { display: grid; gap: .125rem; padding-left: 1rem; }
 .ar-result { display: flex; min-height: 1.75rem; align-items: center; gap: .5rem; padding-block: .25rem; text-align: left; text-decoration: none; color: inherit; outline: none; transition: color .15s, background-color .15s; }
+a.ar-result:hover { background: color-mix(in oklab, var(--beui-foreground) 4%, transparent); }
 a.ar-result:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .ar-result-icon { display: grid; width: 1.25rem; height: 1.25rem; flex: none; place-items: center; color: var(--beui-muted-foreground); }
 .ar-result-title { min-width: 0; font-weight: 500; color: color-mix(in oklab, var(--beui-foreground) 90%, transparent); }
@@ -117,7 +123,7 @@ a.ar-result:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .ar-tool { display: flex; min-height: 2rem; min-width: 0; align-items: center; gap: .625rem; padding-block: .125rem; line-height: 1.25rem; }
 .ar-trace { display: grid; min-height: 2rem; grid-template-columns: 1rem auto minmax(0, 1fr); align-items: center; gap: .625rem; padding-block: .125rem; }
 .ar-strong { flex: none; font-weight: 500; color: color-mix(in oklab, var(--beui-foreground) 90%, transparent); }
-.ar-code { min-width: 0; border-radius: .5rem; background: color-mix(in oklab, var(--beui-muted) 80%, transparent); padding: .25rem .625rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: color-mix(in oklab, var(--beui-muted-foreground) 70%, transparent); }
+.ar-code { min-width: 0; border-radius: 9999px; background: color-mix(in oklab, var(--beui-muted) 80%, transparent); padding: .25rem .625rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; line-height: 1rem; color: color-mix(in oklab, var(--beui-muted-foreground) 70%, transparent); }
 .ar-diff { display: flex; flex: none; align-items: center; gap: .5rem; font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .ar-add { color: oklch(69.6% .17 162.48); }
 .ar-del { color: oklch(64.5% .246 16.439); }

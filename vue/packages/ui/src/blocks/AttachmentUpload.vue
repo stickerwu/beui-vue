@@ -4,7 +4,9 @@ import { useReducedMotion } from '../core/reduced-motion'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useValue } from '../agents/shared'
 import FloatingPanel from '../controls/FloatingPanel.vue'
+import { useFocusTrap } from '../core/focus-trap'
 import { easeOut, layoutSpring, pressSpring } from '../core/motion'
+import { useScrollLock } from '../core/scroll-lock'
 import { attachmentUploadMessages, formatMessage, type AttachmentUploadMessages } from './messages'
 import {
   UploadGlyph,
@@ -79,9 +81,7 @@ const t = computed(() => ({ ...attachmentUploadMessages, ...props.labels }))
 const locale = computed(() => props.locale)
 const inputId = useId()
 const input = useTemplateRef<HTMLInputElement>('input')
-// `motion.button` renders a component, so its template ref is the instance and
-// `$el` is the DOM node focus has to reach.
-const previewClose = useTemplateRef<{ $el?: HTMLButtonElement }>('previewClose')
+const previewPanel = useTemplateRef<unknown>('previewPanel')
 const instance = getCurrentInstance()
 
 const dragDepth = shallowRef(0)
@@ -498,9 +498,6 @@ function onTipFocus(key: string, event: FocusEvent, text: string, image?: string
 /* Image preview                                                              */
 /* -------------------------------------------------------------------------- */
 
-let previewOverflow = ''
-let previewPreviousFocus: HTMLElement | null = null
-
 function openPreview(item: AttachmentUploadItem) {
   previewItem.value = item
   previewPresent.value = true
@@ -511,41 +508,19 @@ function closePreview() {
   previewPresent.value = false
 }
 
-function onPreviewKeyDown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closePreview()
-  if (event.key === 'Tab') {
-    event.preventDefault()
-    previewClose.value?.$el?.focus()
-  }
-}
-
-function releasePreviewFocus() {
-  document.removeEventListener('keydown', onPreviewKeyDown)
-  document.body.style.overflow = previewOverflow
-  previewPreviousFocus?.focus()
-  previewPreviousFocus = null
-}
-
-watch(
-  previewItem,
-  item => {
-    if (item) {
-      previewPreviousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-      previewOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      document.addEventListener('keydown', onPreviewKeyDown)
-      // The dialog mounts in this commit; focus lands on the close control.
-      nextTick(() => previewClose.value?.$el?.focus())
-    } else {
-      releasePreviewFocus()
-    }
-  },
-  { flush: 'post' },
-)
+// The close button is the only stop, so Tab stays on it; Escape closes and
+// focus returns to the thumbnail that opened the preview.
+useFocusTrap(() => Boolean(previewItem.value), previewPanel, { onEscape: closePreview })
+useScrollLock(() => Boolean(previewItem.value))
 
 // AnimatePresence keeps a leaving element's last vnode as it was, so the gate it
 // rendered with is stale. React's exiting dialog re-renders through
 // `useIsPresent` and turns inert; do the same to the retained node.
+// The retained roots of every upload on the page share one selector, so each
+// instance patches only the roots it rendered: a close here must not inert a
+// second upload's open preview, and an open must not revive its leaving one.
+const previewRoots = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-be-upload-preview]')].filter(root => root.dataset.beUploadPreview === inputId)
 watch(
   previewPresent,
   present => {
@@ -553,7 +528,7 @@ watch(
       // Re-entered mid-exit: the gate comes back with it, so clear the patch the
       // close path wrote onto the retained nodes.
       nextTick(() => {
-        for (const root of document.querySelectorAll<HTMLElement>('[data-be-upload-preview]')) {
+        for (const root of previewRoots()) {
           root.removeAttribute('inert')
           for (const layer of root.querySelectorAll<HTMLElement>('[data-be-gated]')) layer.style.pointerEvents = 'auto'
         }
@@ -561,9 +536,9 @@ watch(
       return
     }
     nextTick(() => {
-      // Patch every retained preview root: one may still be leaving from an
+      // Patch every retained preview root of this upload: one may still be leaving from an
       // earlier cycle while the just-closed one is queued behind it.
-      for (const root of document.querySelectorAll<HTMLElement>('[data-be-upload-preview]')) {
+      for (const root of previewRoots()) {
         root.setAttribute('inert', '')
         for (const layer of root.querySelectorAll<HTMLElement>('[data-be-gated]')) layer.style.pointerEvents = 'none'
       }
@@ -580,7 +555,6 @@ watch(items, next => {
 onBeforeUnmount(() => {
   clearTimeout(tipTimer)
   clearTimeout(tipExitTimer)
-  if (previewItem.value) releasePreviewFocus()
 })
 
 </script>
@@ -878,7 +852,7 @@ onBeforeUnmount(() => {
             v-if="previewItem && previewSource"
             key="attachment-preview"
             class="be-attach-preview"
-            data-be-upload-preview
+            :data-be-upload-preview="inputId"
             :inert="previewPresent ? undefined : true">
             <motion.button
               type="button"
@@ -895,6 +869,8 @@ onBeforeUnmount(() => {
 
             <div class="be-attach-preview-stage">
               <motion.div
+                ref="previewPanel"
+                tabindex="-1"
                 role="dialog"
                 aria-modal="true"
                 :aria-label="formatMessage(t.previewOf, { name: previewItem.name })"
@@ -912,7 +888,6 @@ onBeforeUnmount(() => {
                   class="be-attach-preview-image"
                   :transition="{ layout: layoutSpring }" />
                 <motion.button
-                  ref="previewClose"
                   type="button"
                   :aria-label="t.closePreview"
                   class="be-attach-preview-close"

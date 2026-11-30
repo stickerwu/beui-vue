@@ -65,9 +65,9 @@ const transitionFor = (distance: number) => (reduce.value ? { duration: 0 } : { 
 .be-wave:active { cursor: grabbing; }
 .be-wave-disabled { pointer-events: none; opacity: .5; }
 .be-wave-bar { display: block; height: 3.5rem; flex: 1 1 0%; transform-origin: center; border-radius: 999px; }
-.be-wave-filled { background: var(--beui-foreground); }
+.be-wave-filled { background: var(--beui-primary); }
 /* /45 keeps the unfilled track above the 3:1 non-text contrast floor in both themes. */
 .be-wave-muted { background: color-mix(in srgb, var(--beui-foreground) 45%, transparent); }
-.be-wave-button { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: .75rem; background: none; outline: none; touch-action: none; }
+.be-wave-button { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: none; outline: none; touch-action: none; }
 .be-wave-button:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--beui-foreground) 30%, transparent); }
 </style>

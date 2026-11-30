@@ -41,5 +41,5 @@ provide(centerMorphModalKey, {
 </template>
 
 <style scoped>
-.be-cmm-trigger { display: inline-flex; box-sizing: border-box; height: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--beui-foreground); color: var(--beui-background); font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; cursor: pointer; }
+.be-cmm-trigger { display: inline-flex; box-sizing: border-box; height: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--beui-primary); color: var(--beui-primary-foreground); font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; cursor: pointer; }
 </style>

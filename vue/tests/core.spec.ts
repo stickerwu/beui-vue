@@ -82,15 +82,72 @@ test('comparison supports keyboard, accessible value text, pointer and reduced m
   await expect(slider).toHaveAttribute('aria-valuetext', '75% before')
 })
 
-test('toast changes in place and persistent items dismiss independently', async ({ page }) => {
+/** The toast island: one labelled region that shows the newest toast and opens into the full list. */
+function toastIsland(page: Page) {
+  return page.getByRole('region', { name: 'Notifications' })
+}
+
+test('toast island changes in place, opens on hover and dismisses rows independently', async ({ page }) => {
   await openDemo(page, 'animated-toast-stack')
-  const list = page.getByRole('list', { name: 'Notifications' })
-  await page.getByRole('button', { name: 'Title only' }).click()
-  await page.getByRole('button', { name: 'Promise' }).click()
-  await expect(list.getByText('Publishing component')).toBeVisible()
-  await expect(list.getByText('Publish complete')).toBeVisible()
-  await expect(list.getByRole('listitem')).toHaveCount(2)
-  await list.getByRole('listitem').filter({ hasText: 'Saved' }).getByRole('button', { name: 'Dismiss toast' }).click()
-  await expect(list.getByText('Saved')).toHaveCount(0)
-  await expect(list.getByText('Publish complete')).toHaveCount(0, { timeout: 8000 })
+  const island = toastIsland(page)
+  await page.getByRole('button', { name: 'Title only', exact: true }).click()
+  await expect(island.getByText('Saved')).toBeVisible()
+  await page.getByRole('button', { name: 'Promise', exact: true }).click()
+  await expect(island.getByText('Publishing component')).toBeVisible()
+  // Closed, the island shows only the newest toast and counts the one behind it.
+  await expect(island.getByRole('listitem')).toHaveCount(1)
+  await expect(island).toContainText('1 more')
+  await expect(island.getByText('Publish complete')).toBeVisible()
+  // One island shows one toast at a time, so a hidden live region announces each.
+  await expect(page.locator('[aria-live="polite"]')).toContainText('Publish complete. Toast updated in-place from loading to success.')
+  await island.hover()
+  await expect(island.getByRole('listitem')).toHaveCount(2)
+  await island.getByRole('listitem').filter({ hasText: 'Saved' }).getByRole('button', { name: 'Dismiss toast' }).click()
+  await expect(island.getByText('Saved')).toHaveCount(0)
+  // Leaving closes the list and lets the held countdown run out.
+  await page.mouse.move(0, 0)
+  await expect(island).toHaveCount(0, { timeout: 8000 })
+})
+
+test('toast island holds countdowns while focused and works from the keyboard', async ({ page }) => {
+  await openDemo(page, 'animated-toast-stack')
+  const island = toastIsland(page)
+  await page.getByRole('button', { name: 'Success', exact: true }).click()
+  await page.getByRole('button', { name: 'Error', exact: true }).click()
+  await expect(island.getByText('Snapshot failed')).toBeVisible()
+  // Focus opens the list and holds both 3.6s countdowns.
+  await island.focus()
+  await expect(island.getByRole('listitem')).toHaveCount(2)
+  await page.keyboard.press('Tab')
+  await expect(island.getByRole('button', { name: 'Dismiss toast' }).first()).toBeFocused()
+  await page.waitForTimeout(4200)
+  await expect(island.getByRole('listitem')).toHaveCount(2)
+  // Closing a row from the keyboard leaves focus on the island, which stays open.
+  await page.keyboard.press('Enter')
+  await expect(island.getByRole('listitem')).toHaveCount(1)
+  await expect(island).toBeFocused()
+  // Escape closes it and the countdown resumes.
+  await page.keyboard.press('Escape')
+  await expect(island).not.toBeFocused()
+  await expect(island).toHaveCount(0, { timeout: 6000 })
+})
+
+test('toast rows swipe away, with reduced motion too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openDemo(page, 'animated-toast-stack')
+  const island = toastIsland(page)
+  await page.getByRole('button', { name: 'Title only', exact: true }).click()
+  await page.getByRole('button', { name: 'Promise', exact: true }).click()
+  await expect(island.getByText('Publishing component')).toBeVisible()
+  await island.hover()
+  const row = island.getByRole('listitem').filter({ hasText: 'Saved' })
+  await expect(island.getByRole('listitem')).toHaveCount(2)
+  const box = await row.boundingBox()
+  if (!box) throw new Error('Expected a visible toast row')
+  await page.mouse.move(box.x + 40, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 160, box.y + box.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await expect(island.getByText('Saved')).toHaveCount(0)
+  await expect(island.getByRole('listitem')).toHaveCount(1)
 })

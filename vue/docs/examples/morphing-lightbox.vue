@@ -44,7 +44,7 @@ const photographs = [
 <style scoped>
 .gallery { width: 100%; max-width: 36rem; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
-.eyebrow { margin: 0 0 .25rem; font-size: 10px; line-height: 1.5; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; color: var(--beui-muted-foreground); }
+.eyebrow { margin: 0 0 .25rem; font-size: 11px; line-height: 1.5; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; color: var(--beui-muted-foreground); }
 .title { margin: 0; padding: 0; border: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -.025em; color: var(--beui-foreground); }
 .count { font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }

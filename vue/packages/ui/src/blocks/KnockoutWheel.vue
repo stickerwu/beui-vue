@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { motion, useInView } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, reactive, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, reactive, shallowRef, useId, useTemplateRef } from 'vue'
 import FloatingPanel from '../controls/FloatingPanel.vue'
+import { useDismiss } from '../core/dismiss'
 import { useMountedMedia } from '../core/mounted-media'
 import { panelSpring } from '../core/motion'
 import {
@@ -395,57 +396,7 @@ function unpin() {
 /** True when the target is a flag inside this wheel. */
 const onFlag = (target: Element) => Boolean(stage.value?.contains(target) && target.closest('button'))
 
-// What every currently open dismiss scope counts as inside itself, so a stray
-// gesture from behind another overlay is not answered twice.
-const openScopes = new Set<(target: Element) => boolean>()
-
-function consumeActivation(source: Event) {
-  const swallow = (event: MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-    release()
-  }
-  const restart = (event: Event) => {
-    if (event !== source) release()
-  }
-  const release = () => {
-    window.removeEventListener('click', swallow, true)
-    window.removeEventListener('pointerdown', restart, true)
-    window.removeEventListener('pointercancel', restart, true)
-    window.removeEventListener('keydown', release, true)
-  }
-  window.addEventListener('click', swallow, true)
-  window.addEventListener('pointerdown', restart, true)
-  window.addEventListener('pointercancel', restart, true)
-  window.addEventListener('keydown', release, true)
-}
-
-let detachDismiss: (() => void) | undefined
-
-watch(() => pinned.value !== null, pinnedOpen => {
-  detachDismiss?.()
-  detachDismiss = undefined
-  if (!pinnedOpen) return
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') unpin()
-  }
-  const onPointer = (event: PointerEvent) => {
-    const target = event.target as Element | null
-    if (!target || onFlag(target)) return
-    let claimed = false
-    for (const scope of openScopes) if (scope !== onFlag && scope(target)) claimed = true
-    if (!claimed) consumeActivation(event)
-    unpin()
-  }
-  openScopes.add(onFlag)
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer, true)
-  detachDismiss = () => {
-    openScopes.delete(onFlag)
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('pointerdown', onPointer, true)
-  }
-}, { immediate: true })
+useDismiss(() => pinned.value !== null, unpin, null, { behavior: 'consume', ignore: onFlag })
 
 // Round · teams · score for a decided match; a rim node is just a team. A slot
 // whose team isn't known yet reads TBD, matching the shield drawn in its place.
@@ -852,7 +803,7 @@ function flagBlur(event: FocusEvent) {
 
 .be-wheel-link { stroke: var(--beui-border-strong, color-mix(in srgb, var(--beui-foreground) 12%, transparent)); }
 .be-wheel-disc { fill: var(--beui-card); }
-.be-wheel-initials { fill: var(--beui-muted-foreground); font-weight: 600; }
+.be-wheel-initials { fill: var(--beui-muted-foreground); font-weight: 500; }
 .be-wheel-ring { stroke: var(--beui-border); }
 .be-wheel-ring-lit { stroke: var(--beui-foreground); }
 .be-wheel-trophy { fill: var(--beui-warning, oklch(78% 0.18 75)); }
@@ -882,10 +833,10 @@ function flagBlur(event: FocusEvent) {
   width: max-content;
   max-width: min(18rem, 80vw);
   margin: 0;
-  padding: .25rem .625rem;
+  padding: .25rem .75rem;
   pointer-events: none;
   border: 1px solid var(--beui-border);
-  border-radius: .5rem;
+  border-radius: 1rem;
   background: var(--beui-background);
   color: var(--beui-foreground);
   font-size: .75rem;
@@ -903,20 +854,21 @@ function flagBlur(event: FocusEvent) {
 </style>
 
 <style>
-/* The label is teleported to the body, so its chrome has to be global. */
-.be-wheel-tip {
+/* The label is teleported to the body, so its chrome has to be global. The repeated class outranks FloatingPanel's own scoped surface. */
+.be-wheel-tip.be-wheel-tip.be-wheel-tip {
   max-width: min(20rem, calc(100vw - 16px));
-  padding: .25rem .625rem;
+  padding: .25rem .75rem;
   border: 1px solid var(--beui-border);
-  border-radius: .5rem;
+  border-radius: 9999px;
   background: var(--beui-background);
   color: var(--beui-foreground);
   font-size: .75rem;
+  line-height: 1rem;
   font-weight: 500;
   white-space: normal;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: break-word;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16);
 }
 </style>

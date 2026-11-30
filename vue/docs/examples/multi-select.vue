@@ -41,7 +41,7 @@ const GROUPS = [
 .ms-dot[data-tone=design] { color: oklch(64.5% .246 16.439); }
 .ms-dot[data-tone=engineering] { color: oklch(68.5% .169 237.323); }
 .ms-dot[data-tone=product] { color: oklch(76.9% .188 70.08); }
-.ms-dot[data-tone=research] { color: oklch(60.6% .25 292.717); }
+.ms-dot[data-tone=research] { color: oklch(71.5% .143 215.221); }
 .ms-dot[data-tone=marketing] { color: oklch(69.6% .17 162.48); }
 .ms-dot[data-tone=operations] { color: oklch(55.4% .046 257.417); }
 </style>

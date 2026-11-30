@@ -73,3 +73,28 @@ test('pagination updates the visible page window', async ({ page }) => {
   await nav.getByRole('button', { name: 'Next page' }).click()
   await expect(nav.getByRole('button', { name: 'Page 7', exact: true })).toHaveAttribute('aria-current', 'page')
 })
+
+test('single-date picker selects one day, closes and clears', async ({ page }) => {
+  await openDemo(page, 'date-range-picker')
+  const demo = page.locator('.beui-demo[data-ready="true"]').first()
+  const trigger = demo.getByRole('button', { name: /^Choose a date: / })
+  await trigger.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('[role=gridcell][aria-selected=true]')).toHaveCount(1)
+  // Day 12 of the previous month is always before the demo's `max` of today.
+  await dialog.getByRole('button', { name: 'Previous month' }).click()
+  // The outgoing month stays mounted while it slides out.
+  await expect(dialog.getByRole('grid')).toHaveCount(1)
+  await dialog.getByRole('gridcell').getByRole('button', { name: / 12, \d{4}$/ }).click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAccessibleName(/^Choose a date: \w{3} 12, \d{4}$/)
+  await expect(demo.getByRole('status').filter({ hasText: /12, \d{4} selected\.$/ })).toHaveCount(1)
+  // Reopening starts at the picked day.
+  await trigger.press('Enter')
+  await expect(page.getByRole('dialog').getByRole('gridcell').getByRole('button', { name: / 12, \d{4}$/ })).toBeFocused()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear date' }).click()
+  await expect(demo.getByRole('status').filter({ hasText: 'Date cleared.' })).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toHaveAccessibleName('Choose a date: Select a date')
+})

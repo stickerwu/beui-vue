@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { computed, provide, shallowRef, useTemplateRef, watch } from 'vue'
-import { elementOf, useBodyLock } from '../overlay-kit'
+import { elementOf } from '../../core/focusable'
+import { useFocusTrap } from '../../core/focus-trap'
+import { useScrollLock } from '../../core/scroll-lock'
 import {
   animatedSidebarPanelKey,
-  FOCUSABLE_SELECTOR,
   PANEL_TRANSITION,
   REDUCED_TRANSITION,
   useAnimatedSidebar,
@@ -13,7 +14,7 @@ import {
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ label: string; side: SidebarSide }>()
-const { openMobile, reduce, setOpenMobile, t, triggerRef } = useAnimatedSidebar()
+const { openMobile, reduce, setOpenMobile, t } = useAnimatedSidebar()
 const panel = useTemplateRef<unknown>('panel')
 
 // The sheet is mounted for as long as the viewport is mobile, so it hides
@@ -27,44 +28,11 @@ watch(openMobile, isOpen => { if (isOpen) hidden.value = false }, { flush: 'sync
 
 provide(animatedSidebarPanelKey, { collapsed: computed(() => false), collapsible: computed(() => 'none' as const), side: computed(() => props.side) })
 
-useBodyLock(() => openMobile.value, 'fixed')
-watch(openMobile, (isOpen, _, onCleanup) => {
-  if (!isOpen) return
-  const frame = requestAnimationFrame(() => {
-    const element = elementOf(panel.value)
-    const first = element?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
-    ;(first ?? element)?.focus({ preventScroll: true })
-  })
-  onCleanup(() => {
-    cancelAnimationFrame(frame)
-    triggerRef.value?.focus({ preventScroll: true })
-  })
-}, { flush: 'post' })
+// A modal sheet: focus moves in, Tab stays inside, Escape closes, and focus
+// returns to the opener. The fixed body lock holds on iOS Safari too.
+useFocusTrap(() => openMobile.value, () => elementOf(panel.value), { onEscape: () => setOpenMobile(false) })
+useScrollLock(() => openMobile.value, { fixed: true })
 
-function keydown(event: KeyboardEvent) {
-  const element = elementOf(panel.value)
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    setOpenMobile(false)
-    return
-  }
-  if (event.key !== 'Tab') return
-  const focusable = element ? Array.from(element.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) : []
-  const first = focusable[0]
-  const last = focusable[focusable.length - 1]
-  if (!first || !last) {
-    event.preventDefault()
-    element?.focus()
-    return
-  }
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
-}
 function settled() {
   if (!openMobile.value) hidden.value = true
 }
@@ -90,7 +58,7 @@ function settled() {
         :initial="false"
         :animate="{ opacity: reduce ? (openMobile ? 1 : 0) : 1, x: reduce ? 0 : openMobile ? '0%' : side === 'left' ? '-100%' : '100%' }"
         :transition="reduce ? REDUCED_TRANSITION : PANEL_TRANSITION"
-        @animation-complete="settled" @keydown="keydown"
+        @animation-complete="settled"
       >
         <slot />
       </motion.div>
@@ -104,8 +72,12 @@ function settled() {
 @media (min-width: 768px) { .be-asb-mobile { display: none; } }
 .be-asb-scrim { position: fixed; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: rgb(0 0 0 / .4); pointer-events: none; cursor: default; }
 .be-asb-scrim-open { pointer-events: auto; }
+/* Upstream writes `w-(--sidebar-width-mobile)` with no fallback. The sheet is portaled to <body>, which
+   never receives the variable the provider sets on its wrapper, so the declaration is invalid at
+   computed-value time and the width is `auto`: the sheet shrinks to its content, capped by
+   `max-width`. A fallback here would give every sheet a fixed 18rem the original does not have. */
 .be-asb-sheet {
-  position: fixed; top: 0; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; width: var(--sidebar-width-mobile, 18rem); max-width: 88vw;
+  position: fixed; top: 0; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; width: var(--sidebar-width-mobile); max-width: 88vw;
   height: 100dvh; overflow: hidden; border-color: var(--beui-border); background: var(--beui-background); color: var(--beui-foreground);
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); outline: none; will-change: transform; pointer-events: none;
 }

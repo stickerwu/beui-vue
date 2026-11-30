@@ -47,7 +47,7 @@ function navigate(event: MouseEvent, index: number) {
 .path-crumb { min-height: 2rem; }
 @media (max-width: 639px) { .path-crumb { min-height: 4.25rem; } }
 .path-next { min-height: 5rem; border-top: 1px solid color-mix(in srgb, var(--beui-border) 60%, transparent); padding-top: 1.25rem; }
-.path-button { display: flex; width: 100%; align-items: center; gap: .75rem; box-sizing: border-box; padding: .75rem 1rem; border: 1px solid color-mix(in srgb, var(--beui-border) 60%, transparent); border-radius: .5rem; background: none; color: inherit; font: inherit; font-size: .875rem; text-align: start; cursor: pointer; transition: background-color .15s; }
+.path-button { display: flex; width: 100%; align-items: center; gap: .75rem; box-sizing: border-box; padding: .75rem 1rem; border: 1px solid color-mix(in srgb, var(--beui-border) 60%, transparent); border-radius: 9999px; background: none; color: inherit; font: inherit; font-size: .875rem; text-align: start; cursor: pointer; transition: background-color .15s; }
 .path-button:hover { background: color-mix(in srgb, var(--beui-muted) 40%, transparent); }
 .path-button:focus-visible { outline: 2px solid var(--beui-ring); }
 .path-label { flex: 1; }

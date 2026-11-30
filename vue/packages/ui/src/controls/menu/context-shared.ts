@@ -20,6 +20,13 @@ export interface ContextRoot {
   contentEl: ShallowRef<HTMLElement | null>
   activeId: Readonly<Ref<string | null>>
   setActiveId: (id: string | null) => void
+  /** The highlight glides after the pointer, and jumps after a key. */
+  glide: Readonly<Ref<boolean>>
+  setGlide: (glide: boolean) => void
+  /** Close from a key press (Escape, Tab): no exit animation. */
+  closeFromKey: () => void
+  /** Whether this menu's layer owns Escape: false while a layer opened above it (a tooltip on a row) is open. */
+  isEscapeOwner: (event: KeyboardEvent) => boolean
   reduce: ComputedRef<boolean>
   label: ComputedRef<string>
 }

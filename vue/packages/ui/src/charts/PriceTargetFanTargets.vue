@@ -3,9 +3,10 @@ import { motion } from 'motion-v'
 import { easeOut, panelSpring } from '../core/motion'
 import { ptfInk, usePriceTargetFan } from './price-target-fan-context'
 
-const { geo, hotT, setHotT, setActive, tooltipId, clipId, reduce, fmt, t } = usePriceTargetFan()
+const { geo, hotT, setHotT, setActive, tooltipId, clipId, reduce, fmt, t, overlay } = usePriceTargetFan()
 function onKey(event: KeyboardEvent, index: number) {
-  if (event.key === 'Escape') { event.preventDefault(); setActive(null) }
+  // Escape lets go only while something is shown; with nothing to let go of it goes on to the overlay around the chart.
+  if (event.key === 'Escape' && overlay.value) { event.preventDefault(); setActive(null) }
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setHotT(hotT.value === index ? null : index) }
 }
 // a tap toggles on touch, where hover never fires; mouse and pen keep hover

@@ -78,8 +78,11 @@ function onKeyDown(event: KeyboardEvent) {
   else if (event.key === 'ArrowRight') next = Math.min(candles.value.length - 1, current + 1)
   else if (event.key === 'Home') next = 0
   else if (event.key === 'End') next = candles.value.length - 1
-  else if (event.key === 'Escape') next = null
-  else return
+  else if (event.key === 'Escape') {
+    // With nothing to let go of, Escape goes on to the overlay around the chart.
+    if (active.value === null) return
+    next = null
+  } else return
   event.preventDefault()
   pointerY.value = null
   setActive(next)
@@ -130,6 +133,6 @@ const valueText = computed(() => focus.value ? t('valueText', {
 .cross { stroke: var(--beui-foreground); stroke-opacity: .3; }
 .tick { position: absolute; right: 0; padding-right: 4px; transform: translateY(-50%); font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); pointer-events: none; }
 .tag-wrap { position: absolute; top: 0; right: 0; pointer-events: none; }
-.tag { display: block; padding: 2px 6px; border-radius: 6px; font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; background: var(--beui-foreground); color: var(--beui-background); transform: translateY(-50%); }
-.tag.pointer { position: absolute; right: 0; background: var(--beui-muted); color: var(--beui-foreground); pointer-events: none; }
+.tag { display: block; padding: 2px 8px; border-radius: 9999px; font-size: 12px; line-height: calc(4 / 3); font-variant-numeric: tabular-nums; background: var(--beui-primary); color: var(--beui-primary-foreground); transform: translateY(-50%); }
+.tag.pointer { position: absolute; right: 0; padding: 2px 6px; border-radius: 6px; background: var(--beui-muted); color: var(--beui-foreground); pointer-events: none; }
 </style>

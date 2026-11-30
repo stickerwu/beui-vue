@@ -41,5 +41,5 @@ const isInteractive = () => Boolean(instance?.vnode.props?.onClick)
 .be-dock-item { position: relative; isolation: isolate; display: flex; flex-shrink: 0; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 9999px; color: var(--beui-foreground); }
 .be-dock-button { padding: 0; border: 0; background: transparent; cursor: pointer; outline: none; font: inherit; }
 .be-dock-button:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
-.be-dock-pill { position: absolute; inset: .125rem; z-index: -1; border-radius: .75rem; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); }
+.be-dock-pill { position: absolute; inset: .125rem; z-index: -1; border-radius: 9999px; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); }
 </style>

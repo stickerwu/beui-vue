@@ -42,7 +42,8 @@ const props = withDefaults(defineProps<{
   labels?: Partial<ColorPickerMessages>
 }>(), { label: 'Color', presets: () => [], alpha: true, defaultValue: '#3478f6', defaultOpen: false })
 const model = defineModel<string>()
-const openModel = defineModel<boolean>('open')
+// `default: undefined`: an unbound boolean model is otherwise cast to false, which hides `defaultOpen`.
+const openModel = defineModel<boolean | undefined>('open', { default: undefined })
 // Uncontrolled until the parent binds v-model / v-model:open: the defaults seed them.
 const value = computed(() => model.value ?? props.defaultValue)
 const open = computed({ get: () => openModel.value ?? props.defaultOpen, set: next => { openModel.value = next } })
@@ -149,7 +150,7 @@ const FORMATS = ['hex', 'rgb', 'hsl'] as const
 .be-picker-row { display: flex; align-items: center; gap: .75rem; }
 .be-picker-sliders { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .75rem; }
 .be-picker-fields { align-items: flex-start; gap: .375rem; }
-.be-picker-format { display: inline-flex; box-sizing: border-box; height: 2.25rem; width: 3rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem; font-weight: 500; outline: none; cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.be-picker-format { display: inline-flex; box-sizing: border-box; height: 2.25rem; width: 3rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; line-height: 1rem; font-weight: 500; outline: none; cursor: pointer; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
 .be-picker-format:hover { color: var(--beui-foreground); }
 .be-picker-format:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-picker-format-enter-active, .be-picker-format-leave-active { transition: opacity .15s, transform .15s; }

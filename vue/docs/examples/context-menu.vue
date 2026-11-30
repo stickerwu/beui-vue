@@ -71,6 +71,7 @@ const offline = ref(false)
           text-value="Keep offline" :checked="offline" :close-on-select="false"
           @checked-change="(checked: boolean) => { offline = checked; message = checked ? 'Available offline' : 'Online only' }"
         >
+          <MenuIcon name="CloudOff" />
           Keep offline
         </ContextMenuCheckboxItem>
 
@@ -102,7 +103,7 @@ const offline = ref(false)
 :global(.dark .ctx-rule) { background: rgb(255 255 255 / 0.1); }
 .title { margin-top: 1rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 .status { margin-top: 0.25rem; height: 1rem; }
-.hint, .note { font-size: 10px; line-height: 1rem; color: var(--beui-muted-foreground); }
+.hint, .note { font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
 .note { display: flex; align-items: center; gap: 0.25rem; }
 .tick { width: 0.75rem; height: 0.75rem; color: oklch(70% 0.18 155); }
 </style>

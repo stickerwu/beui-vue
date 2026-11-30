@@ -297,22 +297,22 @@ const eyebrowState = computed(() => busy.value ? 'live' : won.value === true ? '
 .slide-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .slide-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
 .slide-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--beui-muted-foreground); }
-.slide-bet { display: flex; align-items: center; gap: 2px; box-sizing: border-box; height: 40px; padding: 0 4px 0 12px; border: 1px solid var(--beui-border); border-radius: 12px; background: var(--beui-background); transition: border-color .15s, box-shadow .15s; }
+.slide-bet { display: flex; align-items: center; gap: 2px; box-sizing: border-box; height: 40px; padding: 0 4px 0 12px; border: 1px solid var(--beui-border); border-radius: 999px; background: var(--beui-background); transition: border-color .15s, box-shadow .15s; }
 .slide-bet:hover { border-color: var(--slide-border-strong); }
 .slide-bet:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 20%, transparent); }
 .slide-bet[data-invalid] { border-color: rgb(244 63 94 / .6); }
 .slide-currency { padding-right: 2px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--beui-muted-foreground); }
 .slide-bet-input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--beui-foreground); }
 .slide-bet-input:disabled { opacity: .5; }
-.slide-game .slide-bet .slide-scale.be-button { height: 32px; padding: 0 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.slide-game .slide-bet .slide-scale.be-button { height: 32px; padding: 0 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .slide-game .slide-target { min-width: 0; max-width: none; min-height: 40px; }
-/* Upstream: <SelectTrigger className="h-10 rounded-xl tabular-nums">. */
-.slide-target :deep(.be-select-trigger) { height: 40px; font-variant-numeric: tabular-nums; }
+/* Upstream: <SelectTrigger className="h-10 rounded-full tabular-nums">. */
+.slide-target :deep(.be-select-trigger) { height: 40px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .slide-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--beui-muted) 40%, transparent); font-size: 12px; line-height: 16px; }
 .slide-stats div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .slide-stats dt { color: var(--beui-muted-foreground); }
 .slide-stats dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.slide-play { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 12px; background: var(--beui-primary); color: var(--beui-primary-foreground); font: inherit; font-size: 16px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; transition: background-color .15s, opacity .15s; }
+.slide-play { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; background: var(--beui-primary); color: var(--beui-primary-foreground); font: inherit; font-size: 16px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; transition: background-color .15s, opacity .15s; }
 .slide-play:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 3px; }
 .slide-play[aria-disabled='true'] { opacity: .6; cursor: not-allowed; }
 .slide-play[data-busy] { cursor: wait; }

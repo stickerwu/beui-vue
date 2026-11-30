@@ -219,7 +219,7 @@ function ballDone(ball: Ball) {
       <g v-for="cell in slotCells" :key="cell.slot">
         <rect class="slot" :class="{ last: cell.slot === lastSlot }" :x="cell.x + 2" :y="cell.y" :width="GAP - 4" :height="SLOT - 4" rx="6" />
         <rect class="slot-flash" :data-slot="cell.slot" :x="cell.x + 2" :y="cell.y" :width="GAP - 4" :height="SLOT - 4" rx="6" />
-        <text class="slot-label" :class="{ last: cell.slot === lastSlot }" :x="cell.x + GAP / 2" :y="cell.y + (SLOT - 4) / 2" text-anchor="middle" dominant-baseline="central" :font-size="cell.size">{{ cell.label }}</text>
+        <text class="slot-label" :x="cell.x + GAP / 2" :y="cell.y + (SLOT - 4) / 2" text-anchor="middle" dominant-baseline="central" :font-size="cell.size">{{ cell.label }}</text>
       </g>
       <!-- Keyed by size: balls from a board that changed size leave at once. -->
       <AnimatePresence :key="rows">
@@ -256,7 +256,6 @@ function ballDone(ball: Ball) {
 .slot.last { fill: color-mix(in srgb, var(--beui-primary) 20%, transparent); }
 .slot-flash { fill: var(--beui-primary); opacity: 0; }
 .slot-label { fill: var(--beui-foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
-.slot-label.last { font-weight: 600; }
 .ball { fill: var(--beui-primary); }
 .controls { display: flex; align-items: center; gap: 8px; }
 .drop[aria-disabled='true'] { cursor: not-allowed; }

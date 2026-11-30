@@ -1,27 +1,45 @@
 <script setup lang="ts">
-import { AnimatePresence, LayoutGroup } from 'motion-v'
-import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type VNodeChild } from 'vue'
-import ToastItem from './core/ToastItem.vue'
-import { animatedToastStackMessages, type AnimatedToast, type ToastClassNames, type ToastPosition, type ToastStatus } from './core/toasts'
+import { AnimatePresence } from 'motion-v'
+import { computed, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, useSlots, type VNodeChild, watch } from 'vue'
+import { useReducedMotion } from './core/reduced-motion'
+import ToastIsland from './core/ToastIsland.vue'
+import { ToastContent, type ToastContext, type ToastLabels, toastContextKey } from './core/toast-island'
+import { type AnimatedToast, animatedToastStackMessages, holdToast, type ToastClassNames, type ToastPosition, type ToastStatus } from './core/toasts'
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
+  /** Toasts to show, oldest first. Usually the `toasts` from `useAnimatedToastStack`. */
   toasts: readonly AnimatedToast[]
+  /** Called with the toast id on close or swipe. Swipe and close work only when set. */
   onDismiss?: (id: string) => void
+  /** Screen corner or edge the stack anchors to. Default: "bottom-right" */
   position?: ToastPosition
+  /** How the stack is positioned. Overrides `fixed` when set. */
   placement?: 'static' | 'fixed' | 'absolute'
+  /** Shorthand for `placement="fixed"`. Default: false */
   fixed?: boolean
+  /** Render into a portal. Defaults to true when the placement is fixed. */
   portal?: boolean
-  /** A selector or an element; defaults to `document.body`. */
+  /** Element (or selector) to portal into. Defaults to `document.body`. */
   portalRoot?: string | Element | null
+  /** How many toasts the open island lists. Default 4. */
   maxVisible?: number
+  /** Classes merged onto the root element. */
   className?: string
+  /** Classes for each inner part, keyed by slot. */
   classNames?: ToastClassNames
-  /** Replace the glyph shown for a status. */
+  /** Icons per status, used in place of the built-in ones. */
   icons?: Partial<Record<ToastStatus, VNodeChild>>
   /** Override any built-in string. */
   labels?: Partial<typeof animatedToastStackMessages>
+  /**
+   * Called when the island opens (hover, focus or a tap). Pass the hook's
+   * `pause` (`@pause="pause"`) so toasts don't run out while someone is reading them.
+   */
+  onPause?: () => void
+  /** Called when it closes again. Pass the hook's `resume` (`@resume="resume"`). */
+  onResume?: () => void
 }>(), {
   position: 'bottom-right',
   placement: undefined,
@@ -33,7 +51,7 @@ const props = withDefaults(defineProps<{
 })
 
 defineSlots<{
-  /** Replace a toast's whole inner content (the React `renderToast`). */
+  /** Replace a toast's whole body (the React `renderToast`). */
   toast?(props: { toast: AnimatedToast }): unknown
   /** Alias of `toast`, named after the React `renderToast` prop. */
   renderToast?(props: { toast: AnimatedToast }): unknown
@@ -41,11 +59,74 @@ defineSlots<{
   icon?(props: { toast: AnimatedToast; status: ToastStatus }): unknown
 }>()
 
-const text = computed(() => ({ ...animatedToastStackMessages, ...props.labels }))
+const slots = useSlots()
+const reduce = useReducedMotion()
+
+const labels = computed<ToastLabels>(() => {
+  const given = props.labels
+  const more = given?.more ?? animatedToastStackMessages.more
+  return {
+    dismiss: given?.dismiss ?? animatedToastStackMessages.dismiss,
+    // `list` named the old list; it still names the island when `region` is not set.
+    region: given?.region ?? given?.list ?? animatedToastStackMessages.region,
+    more: count => more.replace('{count}', String(count)),
+  }
+})
+
+const renderToast = computed(() => {
+  const slot = slots.toast ?? slots.renderToast
+  return slot ? (toast: AnimatedToast) => slot({ toast }) as VNodeChild : undefined
+})
+const renderIcon = computed(() => {
+  const slot = slots.icon
+  return slot ? (toast: AnimatedToast, status: ToastStatus) => slot({ toast, status }) as VNodeChild : undefined
+})
+
+// Each island releases exactly the holds it acquired. Take holds on new
+// objects first so an update to a held notification never restarts its timer.
+const releases = new Map<AnimatedToast, () => void>()
+let islandOpen = false
+function syncHolds() {
+  const visible = new Set(islandOpen ? props.toasts.map(toast => toRaw(toast)) : [])
+  for (const toast of visible) {
+    if (releases.has(toast)) continue
+    const release = holdToast(toast, () => props.toasts)
+    if (release) releases.set(toast, release)
+  }
+  for (const [toast, release] of releases) {
+    if (visible.has(toast)) continue
+    release()
+    releases.delete(toast)
+  }
+}
+function pause() {
+  islandOpen = true
+  syncHolds()
+  props.onPause?.()
+}
+function resume() {
+  islandOpen = false
+  syncHolds()
+  props.onResume?.()
+}
+watch(() => props.toasts.slice(), syncHolds, { flush: 'post' })
+onBeforeUnmount(() => { islandOpen = false; syncHolds() })
+
+const context: ToastContext = {
+  get dismiss() { return props.onDismiss },
+  get classNames() { return props.classNames },
+  get icons() { return props.icons },
+  get labels() { return labels.value },
+  get reduce() { return reduce.value },
+  get renderToast() { return renderToast.value },
+  get renderIcon() { return renderIcon.value },
+  get onPause() { return pause },
+  get onResume() { return resume },
+}
+provide(toastContextKey, context)
 
 const location = computed(() => props.placement ?? (props.fixed ? 'fixed' : 'static'))
 const usePortal = computed(() => props.portal ?? location.value === 'fixed')
-const isBottom = computed(() => props.position.startsWith('bottom'))
 const visible = computed(() => props.toasts.slice(-props.maxVisible))
 
 /**
@@ -74,62 +155,41 @@ onBeforeUnmount(() => { portalTarget.value = null })
 
 <template>
   <Teleport v-if="!usePortal || portalTarget" :to="portalTarget ?? 'body'" :disabled="!usePortal">
-    <ol
+    <div
       v-bind="$attrs"
       class="be-toasts"
       :class="[classNames?.root, className]"
       :data-position="position"
-      :data-placement="location"
-      :data-edge="isBottom ? 'bottom' : 'top'"
-      :aria-label="text.list"
-      aria-live="polite"
-      aria-atomic="false">
-      <!-- When the stack is full, the oldest toast fades out where it is, then the rest
-           slide down into its slot. Upstream gets that slide because React re-renders every
-           item when the list changes, so each one measures its layout. In Vue the items that
-           stay do not re-render; the LayoutGroup has them measure together when one leaves.
-           The exiting toast stays in flow (no popLayout), so the slide waits for its fade. -->
-      <LayoutGroup>
-      <AnimatePresence :initial="false">
-        <ToastItem
-          v-for="(item, index) in visible"
-          :key="item.id"
-          :toast="item"
-          :index="index"
-          :dismiss="onDismiss"
-          :class-names="classNames"
-          :icons="icons"
-          :dismiss-label="text.dismiss">
-          <template v-if="$slots.toast || $slots.renderToast" #default="scope"><slot v-if="$slots.toast" name="toast" v-bind="scope" /><slot v-else name="renderToast" v-bind="scope" /></template>
-          <template v-if="$slots.icon" #icon="scope"><slot name="icon" v-bind="scope" /></template>
-        </ToastItem>
+      :data-placement="location">
+      <!-- One island cannot announce each toast, so a hidden live region does:
+           every new toast, and every change to one, is read out politely. -->
+      <div class="be-toasts-sr" aria-live="polite" aria-atomic="false">
+        <p v-for="toast in toasts" :key="toast.id">
+          <ToastContent :value="toast.title" /><template v-if="toast.description">. <ToastContent :value="toast.description" /></template>
+        </p>
+      </div>
+      <AnimatePresence>
+        <ToastIsland v-if="visible.length > 0" key="island" :toasts="visible" :position="position" />
       </AnimatePresence>
-      </LayoutGroup>
-    </ol>
+    </div>
   </Teleport>
 </template>
 
 <style scoped>
-.be-toasts {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-  width: calc(100vw - 2rem);
-  max-width: 24rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  pointer-events: none;
-}
-.be-toasts[data-edge=bottom] { flex-direction: column-reverse; }
-.be-toasts[data-placement=fixed] { position: fixed; z-index: 90; }
+.be-toasts { box-sizing: border-box; display: flex; pointer-events: none; }
+/* Above dialogs and menus (z-index 100), so a toast fired from one shows;
+   below tooltips and popovers (9999). */
+.be-toasts[data-placement=fixed] { position: fixed; z-index: 200; }
 .be-toasts[data-placement=absolute] { position: absolute; z-index: 20; }
 /* The offsets only apply once the stack leaves the flow; a static stack sits
-   wherever its parent put it. */
+   wherever its parent put it. The layer is as wide as the card, and the
+   island sits in it toward its own edge. */
+.be-toasts:not([data-placement=static]) { width: 22rem; max-width: calc(100vw - 2rem); }
 .be-toasts:not([data-placement=static])[data-position^=top] { top: max(1rem, env(safe-area-inset-top)); }
 .be-toasts:not([data-placement=static])[data-position^=bottom] { bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-.be-toasts:not([data-placement=static])[data-position$=left] { left: max(1rem, env(safe-area-inset-left)); }
-.be-toasts:not([data-placement=static])[data-position$=center] { left: 50%; transform: translateX(-50%); }
-.be-toasts:not([data-placement=static])[data-position$=right] { right: max(1rem, env(safe-area-inset-right)); }
+.be-toasts:not([data-placement=static])[data-position$=left] { left: max(1rem, env(safe-area-inset-left)); justify-content: flex-start; }
+.be-toasts:not([data-placement=static])[data-position$=center] { left: 50%; translate: -50% 0; justify-content: center; }
+.be-toasts:not([data-placement=static])[data-position$=right] { right: max(1rem, env(safe-area-inset-right)); justify-content: flex-end; }
+.be-toasts-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+.be-toasts-sr p { margin: 0; }
 </style>

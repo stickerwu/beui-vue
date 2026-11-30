@@ -60,7 +60,7 @@ function onKeydown(event: KeyboardEvent) {
 </template>
 
 <style>
-.be-sortable-list-handle { display: flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; touch-action: none; }
+.be-sortable-list-handle { display: flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; touch-action: none; }
 .be-sortable-list-handle:hover { background: var(--beui-muted); color: var(--beui-foreground); }
 .be-sortable-list-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-sortable-list-handle:disabled { cursor: not-allowed; opacity: .4; }

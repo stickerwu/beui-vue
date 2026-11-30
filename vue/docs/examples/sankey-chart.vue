@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { SankeyChart, Tabs } from 'beui-vue'
 
 const nodes = [
-  ['subscriptions', 'Subscriptions', '#2563eb'], ['services', 'Services', '#38bdf8'], ['marketplace', 'Marketplace', '#6366f1'],
+  ['subscriptions', 'Subscriptions', '#2563eb'], ['services', 'Services', '#38bdf8'], ['marketplace', 'Marketplace', '#06b6d4'],
   ['revenue', 'Revenue', '#64748b'], ['cost', 'Cost of revenue', '#e11d48'], ['gross', 'Gross profit', '#0d9488'],
   ['rnd', 'R&D', '#f59e0b'], ['sales', 'Sales & marketing', '#fb923c'], ['admin', 'G&A', '#fbbf24'], ['operating', 'Operating profit', '#16a34a'],
 ].map(([id, label, color]) => ({ id, label, color }))

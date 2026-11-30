@@ -8,7 +8,7 @@ const ITEMS = [
   { id: 'mail', icon: 'Mail', label: 'Mail' },
   { id: 'calendar', icon: 'Calendar', label: 'Calendar' },
   { id: 'music', icon: 'Music', label: 'Music' },
-  { id: 'discover', icon: 'Sparkles', label: 'Discover' },
+  { id: 'discover', icon: 'Compass', label: 'Discover' },
 ]
 const active = ref('home')
 </script>
@@ -17,7 +17,8 @@ const active = ref('home')
   <div class="demo">
     <Dock>
       <DockItem v-for="item in ITEMS" :key="item.id" :aria-label="item.label" :active="active === item.id" @click="active = item.id">
-        <LucideIcon :name="item.icon" :size="20" />
+        <svg v-if="item.icon === 'Compass'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></svg>
+        <LucideIcon v-else :name="item.icon" :size="20" />
       </DockItem>
       <DockSeparator />
       <DockItem aria-label="Settings" :active="active === 'settings'" @click="active = 'settings'">

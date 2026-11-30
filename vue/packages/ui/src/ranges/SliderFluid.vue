@@ -69,11 +69,11 @@ const clipPath = useTransform(() => `inset(0 ${100 - pos.get()}% 0 0 round 9999p
 .be-fluid-disabled { pointer-events: none; opacity: .5; }
 .be-fluid-row { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 1.25rem; pointer-events: none; font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .be-fluid-on-track { color: var(--beui-foreground); }
-.be-fluid-on-fill { color: var(--beui-background); }
+.be-fluid-on-fill { color: var(--beui-primary-foreground); }
 .be-fluid-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .be-fluid-value { font-variant-numeric: tabular-nums; }
 .be-fluid-clip { position: absolute; inset: 0; }
-.be-fluid-fill { position: absolute; inset: 0; background: var(--beui-foreground); }
+.be-fluid-fill { position: absolute; inset: 0; background: var(--beui-primary); }
 .be-fluid-button { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; outline: none; touch-action: none; }
 .be-fluid-button:focus-visible { box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--beui-foreground) 40%, transparent); }
 </style>

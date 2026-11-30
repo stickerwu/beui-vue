@@ -86,8 +86,10 @@ export function usePriceTargetFanModel(props: PriceTargetFanProps, emit: PriceTa
   const local = shallowRef(props.defaultActive ?? null)
   const requested = computed(() => props.active === undefined ? local.value : props.active)
   function setActive(next: PriceTargetFanActive | null) {
+    // As upstream's controllable state: setting the value it already holds is not reported.
+    const current = requested.value
     if (props.active === undefined) local.value = next
-    emit('update:active', next); emit('activeChange', next)
+    if (current !== next) { emit('update:active', next); emit('activeChange', next) }
   }
   const targetIndex = computed(() => {
     const value = requested.value

@@ -59,7 +59,7 @@ const cells = computed(() => cols.value.flatMap(({ w }) => DAYS.flatMap(d => {
 
 <style scoped>
 .grid { position: relative; display: grid; max-width: 100%; }
-.month { white-space: nowrap; font-size: 10px; line-height: 1; color: var(--beui-muted-foreground); transition: color .2s; }
+.month { white-space: nowrap; font-size: 11px; line-height: 1; color: var(--beui-muted-foreground); transition: color .2s; }
 .month.hot { color: var(--beui-foreground); }
 .cell { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; transition: opacity .2s; }
 .hit { position: absolute; inset: -2px; display: block; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; outline: none; cursor: pointer; }

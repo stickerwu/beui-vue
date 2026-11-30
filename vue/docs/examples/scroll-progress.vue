@@ -22,5 +22,5 @@ const region = useTemplateRef('region')
 .circle { position: absolute; right: .75rem; top: .75rem; z-index: 10; padding: .25rem; border-radius: 999px; background: color-mix(in srgb, var(--beui-background) 70%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; }
 .circle :deep(svg) { display: block; }
 .row:not(:last-child) { margin-bottom: .75rem; }
-.row { border-radius: .5rem; padding: 1rem .75rem; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
+.row { border-radius: 1rem; padding: 1rem .75rem; background: color-mix(in srgb, var(--beui-muted) 60%, transparent); font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 </style>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
+import { nextTick, shallowRef, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { panelSpring } from '../core/motion'
 import type { TableIconName } from './icons'
 import TableIcon from './TableIcon.vue'
@@ -26,6 +27,13 @@ function close(restoreFocus = false) {
   if (restoreFocus) trigger.value?.focus({ preventScroll: true })
 }
 function dismiss() { close() }
+// An outside press only closes (it would otherwise land on a row control under
+// the menu); the trigger toggles on its own click. Escape is answered only while
+// this menu is the innermost open layer, and hands focus back to the trigger.
+useDismiss(open, reason => close(reason === 'escape'), menuElement, {
+  behavior: 'consume',
+  ignore: target => Boolean(trigger.value?.contains(target)),
+})
 function toggle() {
   if (open.value) { close(); return }
   const element = trigger.value
@@ -37,20 +45,22 @@ function toggle() {
   open.value = true
 }
 // Fixed coordinates go stale as soon as the trigger moves, so any scroll or resize ends the menu.
-watch(open, async value => {
-  emit('openChange', value)
-  if (value) {
-    window.addEventListener('scroll', dismiss, true)
-    window.addEventListener('resize', dismiss)
-    await nextTick()
-    menuElement()?.querySelector<HTMLElement>('[role=menuitem]')?.focus({ preventScroll: true })
-  } else {
+// The close side lives in `onCleanup`, which also runs when the menu unmounts: a chosen action
+// (delete this row or column) can unmount it before this watcher sees `open` turn false, and the
+// table must still hear the matching `openChange(false)`.
+watch(open, (value, _, onCleanup) => {
+  if (!value) return
+  emit('openChange', true)
+  window.addEventListener('scroll', dismiss, true)
+  window.addEventListener('resize', dismiss)
+  nextTick(() => menuElement()?.querySelector<HTMLElement>('[role=menuitem]')?.focus({ preventScroll: true }))
+  onCleanup(() => {
     window.removeEventListener('scroll', dismiss, true)
     window.removeEventListener('resize', dismiss)
-  }
+    emit('openChange', false)
+  })
 })
 function navigation(event: KeyboardEvent) {
-  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); return }
   if (event.key === 'Tab') { close(true); return }
   const choices = Array.from(menuElement()?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])
   const index = choices.indexOf(document.activeElement as HTMLElement)
@@ -62,16 +72,12 @@ function choose(item: TableMenuItem) {
   close(true)
   item.action()
 }
-onBeforeUnmount(() => {
-  if (open.value) { window.removeEventListener('scroll', dismiss, true); window.removeEventListener('resize', dismiss); emit('openChange', false) }
-})
 defineExpose({ close })
 </script>
 
 <template>
   <button ref="trigger" v-bind="$attrs" type="button" :aria-label="label" aria-haspopup="menu" :aria-expanded="open" @click.stop="toggle" @keydown.down.prevent="open || toggle()"><slot /></button>
   <Teleport v-if="open" to="body">
-    <div class="be-table-menu-backdrop" @pointerdown="close()" />
     <motion.div
       ref="menu"
       class="be-table-menu"
@@ -91,7 +97,6 @@ defineExpose({ close })
 </template>
 
 <style>
-.be-table-menu-backdrop { position: fixed; inset: 0; z-index: 40; }
 .be-table-menu { position: fixed; z-index: 50; box-sizing: border-box; overflow: hidden; padding: .25rem; border: 1px solid var(--beui-border); border-radius: .75rem; color: var(--beui-foreground); background: var(--beui-background); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); font-size: .875rem; line-height: 1.25rem; }
 .be-table-menu-item { display: flex; box-sizing: border-box; align-items: center; gap: .625rem; width: 100%; margin: 0; padding: .375rem .625rem; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-foreground); font: inherit; text-align: left; cursor: pointer; transition: background-color .15s, color .15s; }
 .be-table-menu-item .be-table-icon { width: 1rem; height: 1rem; flex: none; }

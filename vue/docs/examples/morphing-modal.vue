@@ -85,16 +85,16 @@ button { font: inherit; cursor: pointer; }
 .i.big { width: 1.25rem; height: 1.25rem; color: var(--beui-foreground); }
 h2 { margin: 0; color: var(--beui-foreground); }
 .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.header h2 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.header h2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
 .x { display: inline-flex; width: 1.75rem; height: 1.75rem; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--beui-muted-foreground); font-size: 1rem; }
 .x:hover { background: color-mix(in srgb, var(--beui-foreground) 6%, transparent); }
 .rows { display: flex; flex-direction: column; gap: .5rem; }
-.row { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 0; border-radius: 1rem; background: color-mix(in srgb, var(--beui-foreground) 4%, transparent); color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
+.row { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--beui-foreground) 4%, transparent); color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .row:hover { background: color-mix(in srgb, var(--beui-foreground) 8%, transparent); }
 .row.destructive { background: color-mix(in srgb, var(--beui-destructive) 10%, transparent); color: var(--beui-destructive); }
 .row.destructive:hover { background: color-mix(in srgb, var(--beui-destructive) 15%, transparent); }
 .top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: .75rem; }
-.title { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.025em; }
+.title { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -.025em; }
 .body { margin: .5rem 0 0; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 hr { height: 0; margin: 1rem 0; border: 0; border-top: 1px solid var(--beui-border); }
 .list { display: flex; flex-direction: column; gap: .625rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
@@ -102,9 +102,9 @@ hr { height: 0; margin: 1rem 0; border: 0; border-top: 1px solid var(--beui-bord
 .actions { display: flex; gap: .5rem; margin-top: 1.25rem; }
 .cta { display: inline-flex; box-sizing: border-box; height: 2.5rem; flex: 1; align-items: center; justify-content: center; gap: .5rem; padding: 0; border: 0; border-radius: 999px; font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .cta.soft { background: color-mix(in srgb, var(--beui-foreground) 6%, transparent); color: var(--beui-foreground); }
-.cta.solid { background: var(--beui-foreground); color: var(--beui-background); }
+.cta.solid { background: var(--beui-primary); color: var(--beui-primary-foreground); }
 .cta.full { width: 100%; margin-top: 1.25rem; }
 .words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
-.word { padding: .375rem .5rem; border: 1px solid var(--beui-border); border-radius: .5rem; background: color-mix(in srgb, var(--beui-background) 40%, transparent); color: var(--beui-foreground); font-size: .75rem; line-height: 1rem; }
+.word { padding: .375rem .5rem; border: 1px solid var(--beui-border); border-radius: 999px; background: color-mix(in srgb, var(--beui-background) 40%, transparent); color: var(--beui-foreground); font-size: .75rem; line-height: 1rem; }
 .word span { margin-right: .25rem; color: var(--beui-muted-foreground); }
 </style>

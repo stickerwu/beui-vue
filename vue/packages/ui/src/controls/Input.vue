@@ -15,6 +15,7 @@ export interface InputClassNames {
 import { AnimatePresence, animate, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { easeOut } from '../core/motion'
 
 defineOptions({ inheritAttrs: false })
 const { label, error, success, reserveErrorLine = false, id, modelValue, defaultValue, classNames } = defineProps<{
@@ -77,7 +78,7 @@ watch(hasError, next => {
         @focus="focused = true" @blur="focused = false" />
       <svg v-if="success" viewBox="0 0 24 24" fill="none" class="be-input-success" :class="classNames?.successIcon">
         <motion.path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" :stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          :initial="reduce ? { pathLength: 1 } : { pathLength: 0 }" :animate="{ pathLength: 1 }" :transition="{ duration: 0.35, ease: 'easeOut' }" />
+          :initial="reduce ? { pathLength: 1 } : { pathLength: 0 }" :animate="{ pathLength: 1 }" :transition="{ duration: 0.35, ease: easeOut }" />
       </svg>
       <span v-else-if="$slots.rightIcon" class="be-input-right" :class="classNames?.rightIcon"><slot name="rightIcon" /></span>
     </div>

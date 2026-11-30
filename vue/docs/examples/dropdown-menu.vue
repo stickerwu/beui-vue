@@ -60,11 +60,11 @@ const panel = ref('bottom')
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel inset>View</DropdownMenuLabel>
+        <DropdownMenuLabel>View</DropdownMenuLabel>
         <DropdownMenuCheckboxItem v-model:checked="statusBar">Status bar</DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem v-model:checked="compact">Compact rows</DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel inset>Panel</DropdownMenuLabel>
+        <DropdownMenuLabel>Panel</DropdownMenuLabel>
         <DropdownMenuRadioGroup v-model:value="panel">
           <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>

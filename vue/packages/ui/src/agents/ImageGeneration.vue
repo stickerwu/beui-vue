@@ -5,6 +5,7 @@ import { computed, useSlots } from 'vue'
 import { easeInOut, easeOut, pressSpring } from '../core/motion'
 import AgentIcon from './AgentIcon.vue'
 import DitherField from './DitherField.vue'
+import IconSwap from './IconSwap.vue'
 import { useHasListener, type Labels } from './shared'
 
 type Status = 'queued' | 'generating' | 'refining' | 'complete' | 'error'
@@ -51,9 +52,11 @@ const animate = computed(() => reduce.value ? { opacity: media.value.opacity } :
 
       <div v-if="showStatus || prompt" class="ig-caption">
         <div v-if="showStatus" aria-live="polite" class="ig-status" :class="statusClassName" :data-error="status === 'error' || undefined">
-          <AgentIcon v-if="status === 'complete'" name="Check" :size="14" />
-          <AgentIcon v-else-if="status === 'error'" name="CircleAlert" :size="14" />
-          <motion.span v-else aria-hidden="true" class="ig-mark" :animate="reduce ? undefined : { rotate: 360 }" :transition="{ duration: 2.4, ease: easeInOut, repeat: Infinity }"><span /><span /><span /><span /></motion.span>
+          <IconSwap :id="active ? 'active' : status">
+            <AgentIcon v-if="status === 'complete'" name="Check" :size="14" />
+            <AgentIcon v-else-if="status === 'error'" name="CircleAlert" :size="14" />
+            <motion.span v-else aria-hidden="true" class="ig-mark" :animate="reduce ? undefined : { rotate: 360 }" :transition="{ duration: 2.4, ease: easeInOut, repeat: Infinity }"><span /><span /><span /><span /></motion.span>
+          </IconSwap>
           <AnimatePresence mode="popLayout" :initial="false">
             <motion.span :key="statusText" :initial="reduce ? false : { opacity: 0, y: 4 }" :animate="{ opacity: 1, y: 0 }" :exit="reduce ? undefined : { opacity: 0, y: -4 }" :transition="{ duration: reduce ? 0 : 0.15, ease: easeOut }">{{ statusText }}</motion.span>
           </AnimatePresence>
@@ -72,12 +75,12 @@ const animate = computed(() => reduce.value ? { opacity: media.value.opacity } :
 .ig { width: 100%; }
 .ig-inner { width: 100%; }
 .ig-inner[data-size=compact] { max-width: 13rem; margin-inline: auto; }
-.ig-surface { position: relative; isolation: isolate; width: 100%; overflow: hidden; border-radius: .75rem; background: var(--beui-muted); }
+.ig-surface { position: relative; isolation: isolate; width: 100%; overflow: hidden; border-radius: 1rem; background: var(--beui-muted); }
 .ig-media { position: absolute; inset: 0; }
 .ig-media > :deep(*) { width: 100%; height: 100%; object-fit: cover; }
 .ig-media :deep(img) { width: 100%; height: 100%; object-fit: cover; }
 .ig-dither { position: absolute; inset: 0; }
-.ig-resolution { position: absolute; z-index: 10; top: .5rem; right: .5rem; border-radius: 9999px; background: color-mix(in oklab, var(--beui-background) 75%, transparent); padding: .125rem .5rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
+.ig-resolution { position: absolute; z-index: 10; top: .5rem; right: .5rem; border-radius: 9999px; background: color-mix(in oklab, var(--beui-background) 75%, transparent); padding: .125rem .5rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
 .ig-caption { margin-top: .75rem; text-align: left; }
 .ig-status { display: flex; min-height: 1.25rem; align-items: center; gap: .5rem; font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 .ig-status[data-error] { color: var(--beui-destructive); }
@@ -87,6 +90,6 @@ const animate = computed(() => reduce.value ? { opacity: media.value.opacity } :
 .ig-mark > span:nth-child(2), .ig-mark > span:nth-child(3) { opacity: .55; }
 .ig-prompt { margin: .125rem 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .ig-retry { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .5rem; margin-top: .75rem; padding: 0 .75rem; border: 0; border-radius: 9999px; background: none; font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); cursor: pointer; outline: none; transition: background-color .15s; }
-.ig-retry:hover { background: var(--beui-muted); }
+.ig-retry:hover { background: color-mix(in oklab, var(--beui-foreground) 6%, transparent); }
 .ig-retry:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 </style>

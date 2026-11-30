@@ -19,5 +19,5 @@ const cards = ['Spring slide', 'Blur in', 'Staggered by delay', 'Reveal once']
 .reveal-frame::-webkit-scrollbar { display: none; }
 .cards { display: flex; flex-direction: column; gap: 4rem; padding: 1.5rem; }
 .hint { text-align: center; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
-.card { border-radius: .75rem; border: 1px solid var(--beui-border); background: color-mix(in srgb, var(--beui-muted) 50%, transparent); padding: 4rem 1rem; text-align: center; font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--beui-foreground); }
+.card { border-radius: 1rem; border: 1px solid var(--beui-border); background: color-mix(in srgb, var(--beui-muted) 50%, transparent); padding: 4rem 1rem; text-align: center; font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--beui-foreground); }
 </style>

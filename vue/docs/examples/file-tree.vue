@@ -20,7 +20,7 @@ import { LucideIcon } from './layout-icons'
             <template #icon><LucideIcon name="FileCode2" :size="16" style="color: oklch(0.685 0.169 237.323)" /></template>
           </FileTreeFile>
           <FileTreeFile value="styles" name="globals.css">
-            <template #icon><LucideIcon name="Palette" :size="16" style="color: oklch(0.606 0.25 292.717)" /></template>
+            <template #icon><LucideIcon name="Palette" :size="16" style="color: oklch(0.656 0.241 354.308)" /></template>
           </FileTreeFile>
         </FileTreeFolder>
         <FileTreeFolder value="public" name="public">

@@ -34,6 +34,13 @@ test('uploads expose a keyboard-accessible queue and removal', async ({ page }) 
   await expect(remove).toHaveCount(0)
 })
 
+test('bracket round arrows are named by a tooltip as well as a label', async ({ page }) => {
+  await openDemo(page, 'knockout-bracket')
+  const next = page.locator('.beui-demo').getByRole('button', { name: 'Next round' })
+  await next.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Next round')
+})
+
 test('error page variants retain actionable navigation', async ({ page }) => {
   await openDemo(page, 'not-found-terminal')
   const demo = page.locator('.beui-demo')

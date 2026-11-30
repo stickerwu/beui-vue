@@ -46,14 +46,16 @@ const Trigger = () => {
     onClick: (event: MouseEvent) => {
       if (event.defaultPrevented || props.disabled) return
       // `detail` is 0 for a click the keyboard synthesized from Enter or Space:
-      // that opener wants the first row, a pointer wants no row picked yet.
-      root.setOpen(!root.open.value, event.detail === 0 ? 'first' : 'panel')
+      // that opener wants the first row and no animation, a pointer wants no
+      // row picked yet and the menu to grow out of the trigger.
+      const keyboard = event.detail === 0
+      root.setOpen(!root.open.value, keyboard ? 'first' : 'panel', keyboard)
     },
     onKeydown: (event: KeyboardEvent) => {
       if (event.defaultPrevented || props.disabled) return
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
-        root.setOpen(true, event.key === 'ArrowDown' ? 'first' : 'last')
+        root.setOpen(true, event.key === 'ArrowDown' ? 'first' : 'last', true)
       }
     },
   }, true)

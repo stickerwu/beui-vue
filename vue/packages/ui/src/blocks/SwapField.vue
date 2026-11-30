@@ -68,21 +68,21 @@ const usdValue = computed(() => (Number(props.amount) || 0) * (props.token.usd ?
 .be-swap-field-label { display: block; margin-bottom: .5rem; font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
 .be-swap-field-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .be-swap-field-value { min-width: 0; flex: 1 1 0%; }
-.be-swap-field-input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--beui-foreground); font: inherit; font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.be-swap-field-input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--beui-foreground); font: inherit; font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .be-swap-field-input::placeholder { color: color-mix(in srgb, var(--beui-muted-foreground) 60%, transparent); opacity: 1; }
-.be-swap-field-output { display: flex; height: 2.25rem; align-items: center; gap: .5rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.be-swap-field-output { display: flex; height: 2.25rem; align-items: center; gap: .5rem; font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .be-swap-field-amount { color: var(--beui-foreground); }
 .be-swap-field-spinner { display: inline-flex; }
 .be-swap-field-spinner .be-swap-spin, .be-swap-spin { width: 1rem; height: 1rem; color: var(--beui-muted-foreground); animation: be-swap-spin 1s linear infinite; }
 .be-swap-field-usd { margin: .25rem 0 0; font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--beui-muted-foreground); }
-.be-swap-token-button { display: inline-flex; box-sizing: border-box; height: 2.5rem; flex: none; align-items: center; gap: .5rem; margin: 0; padding: 0 .625rem 0 .25rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-card); color: var(--beui-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 600; cursor: pointer; transition: transform .15s; }
+.be-swap-token-button { display: inline-flex; box-sizing: border-box; height: 2.5rem; flex: none; align-items: center; gap: .5rem; margin: 0; padding: 0 .625rem 0 .25rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-card); color: var(--beui-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 500; cursor: pointer; transition: transform .15s; }
 .be-swap-token-button:active { transform: scale(.97); }
 .be-swap-field-chevron { width: .875rem; height: .875rem; color: var(--beui-muted-foreground); }
 .be-swap-field-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
 .be-swap-field-balance { display: inline-flex; align-items: center; gap: .25rem; }
 .be-swap-field-wallet { width: .75rem; height: .75rem; }
 .be-swap-tabular { font-variant-numeric: tabular-nums; }
-.be-swap-max { margin: 0; padding: .125rem .375rem; border: 0; border-radius: .25rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: 10px; line-height: 1.5; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; transition: color .15s, background-color .15s; }
+.be-swap-max { margin: 0; padding: .125rem .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; transition: color .15s, background-color .15s; }
 .be-swap-max:hover { background: color-mix(in srgb, var(--beui-muted) 60%, transparent); color: var(--beui-foreground); }
 .be-swap-token-button:focus-visible, .be-swap-max:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .be-swap-field-input:focus-visible { outline: none; }

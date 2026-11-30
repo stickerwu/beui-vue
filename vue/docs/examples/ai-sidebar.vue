@@ -127,21 +127,22 @@ const move = () => new Promise<void>(resolve => setTimeout(resolve, 450))
 </template>
 
 <style>
+/* The phone sheet is teleported out of .ais-demo, so what sits inside the panel is scoped by .ais-content instead. */
 .ais-demo { box-sizing: border-box; width: 100%; padding: .5rem 0; }
 @media (min-width: 640px) { .ais-demo { padding: .75rem; } }
 .ais-demo .ais-shell { height: 720px; min-height: 0; width: 100%; overflow: hidden; border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--beui-foreground) 8%, transparent); background: var(--beui-background); }
 .ais-demo .ais-panel { min-height: 0; width: 100%; }
 .ais-demo .ais-surface { height: 100%; }
-.ais-demo .ais-content { gap: 1rem; overflow: hidden; padding: 1rem .5rem; }
-.ais-demo .ais-actions { flex-shrink: 0; padding: 0 .25rem; }
-.ais-demo .ais-menu { gap: .25rem; }
-.ais-demo .ais-action { font-weight: 400; color: var(--beui-foreground); }
-.ais-demo .ais-projects { min-height: 0; flex: 1 1 0%; padding: 0 .25rem; }
-.ais-demo .ais-label { height: 2rem; margin-bottom: .25rem; padding: 0 .5rem; font-size: .75rem; line-height: 1rem; font-weight: 500; text-transform: none; letter-spacing: normal; }
-.ais-demo .ais-tree-wrap { position: relative; min-height: 0; flex: 1 1 0%; overflow: hidden; }
-.ais-demo .ais-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 2rem; overflow-anchor: none; scrollbar-width: none; -ms-overflow-style: none; }
-.ais-demo .ais-scroll::-webkit-scrollbar { display: none; }
-.ais-demo .ais-fade { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; height: 2rem; background: linear-gradient(to top, var(--beui-background), color-mix(in srgb, var(--beui-background) 80%, transparent), transparent); }
+.ais-content.ais-content { gap: 1rem; overflow: hidden; padding: 1rem .5rem; }
+.ais-content .ais-actions { flex-shrink: 0; padding: 0 .25rem; }
+.ais-content .ais-menu { gap: .25rem; }
+.ais-content .ais-action { font-weight: 400; color: var(--beui-foreground); }
+.ais-content .ais-projects { min-height: 0; flex: 1 1 0%; padding: 0 .25rem; }
+.ais-content .ais-label { height: 2rem; margin-bottom: .25rem; padding: 0 .5rem; font-size: .75rem; line-height: 1rem; font-weight: 500; text-transform: none; letter-spacing: normal; }
+.ais-content .ais-tree-wrap { position: relative; min-height: 0; flex: 1 1 0%; overflow: hidden; }
+.ais-content .ais-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 2rem; overflow-anchor: none; scrollbar-width: none; -ms-overflow-style: none; }
+.ais-content .ais-scroll::-webkit-scrollbar { display: none; }
+.ais-content .ais-fade { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; height: 2rem; background: linear-gradient(to top, var(--beui-background), color-mix(in srgb, var(--beui-background) 80%, transparent), transparent); }
 .ais-demo .ais-inset { min-height: 0; background: var(--beui-background); }
 .ais-demo .ais-header { display: flex; height: 3.5rem; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--beui-border); padding: 0 1.25rem; }
 .ais-demo .ais-heading { display: flex; min-width: 0; align-items: center; gap: .75rem; }
@@ -149,15 +150,15 @@ const move = () => new Promise<void>(resolve => setTimeout(resolve, 450))
 .ais-demo .ais-trigger:hover { background: var(--beui-muted); color: var(--beui-foreground); }
 .ais-demo .ais-title { min-width: 0; }
 .ais-demo .ais-title p { margin: 0; }
-.ais-demo .ais-eyebrow { font-size: 10px; line-height: 1.5; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; color: var(--beui-muted-foreground); }
+.ais-demo .ais-eyebrow { font-size: 11px; line-height: 1.5; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; color: var(--beui-muted-foreground); }
 .ais-demo .ais-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
-.ais-demo .ais-badge { flex-shrink: 0; border-radius: 9999px; background: var(--beui-muted); padding: .25rem .625rem; font-size: 10px; line-height: 1.5; font-weight: 500; color: var(--beui-muted-foreground); }
+.ais-demo .ais-badge { flex-shrink: 0; border-radius: 9999px; background: var(--beui-muted); padding: .25rem .625rem; font-size: 11px; line-height: 1.5; font-weight: 500; color: var(--beui-muted-foreground); }
 .ais-demo .ais-body { min-height: 0; flex: 1 1 0%; overflow-y: auto; padding: 1.5rem; }
 @media (min-width: 640px) { .ais-demo .ais-body { padding: 2rem; } }
 .ais-demo .ais-copy { max-width: 36rem; margin: 0 auto; }
 .ais-demo .ais-copy p, .ais-demo .ais-copy h3, .ais-demo .ais-copy ul { margin: 0; padding-top: 0; }
 .ais-demo .ais-small { font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
-.ais-demo .ais-h { margin-top: .5rem !important; border-top: 0 !important; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.025em; color: var(--beui-foreground); }
+.ais-demo .ais-h { margin-top: .5rem !important; border-top: 0 !important; font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -.025em; color: var(--beui-foreground); }
 @media (min-width: 640px) { .ais-demo .ais-h { font-size: 1.5rem; line-height: 2rem; } }
 .ais-demo .ais-lead { max-width: 32rem; margin-top: .75rem !important; font-size: .875rem; line-height: 1.5rem; color: var(--beui-muted-foreground); }
 .ais-demo .ais-notes { margin-top: 2rem; border-top: 1px solid var(--beui-border); padding-top: 1.5rem; }

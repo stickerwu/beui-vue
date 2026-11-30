@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import NumberTicker from '../numeric/NumberTicker.vue'
 import ChartTip from './ChartTip.vue'
 import { ink, useReturnsCalendar, type ReturnsCalendarCell, type ReturnsCalendarTooltipData } from './returns-calendar-context'
@@ -19,11 +19,8 @@ const anchor = computed(() => {
   return at ? gridEl.value?.querySelector<HTMLElement>(`[data-return-cell="${at.y}-${at.m}"]`) ?? null : null
 })
 const data = computed<ReturnsCalendarTooltipData>(() => ({ label: tipLabel.value, value: tipValue.value, note: tipNote.value }))
+// ChartTip listens for Escape and outside presses through the shared overlay stack and says so here.
 const dismiss = () => { dismissed.value = tip.value }
-const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && open.value) dismiss() }
-const onDown = (event: PointerEvent) => { if (open.value && event.pointerType === 'touch' && !gridEl.value?.contains(event.target as Node)) dismiss() }
-onMounted(() => { document.addEventListener('keydown', onKey); document.addEventListener('pointerdown', onDown, true) })
-onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown, true) })
 </script>
 
 <template>

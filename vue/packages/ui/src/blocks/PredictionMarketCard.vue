@@ -130,7 +130,7 @@ function hideTip(wait = 0) {
               @focus="(event: FocusEvent) => { if ((event.currentTarget as HTMLElement).matches(':focus-visible')) showTip(outcome.id) }"
               @blur="hideTip()"
               @pointerup="(event: PointerEvent) => { if (event.pointerType === 'touch') tipFor === outcome.id ? hideTip() : showTip(outcome.id) }"
-            >{{ probability(outcome.probability) > 0 ? `${(1 / probability(outcome.probability)).toFixed(1)}×` : '—' }}</button>
+            >{{ probability(outcome.probability) > 0 ? `${(1 / probability(outcome.probability)).toFixed(1)}×` : '–' }}</button>
             <FloatingPanel
               :open="tipFor === outcome.id" :anchor="payoutAnchors[outcome.id]" side="top" align="center" :gap="5" variant="tip"
               class="be-pmc-tip" role="tooltip" @dismiss="hideTip()" @pointerenter="showTip(outcome.id)" @pointerleave="hideTip(120)"
@@ -203,20 +203,20 @@ function hideTip(wait = 0) {
 .be-pmc-status.is-live { color: oklch(64.5% .246 16.439); }
 .be-pmc-live { width: .375rem; height: .375rem; border-radius: 9999px; background: currentColor; }
 
-.be-pmc-body { display: flex; flex: 1; flex-direction: column; margin: 0 .5rem .5rem; padding: .75rem 1rem; border-radius: 1.5rem; background: var(--beui-background); }
+.be-pmc-body { display: flex; flex: 1; flex-direction: column; margin: 0 .5rem .5rem; padding: .75rem 1rem; border-radius: 1rem; background: var(--beui-background); }
 .be-pmc-outcomes { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: .75rem; }
 .be-pmc-outcome > * + * { margin-top: .25rem; }
 .be-pmc-row { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
 .be-pmc-outcome-mark { display: flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; overflow: hidden; border-radius: 9999px; background: var(--beui-muted); }
 .be-pmc-outcome-mark :deep(img) { display: block; width: 100%; height: 100%; }
 .be-pmc-label { min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
-.be-pmc-payout { flex: none; padding: .5rem 0; border: 0; border-radius: .375rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.be-pmc-payout { flex: none; margin-inline: -.5rem; padding: .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; cursor: pointer; }
 .be-pmc-payout:focus-visible, .be-pmc-bookmark:focus-visible { outline: 2px solid var(--beui-ring); }
 
 .be-pmc-odds {
   --odds-ink: var(--beui-foreground); --odds-shadow: currentColor; --odds-border: var(--beui-border); --odds-bg: var(--beui-background); --odds-hover: var(--beui-muted);
   position: relative; display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; min-width: 4rem; min-height: 2.5rem; padding: 0 .75rem; overflow: hidden;
-  border: 1px solid var(--odds-border); border-radius: .75rem; background: var(--odds-bg); color: var(--odds-ink); font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 600;
+  border: 1px solid var(--odds-border); border-radius: 9999px; background: var(--odds-bg); color: var(--odds-ink); font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 500;
   box-shadow: 0 3px 0 var(--odds-shadow); cursor: pointer; transition: background-color .15s;
 }
 .be-pmc-odds.is-positive { --odds-ink: oklch(50.8% .118 165.612); --odds-shadow: oklch(69.6% .17 162.48 / .2); --odds-border: oklch(69.6% .17 162.48 / .25); --odds-bg: oklch(69.6% .17 162.48 / .1); --odds-hover: oklch(69.6% .17 162.48 / .15); }
@@ -237,7 +237,7 @@ function hideTip(wait = 0) {
 .be-pmc-chart { flex: none; width: 3rem; height: 1.25rem; color: oklch(69.6% .17 162.48); }
 :global(:is(.dark, [data-beui-theme='dark']) .be-pmc-chart) { color: oklch(76.5% .177 163.223); }
 .be-pmc-volume { flex: none; }
-.be-pmc-bookmark { display: flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-left: auto; padding: 0; border: 0; border-radius: .75rem; background: transparent; color: inherit; cursor: pointer; transition: background-color .15s; }
+.be-pmc-bookmark { display: flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-left: auto; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: inherit; cursor: pointer; transition: background-color .15s; }
 .be-pmc-bookmark.is-saved { color: var(--beui-foreground); }
 @media (hover: hover) { .be-pmc-bookmark:hover { background: var(--beui-muted); } }
 .be-pmc-bookmark-icon { display: inline-flex; }
@@ -245,5 +245,5 @@ function hideTip(wait = 0) {
 
 <style>
 /* The tooltip is teleported to <body>, outside this component's scope. */
-.be-pmc-tip.be-pmc-tip.be-pmc-tip { box-sizing: border-box; width: 11rem; padding: .25rem .625rem; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); color: var(--beui-foreground); font-size: .75rem; line-height: 1.625; font-weight: 500; text-align: center; white-space: normal; overflow: visible; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+.be-pmc-tip.be-pmc-tip.be-pmc-tip { box-sizing: border-box; width: 11rem; padding: .25rem .75rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font-size: .75rem; line-height: 1.625; font-weight: 500; text-align: center; white-space: normal; overflow: visible; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); }
 </style>

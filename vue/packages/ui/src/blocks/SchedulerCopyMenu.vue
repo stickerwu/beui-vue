@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion-v'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, pressSpring } from '../core/motion'
 import SchedulerIconButton from './SchedulerIconButton.vue'
 import SchedulerTip from './SchedulerTip.vue'
@@ -74,20 +75,8 @@ function onTriggerClick(event: MouseEvent) {
   else open.value = true
 }
 
-watch(open, (isOpen, _previous, onCleanup) => {
-  if (!isOpen) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-  const onPointer = (event: PointerEvent) => {
-    const target = event.target as Node
-    if (root.value && !root.value.contains(target) && !contentElement()?.contains(target)) close()
-  }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  onCleanup(() => {
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('pointerdown', onPointer)
-  })
-})
+// Inside is the trigger root and the teleported panel (`MorphPopover`'s dismissal).
+useDismiss(open, close, root, { ignore: target => Boolean(contentElement()?.contains(target)) })
 
 /* ---- positioning --------------------------------------------------------- */
 

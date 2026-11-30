@@ -2109,5 +2109,11 @@
  "Play a short tick each time the selected value changes. Default false.": "每次选中值变化时播放一声短促的滴答。默认为 false。",
  "Accessible name for the wheel.": "滚轮的无障碍名称。",
  "False mutes every beUI sound under the provider.": "设为 false 会让该 provider 下的所有 beUI 声音静音。",
- "0 to 1, scales every beUI sound.": "0 到 1，缩放所有 beUI 声音的音量。"
+ "0 to 1, scales every beUI sound.": "0 到 1，缩放所有 beUI 声音的音量。",
+ "Called when it closes again. Pass the hook's `resume` (`@resume=\"resume\"`).": "再次关闭时调用。传入该 hook 的 `resume`（`@resume=\"resume\"`）。",
+ "Called when the island opens (hover, focus or a tap). Pass the hook's `pause` (`@pause=\"pause\"`) so toasts don't run out while someone is reading them.": "island 打开时调用（悬停、聚焦或轻点）。传入该 hook 的 `pause`（`@pause=\"pause\"`），这样有人正在阅读时 toast 不会计时走完。",
+ "Element (or selector) to portal into. Defaults to `document.body`.": "挂载到的元素（或选择器）。默认为 `document.body`。",
+ "Kept for compatibility. Hover now only changes colour, so this has no effect.": "为兼容而保留。现在悬停只改变颜色，因此该项不再生效。",
+ "Replace a toast's whole body (the React `renderToast`).": "替换 toast 的整个主体（对应 React 的 `renderToast`）。",
+ "Scale while pressed. Subtle by default, so the press reads as feedback, not a squash. Default: 0.97": "按下时的缩放比例。默认很轻微，让按压读作反馈而不是压扁。默认：0.97"
 }

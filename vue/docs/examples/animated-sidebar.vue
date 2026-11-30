@@ -160,13 +160,13 @@ function selectDestination(label: string, children?: string[]) {
 .sidebar-demo :deep(.be-asb-surface.sidebar-surface) { height: 100%; border-color: color-mix(in srgb, var(--beui-foreground) 8%, transparent); }
 .sidebar-header { padding: .75rem; padding-bottom: .5rem; }
 .brand-row { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: 0 .5rem; overflow: hidden; }
-.brand-mark { display: grid; flex-shrink: 0; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background: var(--beui-foreground); color: var(--beui-background); }
+.brand-mark { display: grid; flex-shrink: 0; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--beui-muted); color: var(--beui-foreground); }
 .team-button {
-  display: flex; flex: 1 1 0%; align-items: center; gap: .5rem; min-width: 0; padding: 0; border: 0; border-radius: .5rem; background: transparent;
+  display: flex; flex: 1 1 0%; align-items: center; gap: .5rem; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: transparent;
   color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none;
 }
 .team-button:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
-.team-name { overflow: hidden; color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.team-name { overflow: hidden; color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .muted { flex-shrink: 0; color: var(--beui-muted-foreground); }
 .sidebar-close { margin-left: auto; color: var(--beui-muted-foreground); }
 .sidebar-close:hover { background: var(--beui-muted); }
@@ -177,11 +177,11 @@ function selectDestination(label: string, children?: string[]) {
 .sidebar-footer { gap: .75rem; padding: .75rem; border-top: 0; }
 .account-button {
   display: flex; align-items: center; gap: .75rem; box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: .25rem; overflow: hidden;
-  border: 0; border-radius: .75rem; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; transition: background-color .15s;
+  border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; transition: background-color .15s;
 }
 .account-button:hover { background: var(--beui-muted); }
 .account-button:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
-.avatar { display: grid; flex-shrink: 0; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #d5ff66; color: #172000; font-size: .75rem; line-height: 1rem; font-weight: 600; }
+.avatar { display: grid; flex-shrink: 0; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #d5ff66; color: #172000; font-size: .75rem; line-height: 1rem; font-weight: 500; }
 .account-text { flex: 1 1 0%; min-width: 0; }
 .account-name, .account-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-name { color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
@@ -199,11 +199,11 @@ function selectDestination(label: string, children?: string[]) {
 .inset-body { display: flex; flex: 1 1 0%; flex-direction: column; justify-content: space-between; min-height: 0; padding: 1.25rem; overflow: hidden; }
 @media (min-width: 640px) { .inset-body { padding: 1.75rem; } }
 .date { margin: 0; color: var(--beui-muted-foreground); font-size: .75rem; line-height: 1rem; font-weight: 500; }
-.greeting { max-width: 28rem; margin: .5rem 0 0; padding: 0; border: 0; color: var(--beui-foreground); font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.025em; }
+.greeting { max-width: 28rem; margin: .5rem 0 0; padding: 0; border: 0; color: var(--beui-foreground); font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -.025em; }
 @media (min-width: 640px) { .greeting { font-size: 1.5rem; line-height: 2rem; } }
 .intro { max-width: 28rem; margin: .5rem 0 0; color: var(--beui-muted-foreground); font-size: .875rem; line-height: 1.5rem; }
 .inset-foot { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--beui-border); }
-.foot-label { margin: 0; color: var(--beui-muted-foreground); font-size: 10px; text-transform: uppercase; letter-spacing: .16em; }
+.foot-label { margin: 0; color: var(--beui-muted-foreground); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; }
 .foot-value { margin: .25rem 0 0; color: var(--beui-foreground); font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
 .foot-hint { display: none; margin: 0; color: var(--beui-muted-foreground); font-size: .75rem; line-height: 1rem; }
 @media (min-width: 640px) { .foot-hint { display: block; } }

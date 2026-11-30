@@ -18,6 +18,9 @@ const phrase = computed(() => safePhrases.value[index.value % safePhrases.value.
 const longest = computed(() => safePhrases.value.reduce((best, current) => current.length > best.length ? current : best))
 const shimmerStyle = computed(() => ({ '--rt-dur': `${props.shimmerDuration}s` }))
 const characters = computed(() => Array.from(`${phrase.value}…`))
+// The letters land plain; one highlight layer over the whole phrase carries the shimmer, so it sweeps across
+// instead of every letter pulsing at once. It fades in as the last letter settles.
+const settle = computed(() => `${phrase.value}…`.length * CASCADE_STAGGER + 0.2)
 
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
@@ -38,13 +41,17 @@ onBeforeUnmount(() => clearInterval(timer))
       <template v-if="variant === 'cascade'">
         <span v-if="reduce" class="rt-phrase rt-shimmer" style="white-space:pre" :style="shimmerStyle">{{ phrase }}…</span>
         <AnimatePresence v-else :initial="false">
-          <motion.span :key="phrase" class="rt-phrase" style="white-space:pre" initial="initial" animate="animate" exit="exit">
+          <motion.span :key="phrase" class="rt-phrase rt-cascade" style="white-space:pre" initial="initial" animate="animate" exit="exit">
             <motion.span
-              v-for="(character, position) in characters" :key="position" class="rt-char rt-shimmer" :style="shimmerStyle"
+              v-for="(character, position) in characters" :key="position" class="rt-char"
               :initial="{ opacity: 0, y: '100%' }"
               :animate="{ opacity: 1, y: '0%', transition: { ...swapSpring, delay: position * CASCADE_STAGGER } }"
               :exit="{ opacity: 0, y: '-100%', transition: { duration: 0.14, ease: easeOut, delay: position * CASCADE_STAGGER * 0.45 } }"
             >{{ character }}</motion.span>
+            <motion.span
+              aria-hidden="true" class="rt-highlight" :style="shimmerStyle"
+              :initial="{ opacity: 0 }" :animate="{ opacity: 1, transition: { duration: 0.3, ease: easeOut, delay: settle } }" :exit="{ opacity: 0, transition: { duration: 0.1, ease: easeOut } }"
+            >{{ characters.join('') }}</motion.span>
           </motion.span>
         </AnimatePresence>
       </template>
@@ -67,10 +74,12 @@ onBeforeUnmount(() => clearInterval(timer))
 .rt-stage { display: grid; overflow: hidden; text-align: left; }
 .rt-measure { visibility: hidden; grid-column: 1; grid-row: 1; white-space: nowrap; }
 .rt-phrase { grid-column: 1; grid-row: 1; justify-self: start; display: inline-block; }
+.rt-cascade { position: relative; font-kerning: none; font-variant-ligatures: none; }
 .rt-char { display: inline-block; white-space: pre; will-change: opacity, transform; }
+.rt-highlight { position: absolute; inset: 0; pointer-events: none; white-space: pre; background-size: 200% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: rt-shimmer var(--rt-dur, 2.2s) linear infinite; background-image: linear-gradient(110deg, transparent 30%, var(--beui-foreground) 50%, transparent 70%); }
 .rt-tabular { font-variant-numeric: tabular-nums; }
 .rt-shimmer { background-size: 200% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: rt-shimmer var(--rt-dur, 2.2s) linear infinite; background-image: linear-gradient(110deg, var(--beui-muted-foreground) 30%, var(--beui-foreground) 50%, var(--beui-muted-foreground) 70%); }
 .rt-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @keyframes rt-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .rt-shimmer { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .rt-shimmer, .rt-highlight { animation: none !important; } }
 </style>

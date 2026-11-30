@@ -15,7 +15,8 @@ export const previewRailMessages: PreviewRailMessages = { label: 'Section naviga
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, shallowRef, useId, useTemplateRef } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, layoutSpring } from '../core/motion'
 
 const props = withDefaults(defineProps<{
@@ -116,25 +117,7 @@ function selectItem(id: string) {
 
 // The next tap outside the rail stands in for the pointer leaving it. The card
 // is a preview, so the tap passes through to whatever it landed on.
-function outside(event: PointerEvent) {
-  if (event.target instanceof Node && rootElement()?.contains(event.target)) return
-  pinnedId.value = null
-}
-function escape(event: KeyboardEvent) {
-  if (event.key === 'Escape') pinnedId.value = null
-}
-watch(pinnedId, pinned => {
-  if (typeof window === 'undefined') return
-  window.removeEventListener('pointerdown', outside, true)
-  window.removeEventListener('keydown', escape)
-  if (pinned === null) return
-  window.addEventListener('pointerdown', outside, true)
-  window.addEventListener('keydown', escape)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', outside, true)
-  window.removeEventListener('keydown', escape)
-})
+useDismiss(() => pinnedId.value !== null, () => { pinnedId.value = null }, rootElement)
 
 function onRootBlur(event: FocusEvent) {
   // Both tick sources leave with the focus: a tap does not always land focus,

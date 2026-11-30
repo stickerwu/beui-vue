@@ -47,7 +47,7 @@ function keys(event: KeyboardEvent) {
 <style>
 .be-picker-hex-wrap { position: relative; display: flex; min-width: 0; flex: 1; }
 .be-picker-hash { pointer-events: none; position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); color: var(--beui-muted-foreground); font-size: .875rem; line-height: 1.25rem; }
-.be-picker-field { box-sizing: border-box; height: 2.25rem; width: 100%; min-width: 0; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); color: var(--beui-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s, box-shadow .15s; }
+.be-picker-field { box-sizing: border-box; height: 2.25rem; width: 100%; min-width: 0; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s, box-shadow .15s; }
 .be-picker-field:focus-visible { border-color: color-mix(in srgb, var(--beui-foreground) 40%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-ring) 30%, transparent); }
 .be-picker-field:disabled { cursor: not-allowed; opacity: .5; }
 .be-picker-hex { padding: 0 .75rem 0 1.5rem; font-family: var(--font-mono, ui-monospace, monospace); text-transform: uppercase; }

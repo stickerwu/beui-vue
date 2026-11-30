@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { AnimatePresence, LayoutGroup, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, h, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, h, nextTick, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import ButtonBase from '../ButtonBase.vue'
 import { useValue } from '../agents/shared'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, pressSpring, swapSpring } from '../core/motion'
 import { walletCardMessages } from './messages'
 import WalletSwapText from './WalletSwapText.vue'
@@ -103,14 +104,6 @@ watch(() => props.balance, balance => {
 })
 const deltaUp = computed(() => (delta.value?.amount ?? 0) > 0)
 
-// Dismissal: a press outside the control, or Escape, closes it.
-function useDismiss(open: () => boolean, close: () => void, root: () => HTMLElement | null | undefined) {
-  const onPointer = (event: PointerEvent) => { if (open() && !root()?.contains(event.target as Node)) close() }
-  const onKey = (event: KeyboardEvent) => { if (open() && event.key === 'Escape') close() }
-  onMounted(() => { document.addEventListener('pointerdown', onPointer, true); document.addEventListener('keydown', onKey) })
-  onBeforeUnmount(() => { document.removeEventListener('pointerdown', onPointer, true); document.removeEventListener('keydown', onKey) })
-}
-
 // Account switcher. Hover only arms after the morph settles, so the panel expanding under the
 // cursor does not flash a phantom hover on whatever row it lands on.
 const accountRoot = useTemplateRef<HTMLElement>('accountRoot')
@@ -122,7 +115,8 @@ watch(accountOpen, open => {
   accountArmed.value = false
   if (open) accountTimer = setTimeout(() => { accountArmed.value = true }, reduce.value ? 0 : 280)
 })
-useDismiss(() => accountOpen.value, () => { accountOpen.value = false }, () => accountRoot.value)
+// Dismissal: a press outside the control, or Escape, closes it.
+useDismiss(accountOpen, () => { accountOpen.value = false }, accountRoot)
 const copiedId = shallowRef<string | null>(null)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 async function copyAddress(account: WalletAccount) {
@@ -155,7 +149,7 @@ watch(searchOpen, open => {
     searchTimer = setTimeout(() => { searchArmed.value = true }, reduce.value ? 0 : 260)
   }
 })
-useDismiss(() => searchOpen.value, () => { searchOpen.value = false }, () => searchRoot.value)
+useDismiss(searchOpen, () => { searchOpen.value = false }, searchRoot)
 const filtered = computed(() => {
   const needle = query.value.trim().toLowerCase()
   const recent = props.searchRecent ?? []
@@ -193,7 +187,7 @@ const actions = computed(() => [
           <AnimatePresence :initial="false" mode="popLayout">
             <motion.button
               v-if="!accountOpen" key="trigger" :layout-id="`${uid}-account`" type="button" aria-haspopup="listbox" :aria-expanded="false"
-              class="be-wallet-head be-wallet-trigger" :transition="morph" :style="{ borderRadius: '16px' }" @click="accountOpen = true"
+              class="be-wallet-head be-wallet-trigger" :transition="morph" :style="{ borderRadius: '20px' }" @click="accountOpen = true"
             >
               <template v-if="activeAccount">
                 <slot name="avatar" :account="activeAccount"><img :src="avatarUrl(activeAccount)" :alt="activeAccount.name" class="be-wallet-avatar"></slot>
@@ -204,7 +198,7 @@ const actions = computed(() => [
           </AnimatePresence>
 
           <AnimatePresence :initial="false" mode="popLayout">
-            <motion.div v-if="accountOpen" key="panel" :layout-id="`${uid}-account`" role="listbox" class="be-wallet-panel is-account" :transition="morph" :style="{ borderRadius: '16px' }">
+            <motion.div v-if="accountOpen" key="panel" :layout-id="`${uid}-account`" role="listbox" class="be-wallet-panel is-account" :transition="morph" :style="{ borderRadius: '24px' }">
               <button type="button" class="be-wallet-head is-panel-head" @click="accountOpen = false">
                 <slot v-if="activeAccount" name="avatar" :account="activeAccount"><img :src="avatarUrl(activeAccount)" :alt="activeAccount.name" class="be-wallet-avatar"></slot>
                 <motion.span layout="position" class="be-wallet-panel-name">{{ activeAccount?.name ?? t.selectAccount }}</motion.span>
@@ -248,12 +242,12 @@ const actions = computed(() => [
             <AnimatePresence :initial="false" mode="popLayout">
               <motion.button
                 v-if="!searchOpen" key="icon" :layout-id="`${uid}-search`" type="button" :aria-label="t.search" class="be-wallet-search-icon"
-                :transition="morph" :style="{ borderRadius: '12px' }" @click="searchOpen = true"
+                :transition="morph" :style="{ borderRadius: '16px' }" @click="searchOpen = true"
               ><Glyph name="search" /></motion.button>
             </AnimatePresence>
 
             <AnimatePresence :initial="false" mode="popLayout">
-              <motion.div v-if="searchOpen" key="panel" :layout-id="`${uid}-search`" class="be-wallet-panel is-search" :transition="morph" :style="{ borderRadius: '16px' }">
+              <motion.div v-if="searchOpen" key="panel" :layout-id="`${uid}-search`" class="be-wallet-panel is-search" :transition="morph" :style="{ borderRadius: '24px' }">
                 <div class="be-wallet-search-row">
                   <motion.span layout="position" :transition="glide" class="be-wallet-search-glyph"><Glyph name="search" /></motion.span>
                   <motion.input
@@ -346,19 +340,19 @@ const actions = computed(() => [
 .be-wallet-panel.is-account { z-index: 30; }
 .be-wallet-panel.is-search { z-index: 40; }
 .be-wallet-head.is-panel-head { box-sizing: border-box; width: 100%; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; outline: none; }
-.be-wallet-list { box-sizing: border-box; margin: 0; padding: .375rem; list-style: none; overflow-y: auto; }
+.be-wallet-list { box-sizing: border-box; margin: 0; padding: .5rem; list-style: none; overflow-y: auto; }
 .be-wallet-list.is-accounts { max-height: 16rem; }
 .be-wallet-list.is-search { max-height: 14rem; }
 .be-wallet-list.is-unarmed { pointer-events: none; }
-.be-wallet-item { display: flex; align-items: center; padding-right: .25rem; border-radius: .75rem; color: var(--beui-muted-foreground); font-size: .875rem; line-height: 1.25rem; transition: background-color .15s, color .15s; }
+.be-wallet-item { display: flex; align-items: center; padding-right: .5rem; border-radius: 9999px; color: var(--beui-muted-foreground); font-size: .875rem; line-height: 1.25rem; transition: background-color .15s, color .15s; }
 .be-wallet-item.is-selected { background: var(--beui-muted); color: var(--beui-foreground); }
 @media (hover: hover) { .be-wallet-item.is-armed:not(.is-selected):hover { background: var(--beui-muted); color: var(--beui-foreground); } }
-.be-wallet-option { display: flex; min-width: 0; flex: 1; align-items: center; gap: .625rem; padding: .5rem; border: 0; border-radius: .75rem; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
+.be-wallet-option { display: flex; min-width: 0; flex: 1; align-items: center; gap: .625rem; padding: .5rem; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .be-wallet-option-text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .be-wallet-option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .be-wallet-option-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); }
 .be-wallet-check { color: var(--beui-foreground); }
-.be-wallet-copy { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
+.be-wallet-copy { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
 @media (hover: hover) { .be-wallet-copy:hover { background: var(--beui-muted); color: var(--beui-foreground); } }
 .be-wallet-copy-icon { position: relative; display: inline-grid; flex: none; place-items: center; width: .875rem; height: .875rem; overflow: hidden; }
 .be-wallet-copy-glyph { display: inline-flex; }
@@ -367,14 +361,14 @@ const actions = computed(() => [
 .be-wallet-tools { display: flex; flex: none; align-items: center; gap: .25rem; }
 .be-wallet-search { flex: none; }
 .be-wallet-search-slot { width: 2rem; height: 2rem; }
-.be-wallet-search-icon { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
+.be-wallet-search-icon { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
 @media (hover: hover) { .be-wallet-search-icon:hover { background: var(--beui-muted); color: var(--beui-foreground); } }
-.be-wallet-search-row { display: flex; align-items: center; gap: .5rem; height: 2.25rem; padding: 0 .75rem; }
+.be-wallet-search-row { display: flex; align-items: center; gap: .625rem; height: 2.5rem; padding: 0 1rem; }
 .be-wallet-search-glyph { display: inline-flex; flex: none; color: var(--beui-muted-foreground); }
 .be-wallet-search-input { min-width: 0; flex: 1; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: .875rem; line-height: 1.25rem; outline: none; }
 .be-wallet-search-input::placeholder { color: var(--beui-muted-foreground); }
 .be-wallet-rule { height: 1px; background: color-mix(in srgb, var(--beui-border) 40%, transparent); }
-.be-wallet-recent { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .625rem; padding: .5rem .625rem; border: 0; border-radius: .75rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
+.be-wallet-recent { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .625rem; height: 2rem; padding: 0 .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; text-align: left; cursor: pointer; outline: none; transition: background-color .15s, color .15s; }
 @media (hover: hover) { .be-wallet-recent.is-armed:hover { background: var(--beui-muted); color: var(--beui-foreground); } }
 .be-wallet-recent-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .be-wallet-empty { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 2rem 1rem; text-align: center; }
@@ -394,8 +388,8 @@ const actions = computed(() => [
 @media (hover: hover) { .be-wallet-eye:hover { color: var(--beui-foreground); } }
 .be-wallet-amount { display: flex; max-width: 100%; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; color: var(--beui-foreground); }
 .be-wallet-delta-slot { display: flex; align-items: center; justify-content: center; height: 1.75rem; margin-top: .5rem; }
-.be-wallet-mask { transform: translateY(3px); font-size: .875rem; font-weight: 600; line-height: 1; letter-spacing: .3em; color: var(--beui-muted-foreground); }
-.be-wallet-delta { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border-radius: 9999px; font-size: .75rem; line-height: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.be-wallet-mask { transform: translateY(3px); font-size: .875rem; font-weight: 500; line-height: 1; letter-spacing: .3em; color: var(--beui-muted-foreground); }
+.be-wallet-delta { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border-radius: 9999px; font-size: .75rem; line-height: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .be-wallet-delta.is-up { background: oklch(69.6% .17 162.48 / .15); color: oklch(59.6% .145 163.225); }
 .be-wallet-delta.is-down { background: oklch(63.7% .237 25.331 / .15); color: oklch(57.7% .245 27.325); }
 :global(:is(.dark, [data-beui-theme='dark']) .be-wallet-delta.is-up) { color: oklch(76.5% .177 163.223); }

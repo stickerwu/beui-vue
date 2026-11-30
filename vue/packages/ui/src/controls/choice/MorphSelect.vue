@@ -3,6 +3,7 @@ export { selectMessages as selectMorphMessages, type SelectMessages as SelectMor
 </script>
 
 <script setup lang="ts">
+import { useDismiss } from '../../core/dismiss'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, nextTick, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import type { ChoiceOption } from '../types'
@@ -55,15 +56,20 @@ const current = computed(() => props.modelValue !== undefined ? props.modelValue
 const registry = shallowRef(new Map<string, { label: string; disabled: boolean; count: number }>())
 const headerPlaceholder = shallowRef(selectMessages.valuePlaceholder)
 
-function setOpen(next: boolean) { open.value = next }
-function close() {
-  if (root.value?.contains(document.activeElement)) restoreFocus = true
-  open.value = false
+// Whether the latest open or close skips its animation (the keyboard asked for it).
+const instant = shallowRef(false)
+function setOpen(next: boolean, now = false) {
+  if (next !== open.value) instant.value = now
+  open.value = next
 }
-function select(next: string) {
+function close(now = false) {
+  if (root.value?.contains(document.activeElement)) restoreFocus = true
+  setOpen(false, now)
+}
+function select(next: string, now = false) {
   if (props.modelValue === undefined) internalValue.value = next
   emit('update:modelValue', next)
-  close()
+  close(now)
 }
 watch(open, async isOpen => {
   if (isOpen || !restoreFocus) return
@@ -85,14 +91,9 @@ function unregister(value: string) {
 }
 const rows = computed(() => Array.from(registry.value, ([id, entry]) => ({ id, label: entry.label, disabled: entry.disabled })))
 
-watch(open, (isOpen, _, onCleanup) => {
-  if (!isOpen) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-  const onPointer = (event: PointerEvent) => { if (root.value && !root.value.contains(event.target as Node)) open.value = false }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  onCleanup(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onPointer) })
-})
+// Escape hands focus back to the trigger and closes at once; an outside press
+// leaves focus where the press put it and folds the panel back.
+useDismiss(open, reason => { if (reason === 'escape') close(true); else setOpen(false) }, root)
 
 const selectedOption = computed(() => props.options?.find(option => option.value === current.value))
 
@@ -101,6 +102,7 @@ const context: MorphSelectContext = {
   open: computed(() => open.value),
   setOpen,
   select,
+  instant,
   register,
   unregister,
   labelFor: value => value === undefined ? undefined : registry.value.get(value)?.label,
@@ -154,5 +156,5 @@ provide(morphSelectKey, context)
 .be-smorph-value[data-placeholder] { color: var(--beui-muted-foreground); }
 .be-smorph-option { display: inline-flex; align-items: center; gap: .5rem; }
 .be-smorph-dot { width: .65rem; height: .65rem; border-radius: 50%; }
-.be-smorph-group { padding: .375rem .625rem .125rem; color: var(--beui-muted-foreground); font-size: .75rem; list-style: none; }
+.be-smorph-group { padding: .375rem .75rem .125rem; color: var(--beui-muted-foreground); font-size: .75rem; list-style: none; }
 </style>

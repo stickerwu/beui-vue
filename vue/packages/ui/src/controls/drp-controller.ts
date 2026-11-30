@@ -2,10 +2,12 @@ import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, onMounted, nextTick, shallowRef, useId, watch } from 'vue'
 import {
   DAY, dateRangePickerMessages, fill, iso, monthOf, ordered, parse, shiftMonth,
-  type DateRange, type DateRangePickerMessages, type DateRangePreset,
+  type DateRange, type DateRangePickerMessages, type DateRangePickerMode, type DateRangePreset,
 } from './drp-core'
+import { dateFormats } from './drp-formats'
 
 export interface DrpProps {
+  mode?: DateRangePickerMode
   defaultValue?: DateRange | null
   defaultMonth?: string
   min?: string
@@ -24,6 +26,11 @@ export interface DrpProps {
 
 type View = 'days' | 'months' | 'years'
 
+/** A single-mode value: the day in `from`, reported as both endpoints. */
+function asSingleDate(range: DateRange | null): DateRange | null {
+  return range && range.to !== range.from ? { from: range.from, to: range.from } : range
+}
+
 /**
  * Range state for the picker, a port of `useDateRangePickerController`. Everything the React
  * version re-derives each render is a `computed` here; the effects that run after a render are
@@ -39,14 +46,17 @@ export function useDrpController(
   const strings = computed(() => ({ ...dateRangePickerMessages, ...props.labels }))
   const t = (key: keyof DateRangePickerMessages, values?: Record<string, string | number>) => fill(strings.value[key], values)
   const locale = computed(() => props.locale ?? 'en-US')
-  const label = computed(() => props.label ?? t('label'))
+  const single = computed(() => props.mode === 'single')
+  const label = computed(() => props.label ?? t(single.value ? 'singleLabel' : 'label'))
   const now = new Date()
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
   const internalValue = shallowRef<DateRange | null>(props.defaultValue ?? null)
+  // In single mode a value is one day: `from`, reported as both endpoints.
   const value = computed(() => {
     const controlled = controlledValue()
-    return controlled === undefined ? internalValue.value : controlled
+    const selected = controlled === undefined ? internalValue.value : controlled
+    return single.value ? asSingleDate(selected ?? null) : selected
   })
   const internalOpen = shallowRef(props.defaultOpen ?? false)
   const open = computed(() => controlledOpen() ?? internalOpen.value)
@@ -76,10 +86,12 @@ export function useDrpController(
   }
   checkRange(value.value)
 
-  const initial = (() => {
+  // React re-derives this every render, so a reopened popover starts at the current value.
+  const initialDate = () => {
     const { min, max } = props
     return props.defaultMonth ?? value.value?.from ?? (min && today < min ? min : max && today > max ? max : today)
-  })()
+  }
+  const initial = initialDate()
   const requestedMonth = shallowRef(monthOf(initial))
   const month = computed(() => {
     const { min, max } = props
@@ -115,17 +127,13 @@ export function useDrpController(
   })
   onBeforeUnmount(() => hoverQuery?.removeEventListener?.('change', updateHover))
 
-  const formats = computed(() => ({
-    month: new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-    monthName: new Intl.DateTimeFormat(locale.value, { month: 'long', timeZone: 'UTC' }),
-    date: new Intl.DateTimeFormat(locale.value, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-    short: new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-    shortNoYear: new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
-  }))
+  // Built once per locale and shared by every picker: building Intl formatters is costly.
+  const formats = computed(() => dateFormats(locale.value))
   const unavailable = (date: string) =>
     Boolean(props.disabled) || Boolean(props.min && date < props.min) || Boolean(props.max && date > props.max) || Boolean(props.isDateDisabled?.(date))
   const rangeAvailable = (range: DateRange) => {
     const first = parse(range.from)
+    if (single.value) return !unavailable(range.from)
     const last = parse(range.to ?? range.from)
     if (last < first || unavailable(range.from) || unavailable(range.to ?? range.from)) return false
     // Only scan interiors when the consumer supplies unavailable dates.
@@ -190,12 +198,15 @@ export function useDrpController(
           return {
             id: date,
             label: formats.value.monthName.format(parse(date)),
+            // Three columns leave a long name like "November" no room in its
+            // pill, so the grid shows the short name; `label` stays the name.
+            short: formats.value.shortMonthName.format(parse(date)),
             disabled: Boolean(props.disabled) || Boolean(props.min && date < monthOf(props.min)) || Boolean(props.max && date > monthOf(props.max)),
           }
         })
       : Array.from({ length: Math.max(0, yearPageEnd.value - yearPage.value + 1) }, (_, index) => {
           const choiceYear = yearPage.value + index
-          return { id: String(choiceYear), label: String(choiceYear), disabled: Boolean(props.disabled) || choiceYear < minYear.value || choiceYear > maxYear.value }
+          return { id: String(choiceYear), label: String(choiceYear), short: String(choiceYear), disabled: Boolean(props.disabled) || choiceYear < minYear.value || choiceYear > maxYear.value }
         }))
 
   // The effects the React version runs after every render: hand focus back to a month/year
@@ -220,7 +231,8 @@ export function useDrpController(
   const settle = () => { void nextTick(afterRender) }
   onMounted(() => { if (pendingFocus) settle() })
 
-  const change = (next: DateRange | null) => {
+  const change = (range: DateRange | null) => {
+    const next = single.value ? asSingleDate(range) : range
     if (props.disabled || (next && !rangeAvailable(next))) return
     if (controlledValue() === undefined) internalValue.value = next
     emitValue(next)
@@ -231,7 +243,10 @@ export function useDrpController(
     if (unavailable(date)) return
     cursor.value = date
     const range = value.value
-    if (!range || range.to) {
+    if (single.value) {
+      change({ from: date })
+      announcement.value = t('singleSelected', { date: formats.value.date.format(parse(date)) })
+    } else if (!range || range.to) {
       change({ from: date })
       announcement.value = t('startSelected', { date: formats.value.date.format(parse(date)) })
     } else {
@@ -335,7 +350,7 @@ export function useDrpController(
     if (view.value === 'days') pendingFocus = true
     else returnToTrigger = view.value
     change(null)
-    announcement.value = t('cleared')
+    announcement.value = t(single.value ? 'singleCleared' : 'cleared')
     settle()
   }
   const selectPreset = (range: DateRange, name: string) => {
@@ -347,11 +362,17 @@ export function useDrpController(
     cursor.value = range.from
     announcement.value = t('presetSelected', { name })
   }
+  // Switching mode drops a half-picked range and an announcement about the old mode.
+  watch(single, () => {
+    announcement.value = ''
+    preview.value = null
+  }, { flush: 'sync' })
   // A reopened popover starts a fresh calendar session, retaining its range.
   watch(open, isOpen => {
     if (!isOpen) return
-    setMonth(monthOf(initial))
-    cursor.value = value.value?.from ?? initial
+    const start = initialDate()
+    setMonth(monthOf(start))
+    cursor.value = value.value?.from ?? start
     preview.value = null
     view.value = 'days'
     focusChoices.value = false
@@ -363,7 +384,7 @@ export function useDrpController(
   const contentId = `${uid}-content`
   return {
     triggerId, contentId,
-    value, change, open, setOpen, trigger, content, root, label, locale, t, today, canHover, reduce,
+    value, single, change, open, setOpen, trigger, content, root, label, locale, t, today, canHover, reduce,
     disabled: computed(() => Boolean(props.disabled)), showSummary: computed(() => props.showSummary ?? true), presets: computed(() => props.presets ?? []),
     autoFocus: computed(() => Boolean(props.autoFocus)),
     month, view, heading, help, choicesId, monthTrigger, yearTrigger, formats, year, yearPage, yearPageEnd,

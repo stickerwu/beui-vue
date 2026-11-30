@@ -54,7 +54,7 @@ onBeforeUnmount(() => clearInterval(timer))
 .candle-demo > * + * { margin-top: 12px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 4px; }
 .title { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; }
-.sim { padding: 2px 6px; border: 1px solid var(--beui-border); border-radius: 4px; font-size: 9px; line-height: 1.42857; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
+.sim { padding: 2px 8px; border: 1px solid var(--beui-border); border-radius: 9999px; font-size: 11px; line-height: 1.42857; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--beui-muted-foreground); }
 .candle-demo :deep(.plot-gap) { margin-top: 16px; }
 .actions { display: flex; align-items: center; gap: 8px; }
 </style>

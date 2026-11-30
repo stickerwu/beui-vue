@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<DateRangePickerRootProps & {
   /** Extra classes for the calendar. */
   calendarClassName?: string
 }>(), {
-  modelValue: undefined, defaultValue: undefined, open: undefined, autoFocus: true, showSummary: false,
+  mode: 'range', modelValue: undefined, defaultValue: undefined, open: undefined, autoFocus: true, showSummary: false,
   disabled: false, closeOnSelect: false, defaultOpen: false, inline: false,
 })
 const emit = defineEmits<{
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 
 <template>
   <DateRangePicker
-    :model-value="props.modelValue" :default-value="props.defaultValue" :default-month="props.defaultMonth" :min="props.min" :max="props.max"
+    :mode="props.mode" :model-value="props.modelValue" :default-value="props.defaultValue" :default-month="props.defaultMonth" :min="props.min" :max="props.max"
     :is-date-disabled="props.isDateDisabled" :presets="props.presets" :locale="props.locale" :label="props.label" :disabled="props.disabled"
     :auto-focus="props.autoFocus" :show-summary="props.showSummary" :open="props.open" :default-open="props.defaultOpen"
     :close-on-select="props.closeOnSelect" :labels="props.labels"

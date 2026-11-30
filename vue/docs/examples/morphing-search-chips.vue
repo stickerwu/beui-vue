@@ -3,10 +3,10 @@ import { MorphingSearchChips } from 'beui-vue'
 
 const tiles = [
   'linear-gradient(to bottom right, rgb(251 113 133 / .4), rgb(253 186 116 / .3))',
-  'linear-gradient(to bottom right, rgb(56 189 248 / .4), rgb(129 140 248 / .3))',
+  'linear-gradient(to bottom right, rgb(56 189 248 / .4), rgb(96 165 250 / .3))',
   'linear-gradient(to bottom right, rgb(52 211 153 / .4), rgb(94 234 212 / .3))',
   'linear-gradient(to bottom right, rgb(252 211 77 / .4), rgb(253 164 175 / .3))',
-  'linear-gradient(to bottom right, rgb(167 139 250 / .4), rgb(240 171 252 / .3))',
+  'linear-gradient(to bottom right, rgb(244 114 182 / .4), rgb(253 164 175 / .3))',
   'linear-gradient(to bottom right, rgb(94 234 212 / .4), rgb(125 211 252 / .3))',
 ]
 const suggestions = ['dashboards', 'data tables', 'dark mode', 'empty states', 'onboarding', 'pricing pages', 'settings', 'sign in']

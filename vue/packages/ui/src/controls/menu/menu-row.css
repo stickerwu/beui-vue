@@ -1,0 +1,33 @@
+/* The row shape every menu item shares, and the highlight behind the active row.
+   Port of `MENU_ITEM_CLASS` and `MenuItemHighlight` in `components/motion/menu/menu-item-highlight.tsx`.
+   Menus add their own gap, colour and states on top. */
+
+.be-menu-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  align-items: center;
+  margin: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+}
+
+.be-menu-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--beui-foreground) 7%, transparent);
+  pointer-events: none;
+}
+.be-menu-highlight[data-tone='destructive'] { background: color-mix(in srgb, var(--beui-destructive) 10%, transparent); }

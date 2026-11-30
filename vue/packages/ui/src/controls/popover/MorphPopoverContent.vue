@@ -1,3 +1,14 @@
+<script lang="ts">
+import { Fragment, h } from 'vue'
+
+/**
+ * Renders nothing where it is written. An empty fragment is the only placeholder the server and
+ * the client agree on: the SSR compiler strips template comments, so a comment root would leave
+ * a node out of the server markup and shift every sibling after it during hydration.
+ */
+export default { render: () => h(Fragment, null, []) }
+</script>
+
 <script setup lang="ts">
 import { inject, onBeforeUnmount, onMounted, useAttrs, useSlots } from 'vue'
 import { MORPH_PARTS_KEY, type MorphPart } from './pop-helpers'
@@ -44,5 +55,3 @@ const part: MorphPart = {
 onMounted(() => parts.register(part))
 onBeforeUnmount(() => parts.unregister(part))
 </script>
-
-<template><!-- the panel is rendered by the parent PopoverMorph --></template>

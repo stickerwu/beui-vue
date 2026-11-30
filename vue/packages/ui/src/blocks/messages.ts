@@ -313,6 +313,11 @@ export const commandPaletteMessages = {
   dialog: 'Command palette',
   list: 'Commands',
   results: 'Results',
+  navigate: 'Navigate',
+  select: 'Select',
+  dismiss: 'Close',
+  recent: 'Recent',
+  clearRecent: 'Clear recent',
 }
 export type CommandPaletteMessages = typeof commandPaletteMessages
 

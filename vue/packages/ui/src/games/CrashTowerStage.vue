@@ -136,7 +136,7 @@ const view = computed(() => {
 .tower-block[data-kind='fallen'] { background: color-mix(in oklab, var(--beui-muted-foreground) 40%, transparent); }
 .tower-crack { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tower-crack path { stroke: color-mix(in oklab, var(--beui-foreground) 35%, transparent); }
-.tower-label { position: absolute; top: 50%; left: 100%; translate: 0 -50%; margin-left: 8px; font-size: 10px; line-height: 1; color: var(--beui-muted-foreground); font-variant-numeric: tabular-nums; }
+.tower-label { position: absolute; top: 50%; left: 100%; translate: 0 -50%; margin-left: 8px; font-size: 11px; line-height: 1; color: var(--beui-muted-foreground); font-variant-numeric: tabular-nums; }
 .tower-label.cash { margin-left: 24px; }
 .tower-flag { position: absolute; top: 50%; left: 100%; width: 14px; height: 10px; margin-left: 2px; translate: 0 -50%; transform-origin: left; background: var(--beui-primary); clip-path: polygon(0 0, 0 100%, 100% 50%); }
 </style>

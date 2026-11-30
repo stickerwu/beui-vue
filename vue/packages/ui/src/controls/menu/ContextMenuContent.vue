@@ -1,36 +1,37 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
-import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { AnimatePresence, motion } from 'motion-v'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import { easeOut } from '../../core/motion'
+import PresenceGate from '../../layout/PresenceGate.vue'
 import { useContextRoot } from './context-shared'
-import { TYPEAHEAD_RESET, VIEWPORT_PADDING, clamp } from './menu-shared'
+import { VIEWPORT_PADDING, clamp } from './menu-shared'
+import { enabledItems, useMenuNavigation } from './use-menu-navigation'
 import './menu.css'
 
-// Always mounted, clipped to a small rounded rect at the click point and
-// opened to full size on one ease. Port of `ContextMenuContent`.
+// Mounted only while open: a closed menu leaves nothing on the page. It opens
+// as a small rounded rect at the click point that grows to full size on one
+// ease, and folds back into that point on the way out. Port of `ContextMenuContent`.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   /** Accessible name of the menu. Overrides the root's `label`. */
   ariaLabel?: string
 }>()
 const MORPH_DURATION = 0.3
+const EXIT_DURATION = 0.2
+const CLIP_SHOWN = 'inset(0px 0px 0px 0px round 12px)'
 const root = useContextRoot('ContextMenuContent')
+const navigate = useMenuNavigation(root.open, root.invocation)
 const mounted = shallowRef(false)
-const position = shallowRef({ x: 0, y: 0 })
+const position = shallowRef({ ...root.point.value })
 const origin = shallowRef({ x: 0, y: 0 })
 const size = shallowRef({ width: 0, height: 0 })
 const morphReady = shallowRef(false)
-let typeahead = ''
-let typeaheadTimer: ReturnType<typeof setTimeout> | undefined
 
 onMounted(() => { mounted.value = true })
 
 function setContent(node: unknown) {
   const el = (node as { $el?: HTMLElement } | null)?.$el ?? (node as HTMLElement | null)
   root.contentEl.value = el instanceof HTMLElement ? el : null
-}
-function enabledItems() {
-  return Array.from(root.contentEl.value?.querySelectorAll<HTMLElement>('[data-context-menu-item="true"]:not([data-disabled="true"])') ?? [])
 }
 
 function collapsedClip(from: { x: number; y: number }, extent: { width: number; height: number }) {
@@ -42,11 +43,23 @@ function collapsedClip(from: { x: number; y: number }, extent: { width: number; 
   return `inset(${top}px ${right}px ${bottom}px ${left}px round 10px)`
 }
 
-watch([root.open, root.point, root.invocation, root.modality, root.reduce, mounted], (_now, _prev, cleanup) => {
-  if (!root.open.value) { morphReady.value = false; return }
+const instant = computed(() => root.reduce.value || root.modality.value === 'keyboard')
+
+// A fresh panel starts at the new point before it is measured, as a freshly
+// mounted one does upstream; the measure below then clamps it into the viewport.
+watch(root.invocation, () => { position.value = { ...root.point.value } })
+
+// Runs for each invocation, and again when the menu reopens during its exit.
+watch([root.open, root.point, root.invocation, instant, mounted], (_now, _prev, cleanup) => {
+  if (!root.open.value) {
+    // The next panel starts from scratch, as a freshly mounted one would.
+    morphReady.value = false
+    origin.value = { x: 0, y: 0 }
+    size.value = { width: 0, height: 0 }
+    return
+  }
   const content = root.contentEl.value
   if (!content) return
-  content.dataset.invocation = String(root.invocation.value)
   const rect = content.getBoundingClientRect()
   const point = root.point.value
   const left = Math.max(VIEWPORT_PADDING, Math.min(Math.max(point.x, VIEWPORT_PADDING), window.innerWidth - rect.width - VIEWPORT_PADDING))
@@ -58,7 +71,7 @@ watch([root.open, root.point, root.invocation, root.modality, root.reduce, mount
     y: clamp(point.y - top, 12, Math.max(12, rect.height - 12)),
   }
   morphReady.value = false
-  if (root.reduce.value || root.modality.value === 'keyboard') { morphReady.value = true; return }
+  if (instant.value) { morphReady.value = true; return }
   // Let the measured collapsed clip paint once before expanding it. Without
   // this preparation frame, the first invocation can batch both states and
   // appear at full size without the morph.
@@ -67,69 +80,77 @@ watch([root.open, root.point, root.invocation, root.modality, root.reduce, mount
   cleanup(() => { cancelAnimationFrame(prepareFrame); cancelAnimationFrame(openFrame) })
 }, { flush: 'post', immediate: true })
 
-watch(root.open, (now, _prev, cleanup) => {
-  if (!now) return
-  const frame = requestAnimationFrame(() => { enabledItems()[0]?.focus({ preventScroll: true }) })
+watch([root.open, mounted], (_now, _prev, cleanup) => {
+  if (!root.open.value || !mounted.value) return
+  const frame = requestAnimationFrame(() => { enabledItems(root.contentEl.value)[0]?.focus({ preventScroll: true }) })
   cleanup(() => cancelAnimationFrame(frame))
-}, { flush: 'post' })
-
-onBeforeUnmount(() => { if (typeaheadTimer) clearTimeout(typeaheadTimer) })
-
-function moveFocus(direction: 1 | -1) {
-  const items = enabledItems()
-  if (items.length === 0) return
-  const current = items.indexOf(document.activeElement as HTMLElement)
-  const next = current < 0 ? 0 : (current + direction + items.length) % items.length
-  items[next]?.focus()
-}
+}, { flush: 'post', immediate: true })
 
 function onKeydown(event: KeyboardEvent) {
+  // Set before the key moves focus, so the highlight it lands on jumps.
+  root.setGlide(false)
   if (event.key === 'Escape') {
+    // A layer opened above the panel (a tooltip on one of its rows) answers
+    // first; the menu stays until it is the innermost open layer.
+    if (!root.isEscapeOwner(event)) return
     event.preventDefault()
-    root.setOpen(false)
+    root.closeFromKey()
     root.triggerEl.value?.focus()
     return
   }
-  if (event.key === 'Tab') { root.setOpen(false); return }
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); moveFocus(event.key === 'ArrowDown' ? 1 : -1); return }
-  if (event.key === 'Home' || event.key === 'End') {
-    event.preventDefault()
-    const items = enabledItems()
-    items[event.key === 'Home' ? 0 : items.length - 1]?.focus()
-    return
-  }
-  if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    typeahead += event.key.toLocaleLowerCase()
-    if (typeaheadTimer) clearTimeout(typeaheadTimer)
-    typeaheadTimer = setTimeout(() => { typeahead = '' }, TYPEAHEAD_RESET)
-    enabledItems().find(item => (item.dataset.label ?? item.textContent ?? '').trim().toLocaleLowerCase().startsWith(typeahead))?.focus()
-  }
+  if (event.key === 'Tab') { root.closeFromKey(); return }
+  navigate(event, root.contentEl.value)
+}
+function onPointermove(event: PointerEvent) {
+  if (event.pointerType !== 'touch') root.setGlide(true)
 }
 
-const visualOpen = computed(() => root.open.value && morphReady.value)
-const clipShown = 'inset(0px 0px 0px 0px round 12px)'
+function timing(duration: number) {
+  return root.modality.value === 'keyboard'
+    ? { duration: 0 }
+    : root.reduce.value
+      ? { duration: 0.1, ease: easeOut }
+      : { duration, ease: easeOut }
+}
 const animate = computed(() => ({
-  opacity: visualOpen.value ? 1 : 0,
-  clipPath: root.reduce.value || root.modality.value === 'keyboard' || visualOpen.value ? clipShown : collapsedClip(origin.value, size.value),
+  opacity: morphReady.value ? 1 : 0,
+  clipPath: instant.value || morphReady.value ? CLIP_SHOWN : collapsedClip(origin.value, size.value),
 }))
-const transition = computed(() => root.modality.value === 'keyboard'
-  ? { duration: 0 }
-  : root.reduce.value
-    ? { duration: 0.1, ease: easeOut }
-    : { clipPath: { duration: MORPH_DURATION, ease: easeOut }, opacity: { duration: MORPH_DURATION, ease: easeOut } })
+const transition = computed(() => timing(MORPH_DURATION))
+// A leaving panel is never rendered again, so its exit reads the key flag from
+// the AnimatePresence `custom`: a menu closed from a key goes at once, any
+// other close folds back into the point it opened from, faster than it grew.
+const variants = computed(() => {
+  const hidden = instant.value ? CLIP_SHOWN : collapsedClip(origin.value, size.value)
+  return {
+    gone: (fromKey = false) => fromKey
+      ? { opacity: 0, clipPath: CLIP_SHOWN, transition: { duration: 0 } }
+      : { opacity: 0, clipPath: hidden, transition: root.reduce.value ? { duration: 0.1, ease: easeOut } : { duration: EXIT_DURATION, ease: easeOut } },
+  }
+})
 </script>
 
 <template>
   <Teleport v-if="mounted" to="body">
-    <div data-context-menu-portal="" :aria-hidden="!root.open.value" :inert="!root.open.value" class="be-ctx-portal"
-      :style="{ left: `${position.x}px`, top: `${position.y}px`, pointerEvents: root.open.value ? 'auto' : 'none' }">
-      <motion.div
-        v-bind="$attrs" :ref="setContent" :id="root.menuId" role="menu" :aria-label="props.ariaLabel ?? ($attrs['aria-label'] as string | undefined) ?? root.label.value"
-        :data-morph-ready="morphReady ? 'true' : 'false'" tabindex="-1" class="be-ctx-panel" :initial="false" :animate="animate" :transition="transition"
-        @keydown="onKeydown" @contextmenu.prevent
-      >
-        <slot />
-      </motion.div>
-    </div>
+    <AnimatePresence :custom="root.modality.value === 'keyboard'">
+      <PresenceGate v-if="root.open.value" key="menu" v-slot="{ gate }">
+        <!-- The panel's clip-path would cut a box-shadow, so the wrapper draws
+             the system's one panel shadow as a drop-shadow instead. -->
+        <div
+          data-context-menu-portal="" class="be-ctx-portal" :inert="gate.inert"
+          :style="{ ...gate.style, left: `${position.x}px`, top: `${position.y}px` }"
+        >
+          <motion.div
+            v-bind="$attrs" :ref="setContent" :id="root.menuId" :data-level="root.menuId" role="menu"
+            :aria-label="props.ariaLabel ?? ($attrs['aria-label'] as string | undefined) ?? root.label.value"
+            :data-morph-ready="morphReady ? 'true' : 'false'" tabindex="-1" class="be-ctx-panel"
+            :initial="false" :animate="animate" :transition="transition" :variants="variants" exit="gone"
+            @keydown="onKeydown" @pointermove="onPointermove" @contextmenu.prevent
+          >
+            <slot />
+          </motion.div>
+        </div>
+      </PresenceGate>
+    </AnimatePresence>
   </Teleport>
 </template>

@@ -104,7 +104,7 @@ function select(item: SidebarDestination) {
 .be-asb-shell .be-asb-shell-panel { min-height: 0; }
 .be-asb-shell .be-asb-shell-inset { min-height: 0; }
 .be-asb-shell-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; padding: 0 .5rem; overflow: hidden; }
-.be-asb-shell-title { font-size: .875rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.be-asb-shell-title { font-size: .875rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .be-asb-shell-bar { display: flex; align-items: center; height: 4rem; padding: 0 1rem; border-bottom: 1px solid var(--beui-border); }
 @media (min-width: 768px) { .be-asb-mobile-only { display: none; } }
 .be-asb-shell-trigger { color: var(--beui-muted-foreground); }

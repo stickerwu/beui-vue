@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { motion } from 'motion-v'
 import { computed, onBeforeUnmount, useId } from 'vue'
-import { layoutSpring } from '../../core/motion'
-import { SUB_GRACE, SUB_OPEN_DELAY, enabledItems, insidePolygon, useLevel, useRoot, type SubContext } from './menu-shared'
+import MenuItemHighlight, { MENU_ITEM_CLASS } from './MenuItemHighlight.vue'
+import { SUB_GRACE, SUB_OPEN_DELAY, insidePolygon, useLevel, useRoot, type SubContext } from './menu-shared'
+import { enabledItems } from './use-menu-navigation'
 import './menu.css'
 
 // One row. The submenu trigger is the same row with `sub` wired in. Port of
-// `ItemBase` and `DropdownMenuSubTrigger` in `components/motion/dropdown-menu.tsx`.
+// `ItemBase` (`components/motion/dropdown-menu/item-base.tsx`) and
+// `DropdownMenuSubTrigger`.
 const props = withDefaults(defineProps<{
   disabled?: boolean
   closeOnSelect?: boolean
@@ -92,11 +93,13 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-function onClick() {
+function onClick(event: MouseEvent) {
   if (props.disabled) return
-  if (props.sub) { props.sub.setOpen(true, 'first'); return }
+  // Keys open the submenu in onKeydown, so a click here is a pointer or a tap.
+  if (props.sub) { props.sub.setOpen(true, 'first', false); return }
   emit('select')
-  if (props.closeOnSelect) root.setOpen(false)
+  // `detail` is 0 when Enter or Space picked the row: close without animating.
+  if (props.closeOnSelect) root.setOpen(false, 'first', event.detail === 0)
 }
 
 function setRef(node: unknown) {
@@ -108,14 +111,13 @@ function setRef(node: unknown) {
   <button
     :ref="setRef" :id="id" type="button" :role="role" :aria-checked="role === 'menuitem' ? undefined : checked"
     :aria-haspopup="sub ? 'menu' : undefined" :aria-expanded="sub ? sub.open.value : undefined" :aria-controls="sub?.open.value ? sub.contentId : undefined"
-    :aria-disabled="disabled || undefined" tabindex="-1" class="be-menu-item" data-menu-item="" :data-level="level.levelId"
+    :aria-disabled="disabled || undefined" tabindex="-1" :class="[MENU_ITEM_CLASS, 'be-menu-item']" data-menu-item="" :data-level="level.levelId"
     :data-disabled="disabled ? '' : undefined" :data-highlighted="active ? '' : undefined" :data-text-value="textValue"
     :data-tone="tone" :data-inset="inset ? '' : undefined"
     @focus="onFocus" @pointermove="onPointermove" @pointerleave="onPointerleave" @keydown="onKeydown" @click="onClick"
   >
-    <motion.span
-      v-if="active && !disabled" aria-hidden="true" :layout-id="`${level.levelId}-highlight`" class="be-menu-highlight"
-      :transition="root.reduce.value ? { duration: 0 } : layoutSpring"
+    <MenuItemHighlight
+      v-if="active && !disabled" :layout-id="`${level.levelId}-highlight`" :tone="tone" :reduce="root.reduce.value" :instant="!level.glide.value"
     />
     <slot />
   </button>

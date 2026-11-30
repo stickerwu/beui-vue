@@ -60,7 +60,8 @@ const pending = upstreamEntries.filter(entry => !ports[entry.slug]).map(entry =>
 const snapshotURL = new URL('catalog.json', root)
 const snapshot = JSON.stringify({baseline, pending, entries}, null, 2) + '\n'
 if (process.argv.includes('--snapshot')) await writeFile(snapshotURL, snapshot)
-else if (snapshot !== await readFile(snapshotURL, 'utf8')) throw Error('Run catalog.mjs --snapshot to review baseline changes')
+// Compare without line endings: a Windows checkout with core.autocrlf has CRLF in the file.
+else if (snapshot !== (await readFile(snapshotURL, 'utf8')).replaceAll('\r\n', '\n')) throw Error('Run catalog.mjs --snapshot to review baseline changes')
 
 async function standaloneExample(source, file) {
   const imports = [...source.matchAll(/^import \{ (\w+) \} from '(\.[^']+)'$/gm)]

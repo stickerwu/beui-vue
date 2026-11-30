@@ -22,6 +22,24 @@ test('holding requires a full uninterrupted keyboard press', async ({page}) => {
   await page.keyboard.up('Space')
 })
 
+test('buttons only change colour on hover and press to 97 percent', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await openDemo(page, 'button-base')
+  const button = page.getByRole('button', {name:'Continue', exact:true})
+  const scale = () => button.evaluate(element => {
+    const transform = getComputedStyle(element).transform
+    return transform === 'none' ? 1 : Number(transform.slice(7, -1).split(',')[0])
+  })
+  const box = await button.boundingBox()
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+  await page.waitForTimeout(400)
+  expect(await scale()).toBe(1)
+  await page.mouse.down()
+  await expect.poll(scale).toBeCloseTo(0.97, 2)
+  await page.mouse.up()
+  await expect.poll(scale).toBe(1)
+})
+
 test('a rolling swap cycles without moving keyboard focus', async ({page}) => {
   await openDemo(page, 'action-swap-roll')
   const cycles = [

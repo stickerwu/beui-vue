@@ -16,7 +16,7 @@ const entered = useVisibility(root, () => ({ once, amount: .4, margin: inViewMar
 const active = computed(() => words[index.value % words.length] ?? '')
 const sizing = computed(() => [...new Set(words)])
 const gradient = computed(() => {
-  const palette = colors?.length ? colors : ['#60a5fa', '#818cf8', '#c084fc', '#fb7185', '#fbbf24']
+  const palette = colors?.length ? colors : ['#60a5fa', '#22d3ee', '#f472b6', '#fb7185', '#fbbf24']
   const stops = palette.map((color, step) => {
     const offset = palette.length === 1 ? 0 : -14 + 28 * step / (palette.length - 1)
     return `${color} calc(var(--sweep) ${offset < 0 ? '-' : '+'} ${Math.abs(offset)}%)`

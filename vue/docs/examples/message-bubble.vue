@@ -46,10 +46,15 @@ function submit(prompt: string) {
   if (loading.value) return
   const index = run++
   const assistantId = `sent-assistant-${index}`
-  rows.value = [...rows.value, { id: `sent-user-${index}`, from: 'user', content: prompt, animateIn: true }]
+  // The reply's bubble opens with the typing dots in it and streams into the same bubble, so nothing
+  // swaps when the first words arrive.
+  rows.value = [
+    ...rows.value,
+    { id: `sent-user-${index}`, from: 'user', content: prompt, animateIn: true },
+    { id: assistantId, from: 'assistant', content: '', animateIn: true, streaming: true },
+  ]
   pending.value = true
   replyTimer = setTimeout(() => {
-    rows.value = [...rows.value, { id: assistantId, from: 'assistant', content: '', animateIn: true, streaming: true }]
     pending.value = false
     activeReply.value = REPLY
     stream(assistantId, REPLY)
@@ -59,7 +64,8 @@ function stop() {
   clearTimeout(replyTimer)
   cancelAnimationFrame(frame)
   pending.value = false
-  rows.value = rows.value.map(row => (row.streaming ? { ...row, streaming: false } : row))
+  // A reply stopped before its first word leaves no empty bubble behind.
+  rows.value = rows.value.filter(row => !(row.streaming && !row.content)).map(row => (row.streaming ? { ...row, streaming: false } : row))
   activeReply.value = null
 }
 
@@ -97,7 +103,7 @@ onBeforeUnmount(() => { clearTimeout(replyTimer); clearTimeout(stepTimer); cance
         <MessageGroup spacing="default">
           <Message v-for="row in rows" :id="row.id" :key="row.id" :from="row.from" :animate-in="row.from === 'user' && row.animateIn">
             <MessageContent>
-              <MessageBubble :variant="row.from === 'user' ? 'solid' : 'soft'" :animate-in="false">
+              <MessageBubble :variant="row.from === 'user' ? 'solid' : 'soft'" :animate-in="row.from === 'assistant' && row.animateIn">
                 <MessageBubbleContent>
                   <StreamingResponse v-if="row.from === 'assistant'" :status="row.streaming ? 'streaming' : 'complete'" :show-actions="false" :announce="false">
                     <template v-if="row.content">{{ row.content }}</template><MessageTyping v-else />
@@ -106,9 +112,6 @@ onBeforeUnmount(() => { clearTimeout(replyTimer); clearTimeout(stepTimer); cance
                 </MessageBubbleContent>
               </MessageBubble>
             </MessageContent>
-          </Message>
-          <Message v-if="pending" id="pending-assistant" from="assistant">
-            <MessageContent><MessageTyping label="Preparing response" /></MessageContent>
           </Message>
         </MessageGroup>
       </MessageScroller>
@@ -189,7 +192,7 @@ onBeforeUnmount(() => { clearTimeout(replyTimer); clearTimeout(stepTimer); cance
 
 .bubble-name { color: color-mix(in srgb, var(--beui-foreground) 70%, transparent); font-weight: 500; }
 .bubble-avatars { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: 100%; max-width: 36rem; height: 410px; padding-inline: .75rem; }
-.bubble-user-avatar { background: var(--beui-foreground); color: var(--beui-background); }
+.bubble-user-avatar { background: var(--beui-muted); color: var(--beui-foreground); }
 .bubble-replay-row { display: flex; align-items: flex-end; justify-content: center; height: 2.75rem; }
 .bubble-replay { display: inline-flex; align-items: center; gap: .375rem; height: 2rem; padding: 0 .75rem; border: 1px solid var(--beui-border); border-radius: 999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; font-weight: 500; line-height: 1rem; cursor: pointer; outline: none; transition: color .15s; }
 .bubble-replay:hover { color: var(--beui-foreground); }

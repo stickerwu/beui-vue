@@ -32,7 +32,7 @@ button { display: inline-flex; box-sizing: border-box; align-items: center; just
 .primary { border-width: 0; background: var(--beui-primary); color: var(--beui-primary-foreground); }
 .primary:hover { background: color-mix(in srgb, var(--beui-primary) 90%, transparent); }
 :global(.be-drawer.panel) { gap: 1rem; padding: 1.5rem; }
-h2 { margin: 0; font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--beui-foreground); }
+h2 { margin: 0; font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 p { margin: 0; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 .close { margin-top: auto; }
 </style>

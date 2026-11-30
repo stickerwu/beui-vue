@@ -303,7 +303,7 @@ function onHandleKeydown(event: KeyboardEvent, id: string) {
 /* Tailwind `space-y-2`: siblings only, so the first row keeps no top margin. */
 .be-sortable-item + .be-sortable-item { margin-top: .5rem; }
 .be-sortable-dragging { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
-.be-sortable-handle { display: flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: .5rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; touch-action: none; }
+.be-sortable-handle { display: flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; touch-action: none; }
 .be-sortable-handle:hover { background: var(--beui-muted); color: var(--beui-foreground); }
 .be-sortable-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-sortable-handle:disabled { cursor: not-allowed; opacity: .4; }
@@ -314,7 +314,7 @@ function onHandleKeydown(event: KeyboardEvent, id: string) {
 .be-sortable-title { display: block; font-size: .875rem; font-weight: 500; }
 .be-sortable-detail { display: block; margin-top: .125rem; color: var(--beui-muted-foreground); font-size: .75rem; }
 .be-sortable-position { margin-inline-start: auto; color: var(--beui-muted-foreground); font-size: .625rem; font-variant-numeric: tabular-nums; }
-.be-sortable-undo { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1rem; padding: .25rem .5rem; border: 0; border-radius: .375rem; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; transition: color .15s ease; }
+.be-sortable-undo { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1rem; padding: .25rem .5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .75rem; transition: color .15s ease; }
 .be-sortable-undo:hover { color: var(--beui-foreground); }
 .be-sortable-undo:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-sortable-undo:disabled { opacity: .4; }

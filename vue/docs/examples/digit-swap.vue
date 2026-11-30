@@ -34,7 +34,7 @@ const value = computed(() => (revealed.value ? CARD_NUMBER : MASKED_NUMBER))
 :deep(.swap-off) { color: var(--beui-muted-foreground); }
 /* After swap-off so the suffix (which carries both classes) stays foreground, like tailwind-merge upstream. */
 :deep(.swap-on) { color: var(--beui-foreground); }
-button { height: 2.5rem; align-self: flex-start; padding: 0 .75rem; border: 1px solid var(--beui-border); border-radius: .5rem; background: transparent; color: var(--beui-foreground); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; outline: none; transition: background-color .15s; }
+button { height: 2.5rem; align-self: flex-start; padding: 0 1.25rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: transparent; color: var(--beui-foreground); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; outline: none; transition: background-color .15s; }
 button:hover { background: var(--beui-muted); }
 button:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 </style>

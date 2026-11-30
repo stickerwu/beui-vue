@@ -283,7 +283,7 @@ function keyDown(event: KeyboardEvent) {
 .be-inline-fill-bar { position: absolute; inset: 0; border-radius: .5rem; background: color-mix(in srgb, var(--beui-foreground) 15%, transparent); }
 .be-inline-text { position: absolute; inset: 0; pointer-events: none; color: var(--beui-foreground); }
 .be-inline-label { position: absolute; left: 1.25rem; top: 50%; max-width: 40%; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.25rem; font-weight: 500; }
-.be-inline-readout { position: absolute; right: 1.25rem; top: 50%; max-width: 40%; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.be-inline-readout { position: absolute; right: 1.25rem; top: 50%; max-width: 40%; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .be-inline-tick { position: absolute; top: 50%; width: .25rem; height: .25rem; transform: translateY(-50%); border-radius: 999px; background: color-mix(in srgb, var(--beui-foreground) 25%, transparent); }
 .be-inline-handle { position: absolute; left: 0; top: .5rem; width: .25rem; height: 1.5rem; pointer-events: none; color: var(--beui-foreground); }
 .be-inline-cap { position: absolute; width: .25rem; height: .25rem; border-radius: 999px; background: currentColor; }

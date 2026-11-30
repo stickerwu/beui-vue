@@ -7,13 +7,15 @@ export type ToolResultKind = 'terminal' | 'request' | 'custom'
 import { motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, useId, useTemplateRef, watch } from 'vue'
-import { pressSpring, swapSpring } from '../core/motion'
-import { useOpenState } from '../primitives/state'
+import { swapSpring } from '../core/motion'
 import AgentIcon from './AgentIcon.vue'
+import AgentIconAction from './AgentIconAction.vue'
 import AgentReveal from './AgentReveal.vue'
 import AgentRollText from './AgentRollText.vue'
+import IconSwap from './IconSwap.vue'
 import './agent-tokens.css'
 import { useCopy, useHasListener, type Labels } from './shared'
+import { useStatusOpen } from './use-status-open'
 
 const props = withDefaults(defineProps<{
   tool: string, title: string, meta?: string, status?: ToolResultStatus, kind?: ToolResultKind,
@@ -26,7 +28,18 @@ defineSlots<{ default?(): unknown, icon?(): unknown }>()
 // The retry action only shows when a listener is bound, like upstream's optional `onRetry`.
 const hasRetry = useHasListener('retry')
 const reduce = useReducedMotion()
-const { open, setOpen } = useOpenState(() => props.open, props.defaultOpen, next => { emit('update:open', next); emit('openChange', next) })
+// Opens when the tool starts running; folds when it stops, if asked to.
+const { open, setOpen } = useStatusOpen({
+  status: () => props.status,
+  open: () => props.open,
+  defaultOpen: props.defaultOpen,
+  onOpenChange: next => { emit('update:open', next); emit('openChange', next) },
+  decide: (previous, next) => {
+    if (previous !== 'running' && next === 'running') return true
+    if (previous === 'running' && next !== 'running' && props.collapseOnComplete) return false
+    return undefined
+  },
+})
 const { copied, copy } = useCopy()
 const uid = useId()
 const viewport = useTemplateRef<HTMLElement>('viewport')
@@ -36,11 +49,6 @@ const t = (key: keyof typeof toolResultMessages) => props.labels?.[key] ?? toolR
 const statusLabel = computed(() => t(props.status))
 const kindIcon = computed(() => props.kind === 'terminal' ? 'SquareTerminal' : props.kind === 'request' ? 'Braces' : 'Wrench')
 const statusIcon = computed(() => ({ running: 'LoaderCircle', success: 'CircleCheck', error: 'CircleX', cancelled: 'Ban' } as const)[props.status])
-
-watch(() => props.status, (next, previous) => {
-  if (previous !== 'running' && next === 'running') setOpen(true)
-  if (previous === 'running' && next !== 'running' && props.collapseOnComplete) setOpen(false)
-})
 
 let frame = 0
 watch(() => [props.status, open.value] as const, scrollDown, { flush: 'post' })
@@ -68,7 +76,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); observer?.disconnect() })
         <span v-if="meta" class="be-tr-meta"><AgentRollText :value="meta">{{ meta }}</AgentRollText></span>
         <span class="be-tr-tool"><AgentRollText :value="tool">{{ tool }}</AgentRollText></span>
       </span>
-      <span class="be-tr-status" :data-status="status"><AgentIcon :name="statusIcon" :size="12" :class="{ 'be-ag-spin': running && !reduce }" /><AgentRollText :value="status">{{ statusLabel }}</AgentRollText></span>
+      <span class="be-tr-status" :data-status="status"><IconSwap :id="status"><AgentIcon :name="statusIcon" :size="12" :class="{ 'be-ag-spin': running && !reduce }" /></IconSwap><AgentRollText :value="status">{{ statusLabel }}</AgentRollText></span>
       <motion.span aria-hidden="true" class="be-tr-chevron" :animate="{ rotate: open ? 180 : 0 }" :transition="reduce ? { duration: 0 } : swapSpring"><AgentIcon name="ChevronDown" :size="14" /></motion.span>
     </button>
     <AgentReveal :id="`${uid}-content`" role="region" :aria-labelledby="`${uid}-trigger`" :open="open">
@@ -76,9 +84,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); observer?.disconnect() })
         <div class="be-tr-card">
           <div ref="viewport" role="log" aria-live="polite" class="be-tr-viewport be-ag-hide-scroll" :style="{ maxHeight: `${maxHeight}px` }"><div class="be-tr-content" :class="contentClassName"><slot /></div></div>
           <div v-if="canCopy || hasRetry()" class="be-tr-foot">
-            <motion.button v-if="canCopy" type="button" class="be-tr-action" :aria-label="copied ? t('copied') : t('copy')" :title="copied ? t('copied') : t('copy')" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="copy(copyText ?? '', onCopy)"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></motion.button>
-            <motion.button v-if="hasRetry()" type="button" class="be-tr-action" :aria-label="t('retry')" :title="t('retry')" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="emit('retry')"><AgentIcon name="RotateCcw" :size="14" /></motion.button>
-            <span class="be-tr-foot-status"><AgentRollText :value="status">{{ statusLabel }}</AgentRollText></span>
+            <!-- A foreground tint on hover: the output panel is already muted, so a muted hover would not show. -->
+            <AgentIconAction v-if="canCopy" :label="copied ? t('copied') : t('copy')" @click="copy(copyText, onCopy)"><IconSwap :id="copied ? 'copied' : 'copy'"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></IconSwap></AgentIconAction>
+            <AgentIconAction v-if="hasRetry()" :label="t('retry')" @click="emit('retry')"><AgentIcon name="RotateCcw" :size="14" /></AgentIconAction>
           </div>
         </div>
       </div>
@@ -87,7 +95,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); observer?.disconnect() })
 </template>
 <style scoped>
 .be-tr { box-sizing: border-box; width: 100%; font-size: 0.875rem; line-height: 1.25rem; color: var(--beui-foreground); }
-.be-tr-trigger { display: flex; box-sizing: border-box; min-height: 2.25rem; width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0; border: 0; border-radius: 0.375rem; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
+.be-tr-trigger { display: flex; box-sizing: border-box; min-height: 2.25rem; width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem 0; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .be-tr-trigger:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
 .be-tr-icon { display: grid; flex: none; width: 1rem; height: 1rem; place-items: center; color: var(--beui-muted-foreground); }
 .be-tr-text { display: flex; min-width: 0; flex: 1; align-items: baseline; gap: 0.5rem; }
@@ -105,8 +113,4 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); observer?.disconnect() })
 .be-tr-viewport { overflow-y: auto; }
 .be-tr-content { padding: 0.75rem; }
 .be-tr-foot { display: flex; align-items: center; gap: 0.125rem; padding: 0 0.5rem 0.375rem; }
-.be-tr-action { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; padding: 0; border: 0; border-radius: 0.375rem; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color 0.15s, background-color 0.15s; }
-.be-tr-action:hover { background: var(--beui-muted); color: var(--beui-foreground); }
-.be-tr-action:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
-.be-tr-foot-status { margin-inline-start: auto; font-size: 11px; line-height: calc(1.25 / .875); color: color-mix(in srgb, var(--beui-muted-foreground) 55%, transparent); }
 </style>

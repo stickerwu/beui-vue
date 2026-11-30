@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, h, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, h, nextTick, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import StatefulButton from '../actions/StatefulButton.vue'
 import ButtonBase from '../ButtonBase.vue'
-import { easeOut } from '../core/motion'
+import { useDismiss } from '../core/dismiss'
+import { easeOut, pressSpring } from '../core/motion'
 import { feedbackWidgetMessages } from './messages'
 
 export interface FeedbackData { message: string }
@@ -65,10 +66,8 @@ watch(status, value => {
 })
 
 // Dismiss on escape or outside click while open (but not mid-send).
-function onKey(event: KeyboardEvent) { if (open.value && event.key === 'Escape' && !busy.value) close() }
-function onPointer(event: PointerEvent) { if (open.value && !busy.value && root.value && !root.value.contains(event.target as Node)) close() }
-onMounted(() => { window.addEventListener('keydown', onKey); window.addEventListener('pointerdown', onPointer) })
-onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onPointer); clearCloseTimer(); clearTimeout(focusTimer) })
+useDismiss(open, () => { if (!busy.value) close() }, root)
+onBeforeUnmount(() => { clearCloseTimer(); clearTimeout(focusTimer) })
 
 async function submit() {
   if (busy.value || message.value.trim().length === 0) return
@@ -148,14 +147,14 @@ const Glyph = (glyph: { name: string }) => h('svg', {
                       <motion.span
                         v-for="(sprinkle, index) in SPRINKLES" :key="`${sprinkle.x}-${sprinkle.y}`" class="be-fb-sprinkle" :style="{ backgroundColor: sprinkle.color }"
                         :initial="{ opacity: 0, scale: 0.4, x: 0, y: 0 }" :animate="{ opacity: [0, 1, 0], scale: [0, 1, 0.4], x: sprinkle.x, y: sprinkle.y }"
-                        :transition="{ duration: 0.6, delay: 0.18 + index * 0.02, ease: 'easeOut' }"
+                        :transition="{ duration: 0.6, delay: 0.18 + index * 0.02, ease: easeOut }"
                       />
                     </template>
-                    <motion.div class="be-fb-badge" :initial="reduce ? { scale: 1 } : { scale: 0 }" :animate="{ scale: 1 }" :transition="{ type: 'spring', stiffness: 500, damping: 22, delay: 0.04 }">
+                    <motion.div class="be-fb-badge" :initial="reduce ? { scale: 1 } : { scale: 0 }" :animate="{ scale: 1 }" :transition="{ ...pressSpring, delay: 0.04 }">
                       <motion.svg viewBox="0 0 24 24" fill="none" class="be-fb-check">
                         <motion.path
                           d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" :stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                          :initial="reduce ? { pathLength: 1 } : { pathLength: 0 }" :animate="{ pathLength: 1 }" :transition="{ duration: 0.35, ease: 'easeOut', delay: 0.15 }"
+                          :initial="reduce ? { pathLength: 1 } : { pathLength: 0 }" :animate="{ pathLength: 1 }" :transition="{ duration: 0.35, ease: easeOut, delay: 0.15 }"
                         />
                       </motion.svg>
                     </motion.div>
@@ -227,7 +226,7 @@ const Glyph = (glyph: { name: string }) => h('svg', {
 .be-fb-card.is-sent { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .375rem; padding: 1.5rem 1rem; text-align: center; }
 .be-fb-card.is-error { padding: 1.25rem 1rem; text-align: center; }
 .be-fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
-.be-fb-title { margin: 0; padding: 0; border: 0; font-size: .875rem; line-height: 1.25rem; font-weight: 600; letter-spacing: normal; color: var(--beui-foreground); }
+.be-fb-title { margin: 0; padding: 0; border: 0; font-size: .875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: normal; color: var(--beui-foreground); }
 .be-fb-title.is-error-title { margin-top: .75rem; }
 .be-fb-copy { margin: 0; font-size: .75rem; line-height: 1.625; color: var(--beui-muted-foreground); }
 .be-fb-copy.is-error-copy { margin-top: .25rem; }
@@ -240,10 +239,10 @@ const Glyph = (glyph: { name: string }) => h('svg', {
 .be-fb-actions { display: flex; align-items: center; gap: .5rem; padding: .5rem .25rem .25rem; }
 .be-fb-actions .be-fb-cancel.be-fb-cancel, .be-fb-actions .be-fb-submit.be-fb-submit { flex: 1; }
 .be-fb-actions .be-fb-cancel.be-fb-cancel { background: var(--beui-border); color: var(--beui-muted-foreground); }
-.be-fb-actions .be-fb-submit.be-fb-submit { background: var(--beui-foreground); color: var(--beui-background); }
+.be-fb-actions .be-fb-submit.be-fb-submit { background: var(--beui-primary); color: var(--beui-primary-foreground); }
 @media (hover: hover) {
   .be-fb-actions .be-fb-cancel.be-fb-cancel:hover { color: var(--beui-foreground); }
-  .be-fb-actions .be-fb-submit.be-fb-submit:hover { background: color-mix(in srgb, var(--beui-foreground) 90%, transparent); }
+  .be-fb-actions .be-fb-submit.be-fb-submit:hover { background: color-mix(in srgb, var(--beui-primary) 90%, transparent); }
 }
 .be-fb-alert { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-inline: auto; border-radius: 9999px; background: color-mix(in srgb, var(--beui-destructive) 10%, transparent); color: var(--beui-destructive); }
 .be-fb-alert :deep(svg) { width: 1.25rem; height: 1.25rem; }

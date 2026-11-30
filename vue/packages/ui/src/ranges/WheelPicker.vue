@@ -10,7 +10,7 @@ export type WheelPickerMessages = typeof wheelPickerMessages
 
 <script setup lang="ts">
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { TOUCH_GESTURE_STYLE, capturePointer, releasePointer } from '../core/touch'
 import { createTickPlayer } from '../core/tick-sound'
 
@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{
   labels?: Partial<WheelPickerMessages>
 }>(), { visibleCount: 5, itemHeight: 36, disabled: false, sound: false })
 // `aria-label` (and the earlier `label` / `class-name` names) arrive as attributes: the
-// root element is the listbox itself, so they are applied by hand rather than inherited.
+// root element is the spinbutton itself, so they are applied by hand rather than inherited.
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 const model = defineModel<string>()
@@ -56,14 +56,20 @@ const valueOf = (option: WheelPickerOption) => (typeof option === 'string' ? opt
 const labelOf = (option: WheelPickerOption) => (typeof option === 'string' ? option : option.label)
 
 const last = computed(() => props.options.length - 1)
+// With no options there is nothing to pick: the wheel renders as disabled and
+// every input (keys, wheel, drag, touch) returns before it reaches the physics.
+// Upstream throws here; this port short-circuits instead.
+const empty = computed(() => props.options.length === 0)
+const locked = computed(() => props.disabled || empty.value)
 const indexOf = (value: string | undefined) => {
   const index = props.options.findIndex(option => valueOf(option) === value)
   return index < 0 ? 0 : index
 }
 const currentValue = computed(() => model.value ?? props.defaultValue ?? (props.options[0] ? valueOf(props.options[0]) : undefined))
-// The drum is decorative, so the listbox exposes only the selected option to assistive technology.
-const selectedId = useId()
-const selectedLabel = computed(() => { const option = props.options.find(item => valueOf(item) === currentValue.value); return option === undefined ? '' : labelOf(option) })
+// The drum is decorative, so the wheel is a spinbutton: assistive technology hears the current row as the value
+// (`aria-valuetext`) and its 1-based position as `aria-valuenow`, and the arrow keys step it.
+const selectedIndex = computed(() => indexOf(currentValue.value))
+const selectedLabel = computed(() => { const option = props.options[selectedIndex.value]; return option === undefined ? undefined : labelOf(option) })
 
 // Cylinder geometry. Each row spans `itemAngle`; `radius` seats the rows on the
 // drum; rows past `hideBeyond` sit behind the horizon and are dropped.
@@ -113,8 +119,10 @@ function paint(position: number) {
 }
 
 function emitValue(index: number) {
-  const value = valueOf(props.options[clamp(index, 0, last.value)])
-  if (value === undefined || value === emitted) return
+  const option = props.options[clamp(index, 0, last.value)]
+  if (option === undefined) return
+  const value = valueOf(option)
+  if (value === emitted) return
   emitted = value
   // Reduced motion has no drum/glide path to tick from — it is a click straight
   // into the emit, so the tick lives here instead.
@@ -254,9 +262,29 @@ function endDrag() {
   fling(velocity)
 }
 
+/**
+ * Abandon a press or a pending wheel snap without settling or committing: the
+ * wheel is being locked or losing its physics, and a drag left behind would keep
+ * the controlled-value watcher (`if (drag) return`) from ever following again.
+ */
+function cancelGestures() {
+  drag = null
+  grabbing.value = false
+  latestY = 0
+  if (dragFrame) {
+    cancelAnimationFrame(dragFrame)
+    dragFrame = 0
+  }
+  if (wheelSnap) {
+    clearTimeout(wheelSnap)
+    wheelSnap = null
+  }
+  stop()
+}
+
 // Mouse / pen only — touch runs through the native listeners below.
 function pointerDown(event: PointerEvent) {
-  if (props.disabled || reduce.value || event.pointerType === 'touch') return
+  if (locked.value || reduce.value || event.pointerType === 'touch') return
   beginDrag(event.clientY)
   capturePointer(event.currentTarget as Element, event.pointerId)
 }
@@ -278,7 +306,7 @@ function pointerUp(event: PointerEvent) {
 function wheel(event: WheelEvent) {
   // Native (non-passive) so preventDefault actually stops the page scrolling
   // behind the wheel.
-  if (props.disabled || reduce.value) return
+  if (locked.value || reduce.value) return
   event.preventDefault()
   if (props.sound) getPlayer().prepare()
   stop()
@@ -295,7 +323,7 @@ function wheel(event: WheelEvent) {
 }
 
 function keyDown(event: KeyboardEvent) {
-  if (props.disabled) return
+  if (locked.value) return
   const at = Math.round(scroll)
   const map: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, Home: -at, End: last.value - at }
   if (!(event.key in map)) return
@@ -304,19 +332,23 @@ function keyDown(event: KeyboardEvent) {
   step(map[event.key])
 }
 
-// Paint the starting frame, and follow controlled/value changes from outside
-// unless a gesture is mid-flight.
+// Disabled and reduced-motion displays follow the model without a later commit.
 watch(
-  [currentValue, () => props.options],
-  ([value]) => {
-    if (drag) return
+  [currentValue, () => props.options, locked, reduce],
+  ([value, , disabled, reduced], [, , wasLocked]) => {
     const target = indexOf(value)
-    emitted = value ?? emitted
-    if (Math.abs(Math.round(scroll) - target) < 0.001) {
+    if (disabled || reduced) {
+      stop()
+      emitted = value
+      lastTick = target
+      scroll = target
       paint(scroll)
       return
     }
-    glide(target, 260)
+    if (drag) return
+    emitted = value
+    if ((wasLocked ? scroll : Math.round(scroll)) === target) paint(scroll)
+    else glide(target, 260)
   },
   { flush: 'post' },
 )
@@ -326,7 +358,7 @@ watch(geometry, () => nextTick(() => paint(scroll)))
 onMounted(() => paint(scroll))
 // Touch and wheel listeners are native and non-passive, so the page cannot scroll under the
 // gesture. They follow the container, which exists only while motion is allowed.
-watch([container, reduce, () => props.disabled], ([element, reduced, disabled], _, onCleanup) => {
+watch([container, reduce, locked], ([element, reduced, disabled], _, onCleanup) => {
   if (!element || reduced || disabled) return
   const start = (event: TouchEvent) => {
     const touch = event.touches[0]
@@ -344,6 +376,9 @@ watch([container, reduce, () => props.disabled], ([element, reduced, disabled], 
   element.addEventListener('touchcancel', endDrag)
   element.addEventListener('wheel', wheel, { passive: false })
   onCleanup(() => {
+    // A lock or a switch to reduced motion can arrive mid-drag: drop it rather
+    // than leaving `drag` set and `grabbing` stuck on.
+    cancelGestures()
     element.removeEventListener('touchstart', start)
     element.removeEventListener('touchmove', move)
     element.removeEventListener('touchend', endDrag)
@@ -384,7 +419,7 @@ const padding = computed(() => (geometry.value.height - props.itemHeight) / 2)
           type="button"
           :disabled="disabled"
           class="be-wheel-flat-button"
-          :aria-current="valueOf(option) === currentValue ? 'true' : undefined"
+          :aria-pressed="valueOf(option) === currentValue"
           :data-current="valueOf(option) === currentValue"
           :style="{ height: `${itemHeight}px` }"
           @click="emitValue(options.indexOf(option))"
@@ -398,10 +433,14 @@ const padding = computed(() => (geometry.value.height - props.itemHeight) / 2)
     ref="container"
     class="be-wheel"
     :class="[attrs.class, extraClass, grabbing && 'be-wheel-grabbing']"
-    role="listbox"
+    role="spinbutton"
     :aria-label="listLabel"
-    :aria-activedescendant="selectedLabel ? selectedId : undefined"
-    :tabindex="disabled ? -1 : 0"
+    :aria-valuemin="empty ? undefined : 1"
+    :aria-valuemax="empty ? undefined : options.length"
+    :aria-valuenow="empty ? undefined : selectedIndex + 1"
+    :aria-valuetext="selectedLabel"
+    :aria-disabled="locked || undefined"
+    :tabindex="locked ? -1 : 0"
     :style="{ height: `${geometry.height}px`, perspective: '1000px', maskImage, WebkitMaskImage: maskImage, ...TOUCH_GESTURE_STYLE }"
     @keydown="keyDown"
     @pointerdown="pointerDown"
@@ -433,7 +472,6 @@ const padding = computed(() => (geometry.value.height - props.itemHeight) / 2)
         >{{ labelOf(option) }}</li>
       </ul>
     </div>
-    <span v-if="selectedLabel" :id="selectedId" role="option" aria-selected="true" class="be-wheel-selected">{{ selectedLabel }}</span>
   </div>
 </template>
 
@@ -444,7 +482,6 @@ const padding = computed(() => (geometry.value.height - props.itemHeight) / 2)
   cursor: grab; box-sizing: border-box;
 }
 .be-wheel-grabbing { cursor: grabbing; }
-.be-wheel-selected { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .be-wheel-disabled { pointer-events: none; opacity: .5; }
 .be-wheel:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--beui-foreground) 20%, transparent); }
 .be-wheel-drum {

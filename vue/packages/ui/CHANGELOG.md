@@ -8,6 +8,52 @@ Follows beUI v2 (upstream d269e400).
 - Monospace and sans text in the components reads `--font-mono` and `--font-sans` instead of the Geist variables, and Prediction Market Card titles read `--font-display`. beui.dev uses JetBrains Mono, Inter and Plus Jakarta Sans for these.
 - Treemap and Sankey Chart default palettes replace violet with green (`#4d7c0f`), as upstream.
 
+### Overlays and menus
+
+- Overlays stack: only the innermost one answers Escape and an outside press, a focus trap leaves focus in a menu opened on top of it, and page scroll unlocks after the last overlay closes, whatever the order.
+- Morphing Modal and Command Palette cap their backdrop blur at 10px.
+- Dropdown Menu: 16px panel corners, rounded rows, a softer shadow, checks at the end of the row, instant open and close from the keyboard, and a highlight that jumps between rows.
+- Context Menu mounts only while open, folds back to the point it opened from, and uses the v2 panel with 11px labels. Typed letters reset between sessions, and a row that turns disabled drops the highlight instead of keeping it for when it re-enables.
+- Select Morph's closing panel no longer takes clicks or focus. Table Menu drops its invisible backdrop.
+
+### Toasts
+
+- Toasts live in one island that morphs between a dot, a pill and a card, counts the toasts behind it (+N), opens into the full list on hover, focus or tap, and swipes away.
+- New `@pause` and `@resume` events, and `pause` and `resume` on the hook. Countdowns also pause while the island is open, whether or not the app listens for `@pause`, and while the tab is hidden.
+- A hidden live region announces each toast, the island is a labelled Notifications region, and Tab and Escape work inside it. Closing a toast from the keyboard keeps focus in the island; closing it with the pointer lets the island close when the pointer leaves.
+- Toasts sit at z-index 200, above dialogs.
+
+### Agents
+
+- Approval Card and Todo List edges glide as their content resizes.
+- Approval Card slides between questions in the direction you move, morphs its status, shows tooltips on icon buttons and a pill custom field, and no longer skips a question when auto-advance and an answer land together.
+- Code Block, Streaming Response, Tool Result and File Diff crossfade their icons, use round icon actions with tooltips, and show "copied" only after the clipboard accepts the text. Code Block highlights lines with a 2px edge.
+- File Diff shows a five-block diffstat, 2px change edges, a fade-in while streaming and a floating copy button. Tool Result drops the duplicate status in its footer.
+- Tool Approval morphs its icon, rolls its badge and uses pill buttons. Agent Activity morphs its markers, uses a brain icon for reasoning and tints links.
+- Reasoning Text plays a single shimmer sweep. Image Generation has 16px corners and a crossfading icon. Disclosures play their exit before they collapse.
+- Copy actions clear an earlier confirmation when a copy fails, and only the toggle actions (the rating buttons) report `aria-pressed`.
+
+### Charts, games and controls
+
+- Chart palettes drop violet; chart tooltips and badges are pills; chart labels are 11px. Returns Calendar shows month values only at 26.5rem or wider.
+- Bump Chart, Heat Calendar, Returns Calendar and Price Target Fan stop reporting a selection that did not change.
+- Wheel Picker is a spinbutton with `aria-valuenow` and `aria-valuetext`; with reduced motion its buttons report `aria-pressed`. With no options it renders disabled and reports no value.
+- Crash, Slide and Mines use pill controls; the 2–10× tier is green and the jackpot rose. Range sliders fill with primary, and the inline slider readout is 14px medium.
+- Alert and Collapsible have 16px corners and a round close button. Card titles are 16px medium. Scroll Progress and Chromatic Text Reveal use the new palette.
+
+### Selects
+
+- Select and Morph Select open and close at once from the keyboard and spring open under the pointer. A changed value rolls out and in, the row highlight glides with the pointer while the keyboard jumps between rows, and Morph Select folds its panel back into the trigger without a bounce. Reduced motion keeps only the crossfade.
+- Combobox and Multi-select uncover their panel from the field edge and fold it toward the side the list actually occupies. Multi-select chips are round and its group label is 11px.
+
+### Buttons, blocks and layout
+
+- Buttons no longer grow on hover and press to 97% instead of 93%; the ripple is twice as fast and icon buttons are round.
+- Metallic Button plays one quick shine on hover and resets at once when the pointer leaves. Expanding Arrow Button uses primary and a pill shape; Hold Action Button is a pill.
+- Tabs (segment), Dock, File Tree, Wallet Card, OTP Input, Prediction Market, File Upload and Swipeable List use pill corners and the 500 weight and 11px type scale. Pagination, the upload progress bar and the Prediction Market underline use primary.
+- Knockout Bracket arrows and File Upload's retry and remove buttons show a tooltip; Knockout Wheel and Prediction Market Card tooltips are pills.
+- Before After Slider keeps its curved cut aligned inside scaled containers. Expandable Action Bar, OTP Input and Input use the shared motion tokens. Demos drop violet.
+
 ## 0.1.0
 
 First stable release. `npm install beui-vue` now installs it (the `latest` tag); the components are the same as in 0.1.0-alpha.1.

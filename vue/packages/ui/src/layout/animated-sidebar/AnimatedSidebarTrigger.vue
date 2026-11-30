@@ -30,7 +30,7 @@ function onClick(event: MouseEvent) {
 <style>
 :where(.be-asb-trigger) {
   display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
-  width: 2.5rem; height: 2.5rem; padding: 0; margin: 0; border: 0; border-radius: .75rem;
+  width: 2.5rem; height: 2.5rem; padding: 0; margin: 0; border: 0; border-radius: 999px;
   background: transparent; color: inherit; font: inherit; cursor: pointer; outline: none;
 }
 .be-asb-trigger, .be-asb-trigger:focus-visible { outline: none; }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 
 /**
  * Chart tooltip surface. Mirrors the upstream `Tooltip` used with `anchorRef` + `followCursor`: it
@@ -23,6 +24,8 @@ const emit = defineEmits<{ dismiss: [] }>()
 
 const rendered = shallowRef(open)
 const ready = shallowRef(false)
+// Set by Escape: upstream's Tooltip closes at once for a key press instead of fading out.
+const instant = shallowRef(false)
 const positioner = useTemplateRef('positioner')
 const origin = shallowRef('center bottom')
 let cursor: { x: number; y: number } | null = null
@@ -93,23 +96,18 @@ watch(() => [anchor, followCursor] as const, ([element, follow], _, cleanup) => 
   })
 }, { immediate: true })
 
-// Like the upstream Tooltip's dismissal: Escape closes an open tip wherever focus is, and so does a tap that lands
-// outside both the anchor and the tip. Each chart decides what closing means by handling `dismiss`.
-watch(() => open, (value, _, cleanup) => {
-  if (!value) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') emit('dismiss') }
-  const onDown = (event: PointerEvent) => {
-    const target = event.target as Node | null
-    if (event.pointerType !== 'touch' || !target || anchor?.contains(target) || positioner.value?.contains(target)) return
-    emit('dismiss')
-  }
-  document.addEventListener('keydown', onKey)
-  document.addEventListener('pointerdown', onDown, true)
-  cleanup(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown, true) })
-}, { immediate: true })
+// Like the upstream Tooltip's dismissal: an open tip is a layer in the overlay stack (`core/layers.ts`), so
+// Escape closes it wherever focus is, and only it: a chart inside a drawer or dialog needs a second Escape
+// to close that. A press outside both the anchor and the tip closes it too. Each chart decides what closing
+// means by handling `dismiss`.
+useDismiss(() => open, reason => {
+  // Escape is a key press, so the tip goes at once instead of fading out.
+  if (reason === 'escape') instant.value = true
+  emit('dismiss')
+}, null, { ignore: node => Boolean(anchor?.contains(node) || positioner.value?.contains(node)) })
 
 watch(() => open, value => {
-  if (value) { rendered.value = true; chosen = null; nextTick(schedule) }
+  if (value) { rendered.value = true; chosen = null; instant.value = false; nextTick(schedule) }
   else chosen = null
 })
 watch(() => [anchorPoint?.x, anchorPoint?.y, side], schedule)
@@ -127,7 +125,7 @@ onBeforeUnmount(() => { if (frame) cancelAnimationFrame(frame) })
 
 <template>
   <Teleport to="body">
-    <span v-if="rendered" ref="positioner" class="chart-tip-position" :style="{ visibility: ready ? 'visible' : 'hidden', '--chart-tip-origin': origin }" :inert="!open || undefined" :aria-hidden="!open || undefined">
+    <span v-if="rendered" ref="positioner" class="chart-tip-position" :data-instant="instant || undefined" :style="{ visibility: ready ? 'visible' : 'hidden', '--chart-tip-origin': origin }" :inert="!open || undefined" :aria-hidden="!open || undefined">
       <Transition appear name="chart-tip" @after-leave="open || (rendered = false)">
         <span v-if="open" :id="id" role="tooltip" class="chart-tip" :style="maxWidth ? { maxWidth } : undefined"><slot /></span>
       </Transition>
@@ -137,9 +135,11 @@ onBeforeUnmount(() => { if (frame) cancelAnimationFrame(frame) })
 
 <style>
 .chart-tip-position { position: fixed; left: 0; top: 0; z-index: 9999; width: max-content; max-width: calc(100vw - 16px); pointer-events: none; }
-.chart-tip { display: block; box-sizing: border-box; max-width: min(16rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: anywhere; padding: 4px 10px; border: 1px solid var(--beui-border); border-radius: 8px; background: var(--beui-background); color: var(--beui-foreground); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); transform-origin: var(--chart-tip-origin, center); }
+.chart-tip { display: block; box-sizing: border-box; max-width: min(16rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: anywhere; padding: 4px 12px; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); transform-origin: var(--chart-tip-origin, center); }
 .chart-tip-enter-active { transition: opacity .18s cubic-bezier(.16, 1, .3, 1), transform .18s cubic-bezier(.16, 1, .3, 1); }
 .chart-tip-leave-active { transition: opacity .12s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }
-.chart-tip-enter-from, .chart-tip-leave-to { opacity: 0; transform: scale(.94); }
+.chart-tip-enter-from, .chart-tip-leave-to { opacity: 0; transform: scale(.97); }
+/* Escape is a key press, so the tip goes at once. */
+.chart-tip-position[data-instant] .chart-tip-leave-active { transition-duration: 0s; }
 @media (prefers-reduced-motion: reduce) { .chart-tip-enter-from, .chart-tip-leave-to { transform: none; } }
 </style>

@@ -4,7 +4,8 @@ import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, onBeforeUnmount, onMounted, onUpdated, provide, shallowRef, useId, useSlots, useTemplateRef, watch, watchEffect, type StyleValue, type VNode } from 'vue'
 import ButtonBase from '../../ButtonBase.vue'
 import { buildGeo, clipForProgress, supportsShapeClip, triggerCutout, type Align, type Side } from './pop-geometry'
-import { POPOVER_PARTS_KEY, createHoverGesture, createTapGesture, elementOf, firstElement, useDismiss, usePortalPosition, type PopoverPart } from './pop-helpers'
+import { useDismiss } from '../../core/dismiss'
+import { POPOVER_PARTS_KEY, createHoverGesture, createTapGesture, elementOf, firstElement, usePortalPosition, type PopoverPart } from './pop-helpers'
 import PopoverContent from './PopoverContent.vue'
 
 /**
@@ -37,7 +38,8 @@ const props = withDefaults(defineProps<{
   defaultOpen?: boolean
 }>(), { trigger: 'click', side: 'bottom', align: 'center', sideOffset: 14, panelRadius: 16, gooStrength: 8, triggerVariant: 'secondary', defaultOpen: false })
 
-const open = defineModel<boolean | undefined>('open')
+// `default: undefined`: an unbound boolean model is otherwise cast to false, which hides `defaultOpen`.
+const open = defineModel<boolean | undefined>('open', { default: undefined })
 defineSlots<{
   /** The trigger. With `asChild` its own element is the trigger; otherwise it is the label of the built-in button. */
   trigger?(): unknown
@@ -71,7 +73,13 @@ function setOpen(next: boolean) {
 // liquid neck balloon past the final panel edges.
 const GOO_OPEN_SPRING = { type: 'spring', visualDuration: 0.3, bounce: 0.15 } as const
 const GOO_CLOSE_SPRING = { type: 'spring', visualDuration: 0.21, bounce: 0.15 } as const
+// A pointer crossing the trigger on its way elsewhere should not burst the
+// panel open; one that stops for a moment means it.
+const HOVER_OPEN_DELAY = 100
 const HOVER_CLOSE_DELAY = 120
+// Reduced motion trades the morph for a plain fade, out faster than in.
+const FADE_IN = { duration: 0.15 } as const
+const FADE_OUT = { duration: 0.12 } as const
 const ALIGN_ORIGIN = { start: 'left', center: 'center', end: 'right' } as const
 
 const reducedMotion = useReducedMotion()
@@ -98,25 +106,48 @@ onMounted(() => { portalReady.value = true; resolveTrigger() })
 onUpdated(resolveTrigger)
 
 const progress = useMotionValue(props.defaultOpen ? 1 : 0)
+// The whole layer's opacity: 1 throughout the morph, faded under reduced motion.
+const fade = useMotionValue(1)
 const closedAtRest = shallowRef(!isOpen.value && progress.get() === 0)
 // Show the layer again in the render that opens.
 watch(isOpen, value => { if (value) closedAtRest.value = false }, { flush: 'sync' })
 
 let animation: { stop: () => void } | undefined
+const settle = () => { if (!isOpen.value) closedAtRest.value = true }
 function run() {
   animation?.stop()
-  animation = animate(progress, isOpen.value ? 1 : 0, {
-    ...(reduce.value ? { duration: 0 } : isOpen.value ? GOO_OPEN_SPRING : GOO_CLOSE_SPRING),
-    onComplete: () => { if (!isOpen.value) closedAtRest.value = true },
-  })
+  if (!reduce.value) {
+    fade.set(1)
+    animation = animate(progress, isOpen.value ? 1 : 0, { ...(isOpen.value ? GOO_OPEN_SPRING : GOO_CLOSE_SPRING), onComplete: settle })
+    return
+  }
+  // Reduced motion: the panel is at full size the whole time it shows, and
+  // only its opacity moves. It folds away once it has faded out.
+  if (isOpen.value) {
+    // From fully closed, start transparent; mid-fade, carry on from there.
+    if (progress.get() === 0) fade.set(0)
+    progress.set(1)
+    animation = animate(fade, 1, FADE_IN)
+    return
+  }
+  animation = animate(fade, 0, { ...FADE_OUT, onComplete: () => { progress.set(0); settle() } })
 }
 watch([isOpen, reduce], run)
 
 // Hover handling ------------------------------------------------------------
 let closeTimer: number | undefined
+let openTimer: number | undefined
 function cancelClose() { if (closeTimer !== undefined) window.clearTimeout(closeTimer); closeTimer = undefined }
-function openHover() { cancelClose(); setOpen(true) }
-function scheduleClose() { cancelClose(); closeTimer = window.setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY) }
+function cancelOpen() { if (openTimer !== undefined) window.clearTimeout(openTimer); openTimer = undefined }
+// Focus opens at once; it is deliberate.
+function openHover() { cancelClose(); cancelOpen(); setOpen(true) }
+// A pointer waits a beat first. Moving back onto an open panel just keeps it.
+function openHoverSoon() {
+  cancelClose()
+  if (isOpen.value || openTimer !== undefined) return
+  openTimer = window.setTimeout(() => { openTimer = undefined; setOpen(true) }, HOVER_OPEN_DELAY)
+}
+function scheduleClose() { cancelClose(); cancelOpen(); closeTimer = window.setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY) }
 const rootHover = createHoverGesture()
 const panelHover = createHoverGesture()
 // Upstream's root hover listens through React's tree, where the portalled panel is
@@ -128,12 +159,12 @@ function inHoverRoot(node: EventTarget | null) {
   return node instanceof Node && Boolean(root.value?.contains(node) || portalEl.value?.contains(node))
 }
 function rootEnter(event: PointerEvent) {
-  if (props.trigger === 'hover' && !inHoverRoot(event.relatedTarget) && rootHover.enter(event)) openHover()
+  if (props.trigger === 'hover' && !inHoverRoot(event.relatedTarget) && rootHover.enter(event)) openHoverSoon()
 }
 function rootLeave(event: PointerEvent) {
   if (props.trigger === 'hover' && !inHoverRoot(event.relatedTarget) && rootHover.leave(event)) scheduleClose()
 }
-function panelEnter(event: PointerEvent) { if (props.trigger === 'hover' && panelHover.enter(event)) openHover() }
+function panelEnter(event: PointerEvent) { if (props.trigger === 'hover' && panelHover.enter(event)) openHoverSoon() }
 function panelLeave(event: PointerEvent) { if (props.trigger === 'hover' && panelHover.leave(event)) scheduleClose() }
 
 // The panel is a `role="dialog"` and goes inert the moment it closes, so focus
@@ -144,7 +175,7 @@ function close() {
   if (focused instanceof HTMLElement && contentEl.value?.contains(focused)) triggerEl.value?.focus()
 }
 // The panel is portalled, so both trees count as inside.
-useDismiss(isOpen, close, target => Boolean(root.value?.contains(target) || contentEl.value?.contains(target)))
+useDismiss(isOpen, () => close(), root, { ignore: target => Boolean(contentEl.value?.contains(target)) })
 
 // Trigger wiring --------------------------------------------------------------
 const tap = createTapGesture<boolean>()
@@ -199,7 +230,11 @@ function render(progressValue: number) {
 }
 watch([geo, blob, clipEl], () => { shape = supportsShapeClip(); render(progress.get()) }, { flush: 'post' })
 const stopChange = progress.on('change', render)
-onBeforeUnmount(() => { stopChange(); animation?.stop(); cancelClose() })
+const fadeEl = useTemplateRef<HTMLElement>('fadeEl')
+const paintFade = (value: number) => { if (fadeEl.value) fadeEl.value.style.opacity = String(value) }
+watch(fadeEl, () => paintFade(fade.get()), { flush: 'post' })
+const stopFade = fade.on('change', paintFade)
+onBeforeUnmount(() => { stopChange(); stopFade(); animation?.stop(); cancelClose(); cancelOpen() })
 
 const portalStyle = computed(() => ({
   visibility: layout.value && !closedAtRest.value ? 'visible' : 'hidden',
@@ -216,6 +251,8 @@ defineExpose({ close, open: () => setOpen(true) })
     <ButtonBase v-else ref="button" :variant="triggerVariant"><slot name="trigger">{{ label }}</slot></ButtonBase>
     <Teleport v-if="portalReady" to="body">
       <div ref="portalEl" data-popover-portal="" class="be-pop-portal" :style="portalStyle" @pointerenter="rootEnter" @pointerleave="rootLeave">
+        <!-- Fully opaque through the morph; carries the fade under reduced motion. -->
+        <div ref="fadeEl" class="be-pop-fade">
         <!-- Goo filter: blur, sharpen the alpha back into solid shapes, then lay the crisp original on top so blobs merge with liquid edges. -->
         <svg aria-hidden="true" width="0" height="0" class="be-pop-svg">
           <defs>
@@ -241,6 +278,7 @@ defineExpose({ close, open: () => setOpen(true) })
             </div>
           </div>
         </div>
+        </div>
       </div>
     </Teleport>
   </span>
@@ -250,6 +288,7 @@ defineExpose({ close, open: () => setOpen(true) })
 .be-popover { position: relative; display: inline-flex; isolation: isolate; }
 .be-pop-host { display: contents; }
 .be-pop-portal { pointer-events: none; position: fixed; left: 0; top: 0; z-index: 9999; isolation: isolate; width: 0; height: 0; }
+.be-pop-fade { position: absolute; left: 0; top: 0; }
 .be-pop-svg { position: absolute; }
 .be-pop-goo { pointer-events: none; position: absolute; z-index: -1; }
 .be-pop-surface { position: absolute; background: var(--beui-card); }

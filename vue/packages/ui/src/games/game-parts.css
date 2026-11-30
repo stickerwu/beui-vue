@@ -5,21 +5,22 @@
 .gp-primary-text { color: color-mix(in oklab, var(--beui-primary) 75%, black); }
 :is(.dark, [data-beui-theme='dark']) .gp-primary-text { color: color-mix(in oklab, var(--beui-primary) 80%, white); }
 
-/* Readout colour per heat: neutral, then primary, then amber. */
+/* Readout colour per heat: neutral, then green, then amber. Primary is near-black, too close to neutral to read as a tier. */
 .gp-heat-text[data-heat='cool'] { color: var(--beui-foreground); }
-.gp-heat-text[data-heat='warm'] { color: var(--beui-primary); }
+.gp-heat-text[data-heat='warm'] { color: #047857; }
 .gp-heat-text[data-heat='hot'] { color: #b45309; }
+:is(.dark, [data-beui-theme='dark']) .gp-heat-text[data-heat='warm'] { color: #34d399; }
 :is(.dark, [data-beui-theme='dark']) .gp-heat-text[data-heat='hot'] { color: #fbbf24; }
 
 /* History pills. */
 .gp-pill, .gp-history .gp-pill { flex: none; border-radius: 999px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .gp-pill[data-tier='cool'] { background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); color: var(--beui-muted-foreground); }
-.gp-pill[data-tier='warm'] { background: color-mix(in srgb, var(--beui-primary) 10%, transparent); color: color-mix(in oklab, var(--beui-primary) 75%, black); }
+.gp-pill[data-tier='warm'] { background: rgb(16 185 129 / 15%); color: #047857; }
 .gp-pill[data-tier='hot'] { background: rgb(245 158 11 / 15%); color: #b45309; }
-.gp-pill[data-tier='jackpot'] { background: rgb(217 70 239 / 15%); color: #a21caf; }
-:is(.dark, [data-beui-theme='dark']) .gp-pill[data-tier='warm'] { color: color-mix(in oklab, var(--beui-primary) 80%, white); }
+.gp-pill[data-tier='jackpot'] { background: rgb(244 63 94 / 15%); color: #be123c; }
+:is(.dark, [data-beui-theme='dark']) .gp-pill[data-tier='warm'] { color: #34d399; }
 :is(.dark, [data-beui-theme='dark']) .gp-pill[data-tier='hot'] { color: #fbbf24; }
-:is(.dark, [data-beui-theme='dark']) .gp-pill[data-tier='jackpot'] { color: #e879f9; }
+:is(.dark, [data-beui-theme='dark']) .gp-pill[data-tier='jackpot'] { color: #fb7185; }
 
 .gp-history { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black 85%, transparent); mask-image: linear-gradient(to right, black 85%, transparent); }
 .gp-history .gp-history-empty { font-size: 12px; line-height: 16px; color: var(--beui-muted-foreground); white-space: nowrap; }
@@ -36,15 +37,16 @@
 
 /* The sound toggle: a quiet 32px icon button in a game card's header. */
 .gp-sound { display: inline-flex; flex: none; }
-.gp-sound .tip-anchor button.tip-trigger { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--beui-muted-foreground); transition: background-color .15s, color .15s; }
-.gp-sound[data-on="true"] .tip-anchor button.tip-trigger { color: var(--beui-foreground); }
-.gp-sound .tip-anchor button.tip-trigger:hover { background: var(--beui-muted); color: var(--beui-foreground); }
+.gp-sound .gp-sound-button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--beui-muted-foreground); cursor: pointer; transition: background-color .15s, color .15s; }
+.gp-sound[data-on="true"] .gp-sound-button { color: var(--beui-foreground); }
+.gp-sound .gp-sound-button:hover { background: var(--beui-muted); color: var(--beui-foreground); }
+.gp-sound .gp-sound-button:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .gp-sound-icon { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; overflow: hidden; }
 .gp-sound-icon > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; }
 
 /* Secondary 40px round icon toggle (Mines, Plinko): GameToggleButton.vue. */
 .gp-toggle { display: inline-flex; flex: none; }
-.gp-toggle .tip-anchor button.tip-trigger { display: grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; padding: 0; border: 1px solid var(--beui-border); border-radius: 999px; background: var(--beui-card); color: var(--beui-muted-foreground); transition: background-color .15s, color .15s, transform .1s; }
-.gp-toggle[data-on="true"] .tip-anchor button.tip-trigger { color: var(--beui-foreground); }
-.gp-toggle .tip-anchor button.tip-trigger:active { transform: scale(.96); }
-.gp-toggle .tip-anchor button.tip-trigger:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 3px; }
+.gp-toggle .gp-toggle-button { display: grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; padding: 0; border: 1px solid var(--beui-border); border-radius: 999px; background: var(--beui-card); color: var(--beui-muted-foreground); cursor: pointer; transition: background-color .15s, color .15s, transform .1s; }
+.gp-toggle[data-on="true"] .gp-toggle-button { color: var(--beui-foreground); }
+.gp-toggle .gp-toggle-button:active { transform: scale(.96); }
+.gp-toggle .gp-toggle-button:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 3px; }

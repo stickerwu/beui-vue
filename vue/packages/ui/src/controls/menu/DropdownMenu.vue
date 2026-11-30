@@ -23,6 +23,7 @@ const emit = defineEmits<{ select: [item: MenuItemSpec]; 'update:open': [open: b
 const internal = shallowRef(props.defaultOpen ?? false)
 const isOpen = computed(() => props.open ?? internal.value)
 const focusTarget = shallowRef<FocusTarget>('first')
+const instant = shallowRef(false)
 const mounted = shallowRef(false)
 const triggerEl = shallowRef<HTMLElement | null>(null)
 const menuId = useId()
@@ -31,7 +32,8 @@ const reduced = useReducedMotion()
 const reduce = computed(() => Boolean(reduced.value))
 onMounted(() => { mounted.value = true })
 
-function setOpen(next: boolean, focus: FocusTarget = 'first') {
+function setOpen(next: boolean, focus: FocusTarget = 'first', now = false) {
+  if (next !== isOpen.value) instant.value = now
   if (next) focusTarget.value = focus
   internal.value = next
   emit('update:open', next)
@@ -45,7 +47,7 @@ watch(isOpen, (now, before) => {
   if (!active || active === document.body || active.closest(`[data-menu-root="${CSS.escape(menuId)}"]`)) triggerEl.value?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
-provide(rootKey, { open: isOpen, setOpen, focusTarget, menuId, triggerId, triggerEl, reduce, mounted })
+provide(rootKey, { open: isOpen, setOpen, focusTarget, instant, menuId, triggerId, triggerEl, reduce, mounted })
 </script>
 
 <template>

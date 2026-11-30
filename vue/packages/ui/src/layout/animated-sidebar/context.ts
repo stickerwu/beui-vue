@@ -12,7 +12,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue'
-import { easeOut } from '../../core/motion'
+import { easeDrawer, easeOut } from '../../core/motion'
 
 /**
  * Types, strings, motion tokens and the injection context of the Animated
@@ -61,24 +61,8 @@ export const animatedSidebarMessages = {
 }
 export type AnimatedSidebarMessages = typeof animatedSidebarMessages
 
-export const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  "[tabindex]:not([tabindex='-1'])",
-].join(',')
-
-/**
- * `EASE_DRAWER` from the upstream `lib/ease.ts`. The shared token list in
- * `core/motion.ts` carries only `easeOut` and `easeInOut`, so the exact drawer
- * bezier of the pinned original is kept here.
- */
-export const EASE_DRAWER = [0.32, 0.72, 0, 1] as const
-
 /** Slide shared by the mobile sheet and the offcanvas panel. */
-export const PANEL_TRANSITION = { duration: 0.36, ease: EASE_DRAWER } as const
+export const PANEL_TRANSITION = { duration: 0.36, ease: easeDrawer } as const
 
 // The desktop rail settles at a hard zero-width boundary. Keep the spring
 // critically damped so it cannot overshoot, pause against that boundary, and

@@ -2,12 +2,28 @@ import type { InjectionKey } from 'vue'
 
 /** Calendar dates, independent of a browser's timezone: YYYY-MM-DD. */
 export interface DateRange {
+  /** First day of the range, as YYYY-MM-DD. In single mode, the selected day. */
   from: string
+  /** Last day of the range, on or after `from`. Omit while only the start is picked. In single mode it equals `from`. */
   to?: string
 }
 export interface DateRangePreset {
+  /** Text shown on the preset button. */
   label: string
+  /** Range selected when the preset button is pressed. In single mode only `from` is used. */
   value: DateRange
+}
+
+/** How a date press selects: a start and end date, or one day. */
+export type DateRangePickerMode = 'range' | 'single'
+
+const singleDateMessages = {
+  singleLabel: 'Choose a date',
+  singleSummaryLabel: 'Date',
+  singlePlaceholder: 'Select a date',
+  singleSelected: '{date} selected.',
+  singleClearLabel: 'Clear date',
+  singleCleared: 'Date cleared.',
 }
 
 /** English defaults. Override per instance with `labels`. */
@@ -41,8 +57,11 @@ export const dateRangePickerMessages = {
   rangeSelected: '{from} to {to} selected.',
   cleared: 'Date range cleared.',
   presetSelected: '{name} selected.',
+  ...singleDateMessages,
 }
-export type DateRangePickerMessages = typeof dateRangePickerMessages
+// The single-date strings are optional, so a full translation written before
+// single mode existed still type-checks; missing ones fall back to English.
+export type DateRangePickerMessages = Omit<typeof dateRangePickerMessages, keyof typeof singleDateMessages> & Partial<typeof singleDateMessages>
 
 export const DAY = 86_400_000
 export function parse(date: string) {
@@ -79,6 +98,12 @@ export const DRP_KEY: InjectionKey<DrpController> = Symbol('beui-date-range-pick
 
 /** Props shared by `DateRangePicker` and `DateRangePickerDropdown`. */
 export interface DateRangePickerRootProps {
+  /**
+   * In single mode, a date press selects one day. Values and presets use `from`
+   * as the selected day, and `update:modelValue` reports that day as both `from`
+   * and `to`, or `null` when cleared. Default: "range"
+   */
+  mode?: DateRangePickerMode
   /** The range, `{ from, to? }` as YYYY-MM-DD, or `null`. Use with `v-model`. */
   modelValue?: DateRange | null
   /** Uncontrolled initial range. */
@@ -94,13 +119,13 @@ export interface DateRangePickerRootProps {
   disabled?: boolean
   /** Move focus to the active date on mount (an inline calendar) or on open (the popover). */
   autoFocus?: boolean
-  /** Show the start/end summary above the calendar. Defaults to true inline, false in the popover. */
+  /** Show the selection summary above the calendar. Defaults to true inline, false in the popover. */
   showSummary?: boolean
   /** Controlled open state, `v-model:open`. */
   open?: boolean
   /** Starts open when `v-model:open` is not bound. */
   defaultOpen?: boolean
-  /** Close an open popover after a complete range or preset. Default false. */
+  /** Close an open popover after a single date, complete range or preset. Default false. */
   closeOnSelect?: boolean
   /** Render the calendar inline instead of behind a trigger. */
   inline?: boolean

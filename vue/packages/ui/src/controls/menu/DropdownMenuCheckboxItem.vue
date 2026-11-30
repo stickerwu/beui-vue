@@ -20,7 +20,9 @@ function toggle() {
 </script>
 
 <template>
-  <MenuItemBase role="menuitemcheckbox" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" inset @select="toggle">
+  <MenuItemBase role="menuitemcheckbox" :checked="checked" :disabled="disabled" :close-on-select="closeOnSelect" :text-value="textValue" @select="toggle">
+    <slot />
+    <!-- The mark sits at the end of the row, never before the label. -->
     <span aria-hidden="true" class="be-menu-indicator">
       <AnimatePresence :initial="false">
         <motion.span
@@ -32,6 +34,5 @@ function toggle() {
         </motion.span>
       </AnimatePresence>
     </span>
-    <slot />
   </MenuItemBase>
 </template>

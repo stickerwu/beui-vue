@@ -12,7 +12,7 @@ const { t, formatSize, columns, prices, ceiling, unit } = useLiquidityHeatmap()
 </template>
 
 <style scoped>
-.legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 10px; line-height: 1.5; color: var(--beui-muted-foreground); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
 .scale { display: flex; align-items: center; gap: 8px; }
 .swatches { display: flex; gap: 2px; }
 .swatches span { width: 20px; height: 8px; border-radius: 1px; }

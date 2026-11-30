@@ -226,7 +226,7 @@ const accessibleName = computed(() => {
 
 <style scoped>
 .be-hold {
-  --hold-radius: 22px;
+  --hold-radius: 9999px;
   position: relative; display: inline-grid; box-sizing: border-box; place-items: center;
   width: auto; height: 4rem; min-width: 18rem; overflow: hidden; padding-inline: 2rem;
   border: 0; border-radius: var(--hold-radius); background: var(--beui-primary);

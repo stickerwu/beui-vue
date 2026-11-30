@@ -238,7 +238,7 @@ function nativeInput(event: Event) {
 .categories { height: 20px; margin-top: 8px; }
 .tick { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; line-height: 1.5; transition: opacity 150ms; }
 .pill-position { position: absolute; left: 0; top: 0; pointer-events: none; }
-.pill { display: block; overflow: hidden; transform: translateX(-50%); white-space: nowrap; border-radius: 1rem; padding: 2px 8px; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--beui-chart-bg, var(--beui-background)); background: var(--beui-chart-fg, var(--beui-foreground)); }
+.pill { display: block; overflow: hidden; transform: translateX(-50%); white-space: nowrap; border-radius: 1rem; padding: 2px 8px; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--beui-chart-bg, var(--beui-primary-foreground)); background: var(--beui-chart-fg, var(--beui-primary)); }
 .pill-label { display: block; }
 .series { transition: opacity 180ms ease-out; }
 .sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

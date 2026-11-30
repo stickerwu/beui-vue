@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, watch } from 'vue'
+import { computed, inject, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import DrpMorphPanel from './DrpMorphPanel.vue'
 import { DRP_KEY } from './drp-core'
 
@@ -48,24 +49,11 @@ function close() {
   const focused = document.activeElement
   if (focused instanceof HTMLElement && ctx!.content.value?.contains(focused)) ctx!.trigger.value?.focus()
 }
-let detach: (() => void) | undefined
-watch(ctx.open, isOpen => {
-  detach?.()
-  detach = undefined
-  if (!isOpen) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-  const onPointer = (event: PointerEvent) => {
-    const target = event.target as Node
-    if (ctx!.root.value && !ctx!.root.value.contains(target) && !ctx!.content.value?.contains(target)) close()
-  }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  detach = () => {
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('pointerdown', onPointer)
-  }
+// Inside is the root anchor and the teleported panel. Until the root mounts
+// there is nothing to measure "outside" against, so nothing dismisses.
+useDismiss(ctx.open, close, null, {
+  ignore: target => !ctx!.root.value || ctx!.root.value.contains(target) || Boolean(ctx!.content.value?.contains(target)),
 })
-onBeforeUnmount(() => detach?.())
 const width = computed(() => '20rem')
 </script>
 

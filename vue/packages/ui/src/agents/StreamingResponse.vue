@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, shallowRef, useId } from 'vue'
-import { easeOut, pressSpring, swapSpring } from '../core/motion'
+import { computed, useId } from 'vue'
+import { easeOut, swapSpring } from '../core/motion'
 import AgentIcon from './AgentIcon.vue'
 import AgentReveal from './AgentReveal.vue'
 import CitationList from './CitationList.vue'
 import CitationStack from './CitationStack.vue'
-import { useHasListener, useValue, type CitationItem, type Labels } from './shared'
+import IconSwap from './IconSwap.vue'
+import { useCopy, useHasListener, useValue, type CitationItem, type Labels } from './shared'
+import AgentIconAction from './AgentIconAction.vue'
 
 type Feedback = 'up' | 'down' | null
 const props = withDefaults(defineProps<{
@@ -23,8 +25,7 @@ const reduce = useReducedMotion()
 const baseId = useId()
 const { value: vote, set: setVote } = useValue(() => props.feedback, props.defaultFeedback, next => { emit('update:feedback', next); emit('feedbackChange', next) })
 const { value: sourcesOpen, set: setSourcesOpen } = useValue(() => props.sourcesOpen, props.defaultSourcesOpen, next => { emit('update:sourcesOpen', next); emit('sourcesOpenChange', next) })
-const copied = shallowRef(false)
-let copyTimer: ReturnType<typeof setTimeout> | undefined
+const { copied, copy } = useCopy()
 
 const streaming = computed(() => props.status === 'streaming')
 const complete = computed(() => props.status === 'complete')
@@ -35,15 +36,8 @@ const sourcesContentId = `${baseId}-sources`
 const sourcePrefix = computed(() => props.sourceIdPrefix ?? `response-source-${baseId}`)
 const t = (key: string, fallback: string, values?: Record<string, string | number>) => (props.labels?.[key] ?? fallback).replace(/\{(\w+)\}/g, (match, name) => values?.[name] === undefined ? match : String(values[name]))
 
-async function copy() {
-  if (props.onCopy) await props.onCopy()
-  else if (props.copyText) await navigator.clipboard?.writeText(props.copyText)
-  copied.value = true
-  clearTimeout(copyTimer)
-  copyTimer = setTimeout(() => { copied.value = false }, 1600)
-}
+const copyResponse = () => copy(props.copyText, props.onCopy)
 function toggleVote(next: 'up' | 'down') { setVote(vote.value === next ? null : next) }
-onBeforeUnmount(() => clearTimeout(copyTimer))
 </script>
 
 <template>
@@ -53,11 +47,12 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
     <AnimatePresence :initial="false">
       <motion.div v-if="showActions" key="actions" class="sr-footer" :initial="reduce ? { opacity: 0 } : { opacity: 0, y: 4 }" :animate="{ opacity: 1, y: 0 }" :exit="{ opacity: 0 }" :transition="{ duration: reduce ? 0.12 : 0.22, ease: easeOut }">
         <div class="sr-actions" :class="actionsClassName">
-          <motion.button v-if="canCopy" type="button" class="sr-action" :aria-label="copied ? (labels?.copied ?? 'Copied') : (labels?.copy ?? 'Copy response')" :title="copied ? (labels?.copied ?? 'Copied') : (labels?.copy ?? 'Copy response')" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="copy"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></motion.button>
-          <motion.button v-if="hasRetry()" type="button" class="sr-action" :aria-label="labels?.retry ?? 'Retry response'" :title="labels?.retry ?? 'Retry response'" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="emit('retry')"><AgentIcon name="RotateCcw" :size="14" /></motion.button>
+          <AgentIconAction v-if="canCopy" :label="copied ? (labels?.copied ?? 'Copied') : (labels?.copy ?? 'Copy response')" @click="copyResponse"><IconSwap :id="copied ? 'copied' : 'copy'"><AgentIcon :name="copied ? 'Check' : 'Copy'" :size="14" /></IconSwap></AgentIconAction>
+          <AgentIconAction v-if="hasRetry()" :label="labels?.retry ?? 'Retry response'" @click="emit('retry')"><AgentIcon name="RotateCcw" :size="14" /></AgentIconAction>
           <template v-if="complete">
-            <motion.button type="button" class="sr-action" :data-active="vote === 'up' || undefined" :aria-pressed="vote === 'up'" :aria-label="labels?.helpful ?? 'Helpful'" :title="labels?.helpful ?? 'Helpful'" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="toggleVote('up')"><AgentIcon name="ThumbsUp" :size="14" /></motion.button>
-            <motion.button type="button" class="sr-action" :data-active="vote === 'down' || undefined" :aria-pressed="vote === 'down'" :aria-label="labels?.notHelpful ?? 'Not helpful'" :title="labels?.notHelpful ?? 'Not helpful'" :while-press="reduce ? undefined : { scale: 0.9 }" :transition="pressSpring" @click="toggleVote('down')"><AgentIcon name="ThumbsDown" :size="14" /></motion.button>
+            <!-- A chosen rating fills in, so the choice reads at a glance. -->
+            <AgentIconAction :label="labels?.helpful ?? 'Helpful'" :active="vote === 'up'" @click="toggleVote('up')"><IconSwap :id="vote === 'up' ? 'up-on' : 'up'"><AgentIcon name="ThumbsUp" :size="14" :class="{ 'sr-fill': vote === 'up' }" /></IconSwap></AgentIconAction>
+            <AgentIconAction :label="labels?.notHelpful ?? 'Not helpful'" :active="vote === 'down'" @click="toggleVote('down')"><IconSwap :id="vote === 'down' ? 'down-on' : 'down'"><AgentIcon name="ThumbsDown" :size="14" :class="{ 'sr-fill': vote === 'down' }" /></IconSwap></AgentIconAction>
           </template>
           <button v-if="hasSources" type="button" class="sr-sources" :aria-expanded="sourcesOpen" :aria-controls="sourcesContentId" @click="setSourcesOpen(!sourcesOpen)">
             <CitationStack :citations="sources" />
@@ -91,14 +86,12 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
 .sr-content :deep(pre code) { background: transparent; padding: 0; }
 .sr-footer { margin-top: .75rem; }
 .sr-actions { display: flex; align-items: center; gap: .125rem; }
-.sr-action { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; padding: 0; border: 0; border-radius: .375rem; background: none; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s, background-color .15s; }
-.sr-action:hover, .sr-action[data-active] { background: var(--beui-muted); color: var(--beui-foreground); }
-.sr-action:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
-.sr-sources { display: inline-flex; min-height: 1.75rem; align-items: center; gap: .5rem; margin-left: .25rem; padding: 0 .375rem; border: 0; border-radius: .375rem; background: none; font: inherit; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s; }
+.sr-sources { display: inline-flex; min-height: 1.75rem; align-items: center; gap: .5rem; margin-left: .25rem; padding: 0 .375rem; border: 0; border-radius: 9999px; background: none; font: inherit; font-size: .75rem; line-height: 1rem; color: var(--beui-muted-foreground); cursor: pointer; outline: none; transition: color .15s; }
 .sr-sources:hover { color: var(--beui-foreground); }
 .sr-sources:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .sr-tabular { font-variant-numeric: tabular-nums; }
 .sr-chevron { display: inline-flex; color: color-mix(in oklab, var(--beui-muted-foreground) 50%, transparent); }
 .sr-sources:hover .sr-chevron { color: var(--beui-muted-foreground); }
-.sr-list { margin-top: .5rem; border-radius: .75rem; background: var(--beui-muted); padding: .5rem; }
+.sr-list { margin-top: .5rem; border: 1px solid var(--beui-border); border-radius: 1rem; padding: .5rem; }
+.sr-fill { fill: currentColor; }
 </style>

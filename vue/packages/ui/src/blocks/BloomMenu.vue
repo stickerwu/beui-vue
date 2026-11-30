@@ -11,8 +11,9 @@ export type BloomMenuItem = {
 <script setup lang="ts">
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
-import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
-import { easeOut } from '../core/motion'
+import { computed, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
+import { easeOut, swapSpring } from '../core/motion'
 import { bloomMenuMessages } from './messages'
 
 const props = withDefaults(defineProps<{
@@ -132,24 +133,8 @@ function onPanelFocusOut(event: FocusEvent) {
   if (next instanceof Node && !root.value?.contains(next)) close(false)
 }
 
-function outside(event: PointerEvent) {
-  if (event.target instanceof Node && root.value?.contains(event.target)) return
-  open.value = false
-}
-function escape(event: KeyboardEvent) { if (event.key === 'Escape') close(true) }
-
-watch(open, isOpen => {
-  if (typeof window === 'undefined') return
-  window.removeEventListener('keydown', escape)
-  window.removeEventListener('pointerdown', outside)
-  if (!isOpen) return
-  window.addEventListener('keydown', escape)
-  window.addEventListener('pointerdown', outside)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', escape)
-  window.removeEventListener('pointerdown', outside)
-})
+// Escape hands focus back to the trigger; an outside press leaves it where the press put it.
+useDismiss(open, reason => { if (reason === 'escape') close(true); else open.value = false }, root)
 
 function setItemRef(label: string, element: unknown) {
   const node = element as HTMLButtonElement | null
@@ -212,7 +197,7 @@ const itemInitial = computed(() => (reduce.value ? { opacity: 0 } : { opacity: 0
           key="panel"
           :layout-id="layoutId"
           :transition="morph"
-          :style="{ borderRadius: '16px' }"
+          :style="{ borderRadius: '24px' }"
           class="bloom-panel"
           @focusout="onPanelFocusOut">
           <motion.div layout :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :transition="bodyTransition">
@@ -248,7 +233,7 @@ const itemInitial = computed(() => (reduce.value ? { opacity: 0 } : { opacity: 0
                   class="bloom-cell-inner"
                   :initial="itemInitial"
                   :animate="{ opacity: 1, scale: 1, filter: 'blur(0px)' }"
-                  :transition="{ delay: reduce ? 0 : gridPosition(index).delay, type: 'spring', stiffness: 440, damping: 34 }">
+                  :transition="{ ...swapSpring, delay: reduce ? 0 : gridPosition(index).delay }">
                   <slot name="icon" :item="item" :index="index">
                     <svg v-if="GLYPHS[item.label]" class="bloom-glyph" viewBox="0 0 24 24" aria-hidden="true"><path :d="GLYPHS[item.label]" /></svg>
                     <span v-else-if="item.icon" class="bloom-glyph" aria-hidden="true">{{ item.icon }}</span>
@@ -267,7 +252,7 @@ const itemInitial = computed(() => (reduce.value ? { opacity: 0 } : { opacity: 0
           type="button"
           :layout-id="layoutId"
           :transition="morph"
-          :style="{ borderRadius: '16px' }"
+          :style="{ borderRadius: '22px' }"
           class="bloom-trigger"
           aria-haspopup="menu"
           :aria-expanded="false"
@@ -324,7 +309,7 @@ const itemInitial = computed(() => (reduce.value ? { opacity: 0 } : { opacity: 0
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: .125rem;
+  border-radius: 9999px;
   background: transparent;
   color: var(--beui-muted-foreground);
   cursor: pointer;

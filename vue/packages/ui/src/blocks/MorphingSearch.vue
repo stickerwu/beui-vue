@@ -26,6 +26,7 @@ function isEditableTarget(target: EventTarget | null) {
 import { AnimatePresence, LayoutGroup, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut, layoutSpring } from '../core/motion'
 import { morphingSearchMessages } from './messages'
 
@@ -205,12 +206,11 @@ watch([activeIndex, open], () => {
   elementOf(list.value)?.querySelector<HTMLElement>(`[data-index="${activeIndex.value}"]`)?.scrollIntoView({ block: 'nearest' })
 }, { flush: 'post' })
 
+// The backdrop handles presses; this is Escape, answered only while the search
+// is the innermost open layer.
+useDismiss(open, closeSearch, dialog, { outsidePress: false })
+
 function onWindowKeyDown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && open.value) {
-    event.preventDefault()
-    closeSearch()
-    return
-  }
   if (!open.value && props.shortcut && event.key.toLowerCase() === props.shortcut.toLowerCase() && !event.repeat
     && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && !isEditableTarget(event.target)) {
     event.preventDefault()
@@ -248,7 +248,8 @@ onBeforeUnmount(() => {
 })
 
 watch(backgroundScrollLocked, (locked, _previous, onCleanup) => {
-  if (!locked) return
+  // An open-by-default search runs this during a server render, where there is no document.
+  if (!locked || typeof document === 'undefined') return
   document.addEventListener('wheel', preventBackground, { passive: false })
   document.addEventListener('touchmove', preventBackground, { passive: false })
   onCleanup(() => {
@@ -298,8 +299,8 @@ const panelWidth = computed(() => (mounted.value
 const resultsHeight = computed(() => (mounted.value
   ? Math.max(96, Math.min(288, window.innerHeight - anchorRect.value.top - 80))
   : 288))
-const collapsedContentClip = computed(() => `inset(0px ${Math.max(0, panelWidth.value - anchorRect.value.width)}px ${resultsHeight.value}px 0px round 12px)`)
-const expandedContentClip = 'inset(0px 0px 0px 0px round 12px)'
+const collapsedContentClip = computed(() => `inset(0px ${Math.max(0, panelWidth.value - anchorRect.value.width)}px ${resultsHeight.value}px 0px round 24px)`)
+const expandedContentClip = 'inset(0px 0px 0px 0px round 16px)'
 const positionStyle = computed(() => ({ top: `${anchorRect.value.top}px`, left: `${anchorRect.value.left}px`, width: `${panelWidth.value}px` }))
 </script>
 
@@ -429,7 +430,7 @@ const positionStyle = computed(() => ({ top: `${anchorRect.value.top}px`, left: 
 .be-msearch-anchor.is-icon { width: 3rem; height: 3rem; }
 .be-msearch-anchor.is-field { width: 18rem; max-width: 100%; height: 3rem; }
 
-.be-msearch-trigger { --ms-stroke: var(--ms-border); display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; margin: 0; padding: 0; border: 0; border-radius: .75rem; background: color-mix(in srgb, var(--beui-background) 60%, transparent); box-shadow: inset 0 0 0 1px var(--ms-stroke); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); text-align: left; outline: none; }
+.be-msearch-trigger { --ms-stroke: var(--ms-border); display: flex; box-sizing: border-box; width: 100%; height: 100%; align-items: center; margin: 0; padding: 0; border: 0; border-radius: 9999px; background: color-mix(in srgb, var(--beui-background) 60%, transparent); box-shadow: inset 0 0 0 1px var(--ms-stroke); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); text-align: left; outline: none; }
 .be-msearch-trigger.is-icon { cursor: pointer; justify-content: center; }
 .be-msearch-trigger.is-field { cursor: text; padding-inline: .875rem; }
 .be-msearch-trigger:hover { --ms-stroke: var(--ms-border-strong); }
@@ -447,8 +448,8 @@ const positionStyle = computed(() => ({ top: `${anchorRect.value.top}px`, left: 
 .be-msearch-layer { pointer-events: none; position: fixed; left: 0; top: 0; z-index: 110; width: 0; height: 0; color: var(--beui-foreground); font-size: 1rem; line-height: 1.5; }
 .be-msearch-overlay { position: fixed; left: 0; top: 0; width: 0; height: 0; }
 .be-msearch-catcher { pointer-events: auto; position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: transparent; cursor: default; }
-.be-msearch-shell { position: fixed; z-index: 10; box-sizing: border-box; border-radius: .75rem; background: color-mix(in srgb, var(--beui-background) 90%, transparent); box-shadow: inset 0 0 0 1px var(--beui-border); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-.be-msearch-dialog { --ms-border: var(--beui-border); pointer-events: auto; position: fixed; z-index: 20; box-sizing: border-box; overflow: hidden; border-radius: .75rem; }
+.be-msearch-shell { position: fixed; z-index: 10; box-sizing: border-box; border-radius: 1rem; background: color-mix(in srgb, var(--beui-background) 90%, transparent); box-shadow: inset 0 0 0 1px var(--beui-border); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.be-msearch-dialog { --ms-border: var(--beui-border); pointer-events: auto; position: fixed; z-index: 20; box-sizing: border-box; overflow: hidden; border-radius: 1rem; }
 .be-msearch-header { display: flex; box-sizing: border-box; height: 3rem; align-items: center; gap: .625rem; border-bottom: 1px solid var(--beui-border); }
 .be-msearch-header.is-icon { padding-inline: 1rem; }
 .be-msearch-header.is-field { padding-inline: .875rem; }
@@ -457,9 +458,9 @@ const positionStyle = computed(() => ({ top: `${anchorRect.value.top}px`, left: 
 .be-msearch-input { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: var(--beui-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; outline: none; }
 .be-msearch-input::placeholder { color: var(--beui-muted-foreground); opacity: 1; }
 .be-msearch-list { box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: .5rem; }
-.be-msearch-option { position: relative; display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .625rem; margin: 0; padding: .625rem .75rem; border: 0; border-radius: .5rem; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
+.be-msearch-option { position: relative; display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: .625rem; margin: 0; padding: .625rem 1rem; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .be-msearch-option:focus-visible { box-shadow: inset 0 0 0 2px var(--beui-ring); }
-.be-msearch-active { position: absolute; inset: 0; border-radius: .5rem; background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
+.be-msearch-active { position: absolute; inset: 0; border-radius: 9999px; background: color-mix(in srgb, var(--beui-foreground) 5%, transparent); }
 .be-msearch-option-icon { position: relative; display: inline-flex; width: 1rem; height: 1rem; flex: none; color: var(--beui-muted-foreground); }
 .be-msearch-option-icon :deep(svg) { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .be-msearch-copy { position: relative; min-width: 0; }

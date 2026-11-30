@@ -15,7 +15,7 @@ const emit = defineEmits<{ 'update:activeId': [id: string | null]; activeChange:
 const model = useVolumeProfileModel(props, emit as VolumeProfileEmit)
 provideVolumeProfile(model)
 const { t, label, unit, rows, formatPrice, formatVolume, model: profile } = model
-const levelOf = (item: (typeof rows.value)[number]) => item.isPoc ? t('poc') : item.inValueArea ? t('inside') : profile.value.valueArea ? t('outside') : '—'
+const levelOf = (item: (typeof rows.value)[number]) => item.isPoc ? t('poc') : item.inValueArea ? t('inside') : profile.value.valueArea ? t('outside') : '–'
 </script>
 
 <template>

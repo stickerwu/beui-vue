@@ -9,9 +9,10 @@ let current: { close: () => void } | null = null
 <script setup lang="ts">
 import { useReducedMotion } from '../../core/reduced-motion'
 import { Comment, computed, inject, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, shallowRef, Text, unref, useAttrs, useId, useSlots, useTemplateRef, watch, watchEffect, type VNode } from 'vue'
-import { createHoverGesture, createTapGesture, firstElement, useDismiss } from '../popover/pop-helpers'
+import { useDismiss } from '../../core/dismiss'
+import { createHoverGesture, createTapGesture, firstElement } from '../popover/pop-helpers'
 import {
-  computePlacement, focusFromKeyboard, graceArea, inBox, inPolygon, PARTS_KEY, TIMING_KEY, watchModality,
+  ARROW_SIZE, arrowShape, blend, computePlacement, focusFromKeyboard, graceArea, inBox, inPolygon, PARTS_KEY, TIMING_KEY, watchModality,
   type TooltipAlign, type TooltipPart, type TooltipPoint, type TooltipSide,
 } from './tip-shared'
 
@@ -61,7 +62,8 @@ const props = withDefaults(defineProps<{
   id?: string
 }>(), { side: 'top', align: 'center', arrow: false, followCursor: false, disabled: false, asLabel: false, defaultOpen: false, pressed: undefined })
 
-const open = defineModel<boolean | undefined>('open')
+// `default: undefined`: an unbound boolean model is otherwise cast to false, which hides `defaultOpen`.
+const open = defineModel<boolean | undefined>('open', { default: undefined })
 const emit = defineEmits<{ activate: [event: MouseEvent]; show: []; hide: [] }>()
 const slots = useSlots()
 // `class` on the shorthand styles the tooltip surface (the root renders no element of its own).
@@ -135,7 +137,11 @@ onUpdated(resolveAnchor)
 let openTimer: number | undefined
 let closeTimer: number | undefined
 let stopGraceListener: (() => void) | undefined
-const self = { close: () => close() }
+// Keyboard focus and a warm toolbar show the label at once; animating
+// something seen this often only makes it feel slow.
+const instant = shallowRef(false)
+// A neighbour taking over closes this label at once.
+const self = { close: () => finish(true) }
 
 function clearTimers() {
   if (openTimer !== undefined) window.clearTimeout(openTimer)
@@ -152,27 +158,39 @@ function commit(next: boolean) {
   if (next) emit('show')
   else emit('hide')
 }
-function openNow() {
+// `now` shows the label without animating: keyboard focus, a warm toolbar.
+function openNow(now = false) {
   clearTimers()
   stopGrace()
   if (props.disabled || empty.value) return
+  // The label being replaced leaves at once, so two never show together.
   if (current && current !== self) current.close()
   current = self
+  instant.value = now
   commit(true)
 }
-function close() {
+// `now` hides the label without animating: Escape, a keyboard blur, a replaced label.
+function finish(now: boolean) {
   clearTimers()
   stopGrace()
-  if (isOpen.value) lastClosedAt = Date.now()
+  if (isOpen.value) {
+    lastClosedAt = Date.now()
+    instant.value = now
+  }
   if (current === self) current = null
   commit(false)
 }
+// Also a listener (window blur), so it takes no arguments.
+function close() { finish(false) }
 function requestOpen() {
   clearTimers()
   if (isOpen.value || props.disabled || empty.value) return
-  const warm = Date.now() - lastClosedAt < skipDelay.value
-  if (warm || delay.value <= 0) openNow()
-  else openTimer = window.setTimeout(openNow, delay.value)
+  // Warm: another label is still showing (the pointer is crossing to this
+  // one), or one closed a moment ago. Either way, skip the delay and the fade.
+  const warm = (current !== null && current !== self) || Date.now() - lastClosedAt < skipDelay.value
+  if (warm) openNow(true)
+  else if (delay.value <= 0) openNow()
+  else openTimer = window.setTimeout(() => openNow(), delay.value)
 }
 function requestClose() {
   clearTimers()
@@ -243,12 +261,13 @@ watch(anchor, (el, _, cleanup) => {
   const onFocusIn = () => {
     if (!focusFromKeyboard()) return
     keyboardFocus = true
-    openNow()
+    openNow(true)
   }
   const onFocusOut = (event: FocusEvent) => {
     if (el.contains(event.relatedTarget as Node | null)) return
+    const fromKeyboard = keyboardFocus
     keyboardFocus = false
-    close()
+    finish(fromKeyboard)
   }
   const onCancel = () => tap.drop()
   el.addEventListener('pointerenter', onEnter)
@@ -346,7 +365,8 @@ watch([() => props.disabled, empty], () => { if (props.disabled || (empty.value 
 
 // ...and closed by the next tap that lands somewhere else, or Escape. The label
 // covers nothing interactive, so that tap passes through to what it hit.
-useDismiss(isOpen, close, target => Boolean(floatingEl.value?.contains(target) || anchor.value?.contains(target)))
+// Escape is a key press, so the label goes at once.
+useDismiss(isOpen, reason => finish(reason === 'escape'), anchor, { ignore: target => Boolean(floatingEl.value?.contains(target)) })
 
 function onContentEnter() { stopGrace(); clearTimers() }
 function onContentLeave(event: PointerEvent) {
@@ -365,7 +385,10 @@ watch(present, value => {
     if (!rendered.value) ready.value = false
     rendered.value = true
   } else if (rendered.value) {
-    exitTimer = window.setTimeout(() => { rendered.value = false; ready.value = false }, EXIT_MS)
+    // A label closed from the keyboard or replaced by a neighbour leaves without animating.
+    const gone = () => { rendered.value = false; ready.value = false }
+    if (instant.value) gone()
+    else exitTimer = window.setTimeout(gone, EXIT_MS)
   }
 }, { immediate: true, flush: 'sync' })
 
@@ -407,13 +430,32 @@ function place() {
   floating.dataset.placement = result.side
   const surface = arrowEl.value?.parentElement
   if (arrowEl.value && surface) {
-    // Measured against the positioner, drawn inside the surface's border.
-    if (result.arrowX != null) arrowEl.value.style.left = `${result.arrowX - surface.clientLeft}px`
-    if (result.arrowY != null) arrowEl.value.style.top = `${result.arrowY - surface.clientTop}px`
-    // Paint with whatever the surface resolved to, so a restyled tooltip keeps a matching arrow.
+    // The placement centres the 12px arrow box along the edge; its centre is
+    // where the tip points. The paths are drawn in the surface's border-box
+    // coordinates, so the svg sits at its corner.
+    const vertical = result.side === 'top' || result.side === 'bottom'
+    const width = surface.offsetWidth
+    const height = surface.offsetHeight
+    const along = (vertical ? result.arrowX : result.arrowY) ?? ((vertical ? width : height) - ARROW_SIZE) / 2
     const style = getComputedStyle(surface)
+    const shape = arrowShape({
+      side: result.side,
+      center: along + ARROW_SIZE / 2,
+      width,
+      height,
+      // A pill's huge radius resolves against the box: clamp it to half its short side.
+      radius: Math.min(Number.parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2),
+      border: surface.clientLeft,
+    })
+    Object.assign(arrowEl.value.style, { left: `${-surface.clientLeft}px`, top: `${-surface.clientTop}px`, right: 'auto', bottom: 'auto' })
+    arrowEl.value.querySelector('[data-arrow-fill]')?.setAttribute('d', shape.fill)
+    arrowEl.value.querySelector('[data-arrow-stroke]')?.setAttribute('d', shape.stroke)
+    // Paint with whatever the surface resolved to, so a restyled tooltip keeps
+    // a matching arrow. A see-through border is drawn over the surface's own
+    // background, so the stroke takes that blended colour: half of it sits
+    // over the page, and it overlaps the border where the two meet.
     arrowEl.value.style.setProperty('--tooltip-arrow-fill', style.backgroundColor)
-    arrowEl.value.style.setProperty('--tooltip-arrow-stroke', style.borderTopColor)
+    arrowEl.value.style.setProperty('--tooltip-arrow-stroke', blend(style.borderTopColor, style.backgroundColor))
   }
   placedSide.value = result.side
   ready.value = true
@@ -456,7 +498,7 @@ onBeforeUnmount(() => {
   if (exitTimer !== undefined) window.clearTimeout(exitTimer)
   if (frame !== undefined) cancelAnimationFrame(frame)
 })
-defineExpose({ close, open: openNow })
+defineExpose({ close, open: () => openNow() })
 </script>
 
 <template>
@@ -468,15 +510,15 @@ defineExpose({ close, open: openNow })
     <!-- The name has to exist while the label is closed, so it lives apart from the surface. -->
     <span v-if="asLabel && !empty" :id="labelId" hidden><ContentRender /></span>
     <span v-if="rendered && !empty" ref="floating" class="be-tip-positioner" style="visibility: hidden" :inert="!present" :aria-hidden="!present || undefined">
-      <span :id="asLabel ? undefined : contentId" role="tooltip" class="be-tip-surface" :class="[{ relative: eff.arrow, reduced: reducedMotion }, eff.class]"
+      <span :id="asLabel ? undefined : contentId" role="tooltip" class="be-tip-surface" :class="[{ relative: eff.arrow, reduced: reducedMotion, instant }, eff.class]"
         :aria-hidden="asLabel || undefined" :data-open="ready && present ? '' : undefined" :data-side="placedSide"
         :style="{ pointerEvents: present && !followCursor ? 'auto' : 'none' }"
         @pointerenter="onContentEnter" @pointerleave="onContentLeave">
         <ContentRender />
-        <!-- Each arrow is a 12px box whose base sits on the surface's inner border edge, so its fill covers the border beneath it and only the two outer edges stroke. -->
+        <!-- Each arrow is a 12px box at the surface's border-box corner; both paths are redrawn to fit the surface's edge once placed (see arrowShape). -->
         <svg v-if="eff.arrow" ref="arrowEl" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" class="be-tip-arrow" :data-side="placedSide">
-          <path :d="{ top: 'M0 6L6 12L12 6Z', bottom: 'M0 6L6 0L12 6Z', left: 'M6 0L12 6L6 12Z', right: 'M6 0L0 6L6 12Z' }[placedSide]" class="fill" />
-          <path :d="{ top: 'M0 6L6 12L12 6', bottom: 'M0 6L6 0L12 6', left: 'M6 0L12 6L6 12', right: 'M6 0L0 6L6 12' }[placedSide]" fill="none" stroke-width="1" class="stroke" />
+          <path data-arrow-fill="" class="fill" />
+          <path data-arrow-stroke="" fill="none" stroke-width="1" class="stroke" />
         </svg>
       </span>
     </span>
@@ -487,10 +529,12 @@ defineExpose({ close, open: openNow })
 .be-tip-host { display: contents; }
 .be-tip-fallback { border: 1px solid var(--beui-border); background: var(--beui-card); color: var(--beui-foreground); border-radius: .55rem; padding: .5rem .85rem; font: inherit; font-size: .8rem; cursor: pointer; }
 .be-tip-positioner { pointer-events: none; position: fixed; left: 0; top: 0; z-index: 9999; width: max-content; max-width: calc(100vw - 16px); }
-.be-tip-surface { display: block; box-sizing: border-box; max-width: min(20rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; border: 1px solid var(--beui-border); border-radius: .5rem; background: var(--beui-background); padding: .25rem .625rem; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
-  transform-origin: var(--tooltip-origin, center); opacity: 0; transform: scale(.94); transition: opacity .12s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }
+.be-tip-surface { display: block; box-sizing: border-box; max-width: min(20rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); padding: .25rem .75rem; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16);
+  transform-origin: var(--tooltip-origin, center); opacity: 0; transform: scale(.97); transition: opacity .12s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }
 .be-tip-surface.reduced { transform: none; }
 .be-tip-surface[data-open] { opacity: 1; transform: none; transition-duration: .18s; }
+/* Keyboard focus, a warm toolbar or a replaced label: appear without animating. */
+.be-tip-surface.instant { transition: none; }
 .be-tip-surface.relative { position: relative; }
 .be-tip-arrow { position: absolute; overflow: visible; pointer-events: none; }
 .be-tip-arrow[data-side=top] { top: calc(100% - 6px); }

@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 
 <style>
 .be-alert {
-  position: relative; box-sizing: border-box; width: 100%; padding: 1rem; border-radius: .75rem;
+  position: relative; box-sizing: border-box; width: 100%; padding: 1rem; border-radius: 1rem;
   color: var(--beui-foreground); background: var(--beui-background); font-size: .875rem;
   transition: color .2s cubic-bezier(.16, 1, .3, 1), background-color .2s cubic-bezier(.16, 1, .3, 1);
 }

@@ -14,7 +14,7 @@ function onKeydown(event: KeyboardEvent) {
       @click="setPinned(pinned === row.id ? null : row.id)" @pointerenter="canHover && (setHovered(row.id))" @pointerleave="setHovered(null)"
       @focus="setFocused(row.id)" @blur="setFocused(null)" @keydown="onKeydown">
       <span class="swatch" aria-hidden="true" :style="{ backgroundColor: row.color }" />
-      <span class="text"><span class="name">{{ row.name }}</span><span class="value mono" :title="row.value === null ? t('missingValue') : formatValue(row.value)">{{ column.valid ? `${row.share.toFixed(1)}%` : '—' }}</span></span>
+      <span class="text"><span class="name">{{ row.name }}</span><span class="value mono" :title="row.value === null ? t('missingValue') : formatValue(row.value)">{{ column.valid ? `${row.share.toFixed(1)}%` : '–' }}</span></span>
     </button>
   </div>
 </template>

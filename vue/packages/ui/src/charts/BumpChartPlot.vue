@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, useId } from 'vue'
 import { motion } from 'motion-v'
 import { easeOut, pressSpring } from '../core/motion'
 import ChartTip from './ChartTip.vue'
@@ -49,20 +49,15 @@ function openTip(key: string, wait = 0) {
 }
 function closeTip() { clearTimeout(timer); if (tip.value) lastClosed = Date.now(); tip.value = null }
 onBeforeUnmount(() => clearTimeout(timer))
-// Escape, or a tap that lands elsewhere, closes an open tip (the keyboard and touch paths have no pointerleave).
-watch(tip, (key, _, cleanup) => {
-  if (key === null) return
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeTip() }
-  const onDown = (event: PointerEvent) => { if (event.pointerType === 'touch' && !buttons.get(key)?.contains(event.target as Node)) closeTip() }
-  document.addEventListener('keydown', onKey)
-  document.addEventListener('pointerdown', onDown, true)
-  cleanup(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown, true) })
-})
+// Escape, or a press that lands elsewhere, closes an open tip (the keyboard and touch paths have no pointerleave):
+// ChartTip listens through the shared overlay stack and reports it as `dismiss`, handled by `closeTip`.
 function onFocus(event: FocusEvent, dot: { key: string; row: { id: string } }) {
   setFocused(dot.row.id)
   if ((event.currentTarget as HTMLElement).matches(':focus-visible')) openTip(dot.key)
 }
 function onBlur() { setFocused(null); closeTip() }
+// A lifted finger leaves too, straight after the tap that opened the tip; touch closes by tapping the dot again or elsewhere.
+function onLeave(event: PointerEvent) { if (event.pointerType !== 'touch') closeTip() }
 function onTouch(event: PointerEvent, key: string) { if (event.pointerType === 'touch') tip.value === key ? closeTip() : openTip(key) }
 </script>
 
@@ -99,7 +94,7 @@ function onTouch(event: PointerEvent, key: string) { if (event.pointerType === '
               :transition="{ transform: pressSpring, opacity: { duration: 0.18, ease: easeOut } }"
               :while-hover="canHover && !reduce ? { transform: 'scale(1.12)' } : undefined"
               @focus="onFocus($event, dot)" @blur="onBlur" @click="select(pinned === dot.row.id ? null : dot.row.id)" @keydown.esc="escape"
-              @pointerenter="($event as PointerEvent).pointerType === 'mouse' && openTip(dot.key, 60)" @pointerleave="closeTip" @pointerup="onTouch($event, dot.key)">
+              @pointerenter="($event as PointerEvent).pointerType === 'mouse' && openTip(dot.key, 60)" @pointerleave="onLeave" @pointerup="onTouch($event, dot.key)">
               <motion.span aria-hidden="true" class="halo" :initial="false" :animate="{ opacity: highlighted === dot.row.id ? 0.12 : 0 }" :transition="{ duration: 0.15, ease: easeOut }" />
               <motion.span class="chip" :initial="reduce ? false : { transform: 'scale(0.85)' }" :animate="{ transform: 'scale(1)' }"
                 :transition="{ ...pressSpring, delay: reduce ? 0 : Math.min(dot.index, 8) * 0.025 + Math.min(dot.seriesIndex, 4) * 0.015 }">{{ dot.rank }}</motion.span>
@@ -130,23 +125,23 @@ function onTouch(event: PointerEvent, key: string) { if (event.pointerType === '
 .canvas { position: relative; }
 .canvas svg { display: block; width: 100%; overflow: visible; }
 .grid { stroke: var(--beui-border); }
-.period { fill: var(--beui-muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); font-size: 10px; }
-.name { font-size: 10px; font-weight: 500; }
+.period { fill: var(--beui-muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
+.name { font-size: 11px; font-weight: 500; }
 .points { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .slot { position: absolute; width: 0; height: 0; }
 .hit { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: auto; }
 .dot { position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9999px; background: transparent; cursor: pointer; font: inherit; }
 .dot:focus-visible { outline: 2px solid var(--beui-ring); outline-offset: 2px; }
 .halo { position: absolute; inset: 0; border-radius: 9999px; background: currentColor; }
-.chip { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 9999px; background: var(--beui-background); font-family: var(--font-mono, ui-monospace, monospace); font-size: 9px; line-height: 1.5; font-weight: 500; }
+.chip { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 9999px; background: var(--beui-background); font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; line-height: 1.5; font-weight: 500; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>
 
 <!-- Tooltip content is teleported to the body, so its rules cannot be scoped. -->
 <style>
-.chart-tip .bump-tip { display: block; min-width: 156px; padding: 2px 0; font-size: 12px; line-height: calc(4 / 3); }
-.chart-tip .bump-tip .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--beui-muted-foreground); }
+.chart-tip .bump-tip { display: block; min-width: 130px; font-size: 12px; line-height: calc(4 / 3); }
+.chart-tip .bump-tip .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--beui-muted-foreground); }
 .chart-tip .bump-tip .rank-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 8px; }
 .chart-tip .bump-tip .rank { font-family: var(--font-mono, ui-monospace, monospace); font-size: 18px; line-height: 1.5556; font-weight: 500; }
-.chart-tip .bump-tip .previous { display: block; margin-top: 4px; font-size: 10px; color: var(--beui-muted-foreground); }
+.chart-tip .bump-tip .previous { display: block; margin-top: 4px; font-size: 11px; color: var(--beui-muted-foreground); }
 </style>

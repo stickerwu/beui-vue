@@ -3,13 +3,13 @@ import { motion } from 'motion-v'
 import { useReducedMotion } from './core/reduced-motion'
 import { shallowRef } from 'vue'
 import { easeOut, pressSpring } from './core/motion'
-import { useMountedMedia } from './core/mounted-media'
 
-const { variant = 'primary', size = 'md', pressScale = 0.93, ripple = false, disabled = false, type = 'button', href, hover = true } = defineProps<{
+const { variant = 'primary', size = 'md', pressScale = 0.97, ripple = false, disabled = false, type = 'button', href } = defineProps<{
   variant?: 'primary' | 'secondary' | 'ghost' | 'outline'
   size?: 'sm' | 'md' | 'lg' | 'icon'
+  /** Scale while pressed. Subtle by default, so the press reads as feedback, not a squash. Default: 0.97 */
   pressScale?: number
-  /** Set false to drop the hover lift (stateful buttons keep only the press). */
+  /** Kept for compatibility. Hover now only changes colour, so this has no effect. */
   hover?: boolean
   ripple?: boolean
   disabled?: boolean
@@ -18,8 +18,7 @@ const { variant = 'primary', size = 'md', pressScale = 0.93, ripple = false, dis
 }>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const reduce = useReducedMotion()
-// Hover lift is gated on a true hover device: touch fires a sticky phantom :hover on tap.
-const canHover = useMountedMedia('(hover: hover) and (pointer: fine)')
+// Hover changes colour only: a hover scale blurs the label, and buttons are hovered far too often for movement to earn its place.
 const ripples = shallowRef<{ id: number; size: number; left: number; top: number }[]>([])
 let seed = 0
 
@@ -40,12 +39,12 @@ function activate(event: MouseEvent) {
   <component :is="href !== undefined ? motion.a : motion.button" class="be-button" :data-variant="variant" :data-size="size"
     :type="href === undefined ? type : undefined" :href="disabled ? undefined : href" :disabled="href === undefined ? disabled : undefined"
     :role="href !== undefined && disabled ? 'link' : undefined" :aria-disabled="href !== undefined && disabled || undefined"
-    :while-press="!reduce && !disabled ? { scale: pressScale } : undefined" :while-hover="!reduce && hover && canHover && !disabled ? { scale: 1.02 } : undefined"
+    :while-press="!reduce && !disabled ? { scale: pressScale } : undefined"
     :transition="pressSpring" @pointerdown="press" @click="activate">
     <span v-if="ripple" class="be-ripple-mask" aria-hidden="true">
       <motion.span v-for="drop in ripples" :key="drop.id" class="be-ripple"
         :style="{ left: `${drop.left}px`, top: `${drop.top}px`, width: `${drop.size}px`, height: `${drop.size}px` }"
-        :initial="{ scale: 0.05, opacity: 0.3 }" :animate="{ scale: 1, opacity: 0 }" :transition="{ duration: 1.6, ease: easeOut }"
+        :initial="{ scale: 0.05, opacity: 0.3 }" :animate="{ scale: 1, opacity: 0 }" :transition="{ duration: 0.8, ease: easeOut }"
         @animation-complete="ripples = ripples.filter(item => item.id !== drop.id)" />
     </span>
     <slot />
@@ -60,7 +59,7 @@ function activate(event: MouseEvent) {
 .be-button[data-variant=ghost] { background: transparent; color: var(--beui-muted-foreground); }
 .be-button[data-size=sm] { height: 2rem; padding: 0 .75rem; font-size: .75rem; line-height: 1rem; gap: .375rem; }
 .be-button[data-size=lg] { height: 3rem; padding: 0 1.5rem; font-size: 1rem; line-height: 1.5rem; }
-.be-button[data-size=icon] { height: 2rem; width: 2rem; padding: 0; border-radius: .5rem; }
+.be-button[data-size=icon] { height: 2rem; width: 2rem; padding: 0; border-radius: 999px; }
 .be-button:disabled, .be-button[aria-disabled=true] { opacity: .5; cursor: default; pointer-events: none; }
 .be-ripple-mask { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .be-ripple { position: absolute; border-radius: 50%; background: currentColor; }

@@ -34,5 +34,5 @@ async function submitFeedback() {
 .fb-w-3-4 { width: 75%; }
 .fb-w-1-2 { width: 50%; }
 .fb-w-2-3 { width: 66.666%; }
-.fb-demo-block { width: 100%; height: 6rem; border-radius: .75rem; background: color-mix(in srgb, var(--beui-muted-foreground) 6%, transparent); }
+.fb-demo-block { width: 100%; height: 6rem; border-radius: 1rem; background: color-mix(in srgb, var(--beui-muted-foreground) 6%, transparent); }
 </style>

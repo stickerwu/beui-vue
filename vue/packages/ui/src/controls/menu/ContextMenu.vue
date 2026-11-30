@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDismiss } from '../../core/dismiss'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, onBeforeUnmount, provide, shallowRef, useId, watch } from 'vue'
 import ContextMenuContent from './ContextMenuContent.vue'
@@ -27,6 +28,7 @@ const point = shallowRef<Point>({ x: 0, y: 0 })
 const modality = shallowRef<OpenModality>('pointer')
 const invocation = shallowRef(0)
 const activeId = shallowRef<string | null>(null)
+const glide = shallowRef(true)
 const triggerEl = shallowRef<HTMLElement | null>(null)
 const contentEl = shallowRef<HTMLElement | null>(null)
 const menuId = useId()
@@ -43,21 +45,35 @@ function setOpen(next: boolean) {
 function openAt(next: Point, nextModality: OpenModality) {
   point.value = next
   modality.value = nextModality
+  glide.value = nextModality !== 'keyboard'
   invocation.value += 1
   activeId.value = null
   setOpen(true)
 }
+// The exit times itself by modality, so a key press closes without one.
+function closeFromKey() {
+  modality.value = 'keyboard'
+  setOpen(false)
+}
 
-// A click elsewhere, a resize or a page scroll dismisses the menu.
+// A focused panel answers Escape itself; this covers a menu opened by pointer
+// that never took focus. Either way focus goes back to the trigger. The panel
+// asks `isEscapeOwner` before answering, so a tooltip opened on a row closes first.
+const dismiss = useDismiss(isOpen, (reason) => {
+  if (reason === 'escape') {
+    closeFromKey()
+    triggerEl.value?.focus()
+  } else setOpen(false)
+}, contentEl)
+
+// A resize or a page scroll dismisses the menu. Skipped on the server, where a
+// menu can already be open through `defaultOpen`.
 watch(isOpen, (now, _prev, cleanup) => {
-  if (!now) return
-  const onPointerDown = (event: PointerEvent) => { if (!contentEl.value?.contains(event.target as Node)) setOpen(false) }
+  if (!now || typeof window === 'undefined') return
   const onWindowChange = () => setOpen(false)
-  window.addEventListener('pointerdown', onPointerDown)
   window.addEventListener('resize', onWindowChange)
   window.addEventListener('scroll', onWindowChange)
   cleanup(() => {
-    window.removeEventListener('pointerdown', onPointerDown)
     window.removeEventListener('resize', onWindowChange)
     window.removeEventListener('scroll', onWindowChange)
   })
@@ -66,7 +82,8 @@ onBeforeUnmount(() => { activeId.value = null })
 
 provide(contextKey, {
   open: isOpen, setOpen, openAt, point, modality, invocation, menuId, triggerEl, contentEl, activeId,
-  setActiveId(id) { activeId.value = id }, reduce, label,
+  setActiveId(id) { activeId.value = id }, glide, setGlide(next) { glide.value = next }, closeFromKey, reduce, label,
+  isEscapeOwner: dismiss.isEscapeOwner,
 })
 </script>
 

@@ -3,7 +3,9 @@ import { animate, useMotionValue } from 'motion-v'
 import { useReducedMotion } from '../../core/reduced-motion'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, shallowRef, useId, useSlots, useTemplateRef, watch, watchEffect, type StyleValue, type VNode } from 'vue'
 import { easeOut } from '../../core/motion'
-import { elementOf, firstElement, FOCUSABLE_SELECTOR, MORPH_PARTS_KEY, useDismiss, usePortalPosition, type MorphPart } from './pop-helpers'
+import { useDismiss } from '../../core/dismiss'
+import { FOCUSABLE_SELECTOR } from '../../core/focusable'
+import { elementOf, firstElement, MORPH_PARTS_KEY, usePortalPosition, type MorphPart } from './pop-helpers'
 import MorphPopoverContent from './MorphPopoverContent.vue'
 
 /**
@@ -17,7 +19,7 @@ const props = withDefaults(defineProps<{
   align?: 'start' | 'end'
   /** Gap between trigger and panel, in px. */
   sideOffset?: number
-  /** Panel corner radius, in px. */
+  /** Panel corner radius, in px. Default 16, like every floating panel. */
   radius?: number
   /** Draw the surface shadow. */
   shadow?: boolean
@@ -34,7 +36,8 @@ const props = withDefaults(defineProps<{
   initialFocus?: HTMLElement | null | (() => HTMLElement | null)
 }>(), { side: 'bottom', align: 'start', sideOffset: 8, radius: 16, shadow: true, defaultOpen: false })
 
-const open = defineModel<boolean | undefined>('open')
+// `default: undefined`: an unbound boolean model is otherwise cast to false, which hides `defaultOpen`.
+const open = defineModel<boolean | undefined>('open', { default: undefined })
 defineSlots<{
   /** The trigger. With `asChild` its own element is the trigger; otherwise it is the label of the built-in button. */
   trigger?(): unknown
@@ -146,7 +149,8 @@ function close() {
   const restore = triggerEl.value ?? (rootEl.value && rootEl.value.tabIndex >= 0 ? rootEl.value : null)
   restore?.focus()
 }
-useDismiss(isOpen, close, target => Boolean(root.value?.contains(target) || contentEl.value?.contains(target)))
+// Inside is the root anchor and the teleported panel.
+useDismiss(isOpen, () => close(), root, { ignore: target => Boolean(contentEl.value?.contains(target)) })
 
 // Trigger wiring ----------------------------------------------------------------
 let keyboardPress = false
@@ -318,7 +322,7 @@ defineExpose({ close, open: () => setOpen(true) })
 <style scoped>
 .be-morph-popover { position: relative; display: inline-flex; }
 .be-morph-host { display: contents; }
-.be-morph-trigger { display: inline-flex; height: 2.5rem; align-items: center; gap: .5rem; border: 1px solid var(--beui-border); border-radius: .75rem; background: var(--beui-background); padding: 0 1rem; font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; color: var(--beui-foreground); outline: none; cursor: pointer; transition: border-color .15s; }
+.be-morph-trigger { display: inline-flex; height: 2.5rem; align-items: center; gap: .5rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); padding: 0 1rem; font: inherit; font-size: .875rem; font-weight: 500; line-height: 1.25rem; color: var(--beui-foreground); outline: none; cursor: pointer; transition: border-color .15s; }
 .be-morph-trigger:hover { border-color: var(--beui-border-strong); }
 .be-morph-trigger:focus-visible { box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-morph-portal { position: fixed; z-index: 9999; }

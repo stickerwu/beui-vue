@@ -36,6 +36,7 @@ import {
   ToolApprovalCode,
   ToolResult,
   ToolResultOutput,
+  Tooltip,
   type ApprovalCardStatus,
   type ApprovalQuestion,
   type SidebarResource,
@@ -97,7 +98,7 @@ const models = [{ value: 'balanced', label: 'Balanced' }, { value: 'fast', label
 const actions = [
   { value: 'attach', label: 'Attach file', icon: 'Paperclip' },
   { value: 'project', label: 'Add project context', icon: 'FolderKanban' },
-  { value: 'skill', label: 'Use a skill', icon: 'WandSparkles' },
+  { value: 'skill', label: 'Use a skill', icon: 'Puzzle' },
 ]
 const codeSample = 'export function validateOrder(order: Order) {\n  return schema.safeParse(order);\n}'
 
@@ -239,20 +240,22 @@ onBeforeUnmount(() => {
     ref="container" role="dialog" :aria-modal="expanded || undefined" aria-label="Chat app preview" :tabindex="expanded ? -1 : undefined"
     class="chat-preview" :class="{ 'chat-preview-expanded': expanded }"
   >
-    <button
-      ref="toggle" type="button" class="chat-expand" :aria-label="expanded ? 'Exit expanded preview' : 'Expand preview'"
-      :title="expanded ? 'Exit expanded preview' : 'Expand preview'" @click="expanded = !expanded"
-    >
-      <span class="chat-expand-swap">
-        <AnimatePresence mode="popLayout" :initial="false">
-          <motion.span
-            :key="expanded ? 'minimize' : 'maximize'" class="chat-expand-icon"
-            :initial="reduce ? false : { opacity: 0, scale: 0.6, filter: 'blur(4px)' }" :animate="{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: reduce ? { duration: 0 } : SWAP_SPRING }"
-            :exit="reduce ? undefined : { opacity: 0, scale: 0.6, filter: 'blur(4px)', transition: { duration: 0.14 } }"
-          ><AgentIcon :name="expanded ? 'Minimize2' : 'Maximize2'" :size="16" /></motion.span>
-        </AnimatePresence>
-      </span>
-    </button>
+    <Tooltip :content="expanded ? 'Exit expanded preview' : 'Expand preview'" side="bottom">
+      <button
+        ref="toggle" type="button" class="chat-expand" :aria-label="expanded ? 'Exit expanded preview' : 'Expand preview'"
+        @click="expanded = !expanded"
+      >
+        <span class="chat-expand-swap">
+          <AnimatePresence mode="popLayout" :initial="false">
+            <motion.span
+              :key="expanded ? 'minimize' : 'maximize'" class="chat-expand-icon"
+              :initial="reduce ? false : { opacity: 0, scale: 0.6, filter: 'blur(4px)' }" :animate="{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: reduce ? { duration: 0 } : SWAP_SPRING }"
+              :exit="reduce ? undefined : { opacity: 0, scale: 0.6, filter: 'blur(4px)', transition: { duration: 0.14 } }"
+            ><AgentIcon :name="expanded ? 'Minimize2' : 'Maximize2'" :size="16" /></motion.span>
+          </AnimatePresence>
+        </span>
+      </button>
+    </Tooltip>
 
     <ChatApp sidebar-width="17rem" class="chat-shell" :class="{ 'chat-shell-full': expanded }">
       <AnimatedSidebarPanel aria-label="Agent workspace" collapsible="offcanvas" class="chat-panel" panel-class="chat-surface">
@@ -433,7 +436,7 @@ onBeforeUnmount(() => {
   position: absolute; top: 1.25rem; right: 6rem; z-index: 50; display: grid; width: 2.5rem; height: 2.5rem; padding: 0; place-items: center; border: 1px solid color-mix(in srgb, var(--beui-border) 80%, transparent);
   border-radius: 9999px; background: color-mix(in srgb, var(--beui-background) 90%, transparent); color: var(--beui-muted-foreground); backdrop-filter: blur(4px); cursor: pointer; outline: none; transition: color .15s, background-color .15s;
 }
-.chat-preview .chat-expand:hover { background: var(--beui-muted); color: var(--beui-foreground); }
+.chat-preview .chat-expand:hover { background: color-mix(in oklab, var(--beui-foreground) 6%, transparent); color: var(--beui-foreground); }
 .chat-preview .chat-expand:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
 .chat-preview .chat-expand-swap { position: relative; display: grid; width: 1rem; height: 1rem; place-items: center; }
 .chat-preview .chat-expand-icon { display: grid; place-items: center; }
@@ -441,16 +444,16 @@ onBeforeUnmount(() => {
 .chat-preview .chat-shell.chat-shell-full { height: 100%; }
 .chat-preview .chat-panel { min-height: 0; }
 .chat-preview .chat-surface { height: 100%; }
-.chat-preview .chat-nav { gap: 1rem; overflow: hidden; padding: 1rem .5rem; }
-.chat-preview .chat-nav-top { flex-shrink: 0; padding: 0 .25rem; }
-.chat-preview .chat-menu { gap: .25rem; }
-.chat-preview .chat-nav-button { font-weight: 400; }
-.chat-preview .chat-nav-projects { min-height: 0; flex: 1 1 0%; padding: 0 .25rem; }
-.chat-preview .chat-nav-label { height: 2rem; margin-bottom: .25rem; padding: 0 .5rem; font-size: .75rem; line-height: 1rem; font-weight: 500; text-transform: none; letter-spacing: normal; }
-.chat-preview .chat-nav-tree { position: relative; min-height: 0; flex: 1 1 0%; overflow: hidden; }
-.chat-preview .chat-nav-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 2rem; overflow-anchor: none; scrollbar-width: none; }
-.chat-preview .chat-nav-scroll::-webkit-scrollbar { display: none; }
-.chat-preview .chat-nav-fade { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; height: 2rem; background: linear-gradient(to top, var(--beui-background), transparent); }
+.chat-nav.chat-nav { gap: 1rem; overflow: hidden; padding: 1rem .5rem; }
+.chat-nav .chat-nav-top { flex-shrink: 0; padding: 0 .25rem; }
+.chat-nav .chat-menu { gap: .25rem; }
+.chat-nav .chat-nav-button { font-weight: 400; }
+.chat-nav .chat-nav-projects { min-height: 0; flex: 1 1 0%; padding: 0 .25rem; }
+.chat-nav .chat-nav-label { height: 2rem; margin-bottom: .25rem; padding: 0 .5rem; font-size: .75rem; line-height: 1rem; font-weight: 500; text-transform: none; letter-spacing: normal; }
+.chat-nav .chat-nav-tree { position: relative; min-height: 0; flex: 1 1 0%; overflow: hidden; }
+.chat-nav .chat-nav-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 2rem; overflow-anchor: none; scrollbar-width: none; }
+.chat-nav .chat-nav-scroll::-webkit-scrollbar { display: none; }
+.chat-nav .chat-nav-fade { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; height: 2rem; background: linear-gradient(to top, var(--beui-background), transparent); }
 .chat-preview .chat-inset { position: relative; display: flex; min-width: 0; min-height: 0; flex: 1 1 0%; flex-direction: column; background: var(--beui-background); }
 .chat-preview .chat-header { display: flex; height: 3.5rem; flex-shrink: 0; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--beui-border); padding: 0 1rem; }
 .chat-preview .chat-heading { display: flex; min-width: 0; align-items: center; gap: .625rem; }
@@ -460,7 +463,7 @@ onBeforeUnmount(() => {
 .chat-preview .chat-title p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-preview .chat-name { font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground); }
 .chat-preview .chat-sub { font-size: 11px; line-height: 1.5; color: var(--beui-muted-foreground); }
-.chat-preview .chat-status { border-radius: 9999px; background: oklch(69.6% .17 162.48 / .1); padding: .25rem .625rem; font-size: 10px; line-height: 1.5; font-weight: 500; color: oklch(59.6% .145 163.225); }
+.chat-preview .chat-status { border-radius: 9999px; background: oklch(69.6% .17 162.48 / .1); padding: .25rem .625rem; font-size: 11px; line-height: 1.5; font-weight: 500; color: oklch(59.6% .145 163.225); }
 .dark .chat-preview .chat-status { color: oklch(76.5% .177 163.223); }
 .chat-preview .chat-scroller { min-height: 0; flex: 1 1 0%; }
 .chat-preview .chat-viewport { padding: 1.25rem .75rem; }

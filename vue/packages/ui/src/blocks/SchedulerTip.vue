@@ -11,6 +11,7 @@ let current: { close: () => void } | null = null
 import { AnimatePresence, motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useDismiss } from '../core/dismiss'
 import { easeOut } from '../core/motion'
 
 /** A tooltip around one control: a hover (after a short delay) or keyboard focus shows it. */
@@ -73,19 +74,16 @@ watch(open, async (isOpen, _previous, onCleanup) => {
   if (!isOpen) { position.value = null; return }
   await nextTick()
   place()
-  const dismiss = (event: Event) => {
-    if (event.type === 'keydown' && (event as KeyboardEvent).key !== 'Escape') return
-    close()
-  }
   window.addEventListener('scroll', close, true)
   window.addEventListener('resize', place)
-  document.addEventListener('keydown', dismiss)
   onCleanup(() => {
     window.removeEventListener('scroll', close, true)
     window.removeEventListener('resize', place)
-    document.removeEventListener('keydown', dismiss)
   })
 }, { flush: 'post' })
+// Escape closes the label, as the library Tooltip does. It is a layer, so a label
+// over an open menu takes the first Escape and the menu the next one.
+useDismiss(open, close, anchor, { outsidePress: false })
 
 onBeforeUnmount(() => {
   window.clearTimeout(timer)

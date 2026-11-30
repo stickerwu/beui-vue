@@ -27,7 +27,7 @@ const items = [
     <p class="palette-note">
       Press <kbd>⌘ J</kbd> (or <kbd>Ctrl J</kbd>) to open.
     </p>
-    <CommandPalette v-model:open="open" no-trigger shortcut="j" :items="items" />
+    <CommandPalette v-model:open="open" no-trigger shortcut="j" recent :items="items" />
   </div>
 </template>
 

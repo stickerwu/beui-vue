@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import ChartTip from './ChartTip.vue'
 import { PTF_H as H, PTF_W as W, ptfInk, usePriceTargetFan, type PriceTargetFanOverlay } from './price-target-fan-context'
 
@@ -12,11 +12,8 @@ const { svg, tooltipId, overlay } = usePriceTargetFan()
 // dismissed (Escape, or a tap elsewhere) until the overlay moves to another point
 const dismissed = shallowRef<PriceTargetFanOverlay | null>(null)
 const open = computed(() => overlay.value !== null && dismissed.value !== overlay.value)
+// ChartTip listens for Escape and outside presses through the shared overlay stack and says so here.
 const dismiss = () => { dismissed.value = overlay.value }
-const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && open.value) dismiss() }
-const onDown = (event: PointerEvent) => { if (open.value && event.pointerType === 'touch' && !svg.value?.contains(event.target as Node)) dismiss() }
-onMounted(() => { document.addEventListener('keydown', onKey); document.addEventListener('pointerdown', onDown, true) })
-onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown, true) })
 </script>
 
 <template>
@@ -33,8 +30,8 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document
 
 <!-- Tooltip content is teleported to the body, so its rules cannot be scoped. -->
 <style>
-.chart-tip .ptf-tip { display: block; width: 148px; max-width: 100%; padding: 2px 0; font-size: 12px; line-height: calc(4 / 3); }
-.chart-tip .ptf-tip .title { display: block; font-size: 10px; color: var(--beui-muted-foreground); }
+.chart-tip .ptf-tip { display: block; width: 122px; max-width: 100%; font-size: 12px; line-height: calc(4 / 3); }
+.chart-tip .ptf-tip .title { display: block; font-size: 11px; color: var(--beui-muted-foreground); }
 .chart-tip .ptf-tip .metrics { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .chart-tip .ptf-tip .metric { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
 .chart-tip .ptf-tip .metric .k { font-weight: 500; color: var(--beui-foreground); }

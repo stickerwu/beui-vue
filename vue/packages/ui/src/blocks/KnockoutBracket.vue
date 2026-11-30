@@ -3,6 +3,7 @@ import { motion } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, shallowRef } from 'vue'
 import { easeOut } from '../core/motion'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
 import MatchCard from './MatchCard.vue'
 import {
   MATCH_CARD_HEIGHT,
@@ -250,30 +251,32 @@ function matchLabel(roundName: string, match: TournamentMatch) {
             :style="{ width: `${CARD_W}px` }"
           >{{ round.name }}</motion.div>
         </div>
-        <button
-          v-if="page > 0"
-          type="button"
-          class="be-bracket-nav is-previous"
-          :aria-label="text.previousRound"
-          :style="{ left: `${PAD_X}px` }"
-          @click="step(-1)"
-        >
-          <span class="be-bracket-nav-face">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-          </span>
-        </button>
-        <button
-          v-if="page < maxPage"
-          type="button"
-          class="be-bracket-nav is-next"
-          :aria-label="text.nextRound"
-          :style="{ right: `${PAD_X}px` }"
-          @click="step(1)"
-        >
-          <span class="be-bracket-nav-face">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </span>
-        </button>
+        <Tooltip v-if="page > 0" :content="text.previousRound" side="right">
+          <button
+            type="button"
+            class="be-bracket-nav is-previous"
+            :aria-label="text.previousRound"
+            :style="{ left: `${PAD_X}px` }"
+            @click="step(-1)"
+          >
+            <span class="be-bracket-nav-face">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </span>
+          </button>
+        </Tooltip>
+        <Tooltip v-if="page < maxPage" :content="text.nextRound" side="left">
+          <button
+            type="button"
+            class="be-bracket-nav is-next"
+            :aria-label="text.nextRound"
+            :style="{ right: `${PAD_X}px` }"
+            @click="step(1)"
+          >
+            <span class="be-bracket-nav-face">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </span>
+          </button>
+        </Tooltip>
       </div>
 
       <!-- Stage height springs with the reflow token so the bracket collapses as
@@ -364,7 +367,7 @@ function matchLabel(roundName: string, match: TournamentMatch) {
   height: 100%;
   font-size: .875rem;
   line-height: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--beui-foreground);
 }
 

@@ -3,6 +3,7 @@ import { AnimatePresence, LayoutGroup, motion, mountedStates } from 'motion-v'
 import { useReducedMotion } from '../core/reduced-motion'
 import { computed, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { easeOut } from '../core/motion'
+import Tooltip from '../controls/tooltip/Tooltip.vue'
 import { useValue } from '../agents/shared'
 import { fileUploadMessages, formatMessage, type FileUploadMessages } from './messages'
 import {
@@ -340,23 +341,26 @@ function onDrop(event: DragEvent) {
                     </motion.span>
                   </AnimatePresence>
 
-                  <button
-                    v-if="(item.status ?? 'queued') === 'error'"
-                    type="button"
-                    class="be-file-upload-action"
-                    :class="classNames?.action"
-                    :aria-label="formatMessage(t.retry, { name: item.name })"
-                    @click="retryItem(item)">
-                    <UploadGlyph icon="rotateCcw" size="0.875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    class="be-file-upload-action"
-                    :class="classNames?.action"
-                    :aria-label="formatMessage(t.remove, { name: item.name })"
-                    @click="removeItem(item)">
-                    <UploadGlyph icon="x" size="0.875rem" />
-                  </button>
+                  <Tooltip v-if="(item.status ?? 'queued') === 'error'" :content="formatMessage(t.retry, { name: item.name })" side="top">
+                    <button
+                      type="button"
+                      class="be-file-upload-action"
+                      :class="classNames?.action"
+                      :aria-label="formatMessage(t.retry, { name: item.name })"
+                      @click="retryItem(item)">
+                      <UploadGlyph icon="rotateCcw" size="0.875rem" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip :content="formatMessage(t.remove, { name: item.name })" side="top">
+                    <button
+                      type="button"
+                      class="be-file-upload-action"
+                      :class="classNames?.action"
+                      :aria-label="formatMessage(t.remove, { name: item.name })"
+                      @click="removeItem(item)">
+                      <UploadGlyph icon="x" size="0.875rem" />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
 
@@ -419,7 +423,7 @@ function onDrop(event: DragEvent) {
   margin: 0;
   padding: 1.25rem;
   border: 1px dashed var(--beui-border);
-  border-radius: 1.5rem;
+  border-radius: 1rem;
   background: var(--beui-background);
   color: inherit;
   font: inherit;
@@ -450,19 +454,19 @@ function onDrop(event: DragEvent) {
   background: var(--beui-muted);
   color: var(--beui-foreground);
 }
-.be-file-upload-icon.is-row { width: 3.5rem; height: 3.5rem; border-radius: 1.25rem; }
+.be-file-upload-icon.is-row { width: 3.5rem; height: 3.5rem; border-radius: 9999px; }
 .be-file-upload-icon.is-centered {
   width: 4rem;
   height: 4rem;
   border: 1px solid var(--beui-border);
-  border-radius: 1.35rem;
+  border-radius: 9999px;
 }
 
 .be-file-upload-copy { min-width: 0; }
 .be-file-upload-copy.is-row { flex: 1; }
 .be-file-upload-copy.is-centered { max-width: 20rem; }
 
-.be-file-upload-title { display: block; font-weight: 600; color: var(--beui-foreground); }
+.be-file-upload-title { display: block; font-weight: 500; color: var(--beui-foreground); }
 /* Explicit line heights: the original's text-sm/base/xs scale, independent of the host's body line-height. */
 .be-file-upload-title.is-row { font-size: .875rem; line-height: 1.25rem; }
 .be-file-upload-title.is-centered { font-size: 1rem; line-height: 1.5rem; }
@@ -514,7 +518,7 @@ function onDrop(event: DragEvent) {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: .75rem;
+  border-radius: 9999px;
   background: var(--beui-muted);
   color: var(--beui-muted-foreground);
 }
@@ -583,8 +587,8 @@ function onDrop(event: DragEvent) {
   border-radius: 999px;
   background: var(--beui-muted);
 }
-.be-file-upload-fill { width: 100%; height: 100%; border-radius: 999px; background: var(--beui-foreground); }
-.be-file-upload-fill.is-success { background: oklch(69.6% .17 162.48); }
+.be-file-upload-fill { width: 100%; height: 100%; border-radius: 999px; background: var(--beui-primary); }
+.be-file-upload-fill.is-success { background: var(--beui-success, oklch(70% 0.18 155)); }
 
 @media (prefers-reduced-motion: reduce) {
   .be-file-upload-dropzone,

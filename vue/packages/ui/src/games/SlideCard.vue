@@ -67,10 +67,10 @@ const parts = computed(() => {
 .slide-card[data-dim] { opacity: .55; }
 /* Cards are physical objects, so they keep their colours in both themes. */
 .slide-card[data-face='cool'] { background: #3f3f46; color: #fff; }
-.slide-card[data-face='warm'] { background: var(--beui-primary); color: var(--beui-primary-foreground); }
+.slide-card[data-face='warm'] { background: #059669; color: #fff; }
 .slide-card[data-face='hot'] { background: #fbbf24; color: #451a03; }
-.slide-card[data-face='jackpot'] { background: #c026d3; color: #fff; }
-.slide-card-value { font-size: 20px; line-height: 1; font-weight: 700; letter-spacing: -.025em; }
+.slide-card[data-face='jackpot'] { background: #e11d48; color: #fff; }
+.slide-card-value { font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -.025em; }
 .slide-card-value[data-long] { font-size: 16px; }
 .slide-card-decimals, .slide-card-times { font-size: .7em; }
 .slide-card-times { margin-left: 2px; opacity: .7; }

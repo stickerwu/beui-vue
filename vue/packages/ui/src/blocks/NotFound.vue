@@ -131,7 +131,7 @@ const TYPE_SPRING = { stiffness: 320, damping: 30, mass: .6 }
 .be-nf h1 { margin: 0; padding: 0; border: 0; }
 .be-nf p { margin: 0; }
 .be-nf-copy { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.be-nf-title { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: var(--beui-foreground); }
+.be-nf-title { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--beui-foreground); }
 .be-nf-description { max-width: 24rem; font-size: .875rem; line-height: 1.25rem; color: var(--beui-muted-foreground); }
 .be-nf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; }
 .be-nf-button {
@@ -148,7 +148,7 @@ const TYPE_SPRING = { stiffness: 320, damping: 30, mass: .6 }
 }
 
 /* Glitch */
-.be-nf-glitch, .be-nf-glitch-code { font-family: var(--nf-mono); font-weight: 700; line-height: 1; letter-spacing: -.05em; font-size: clamp(5rem, 18vw, 11rem); }
+.be-nf-glitch, .be-nf-glitch-code { font-family: var(--nf-mono); font-weight: 600; line-height: 1; letter-spacing: -.05em; font-size: clamp(5rem, 18vw, 11rem); }
 .be-nf-glitch { position: relative; user-select: none; color: var(--beui-foreground); }
 .be-nf-glitch-code { position: relative; }
 .be-nf-ghost { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: transform .15s var(--nf-ease), opacity .15s var(--nf-ease); }
@@ -160,14 +160,14 @@ const TYPE_SPRING = { stiffness: 320, damping: 30, mass: .6 }
 @media (prefers-reduced-motion: reduce) { .be-nf-ghost { display: none; } }
 
 /* Magnetic */
-.be-nf-magnetic { display: flex; align-items: center; justify-content: center; user-select: none; font-weight: 700; line-height: 1; letter-spacing: -.05em; color: var(--beui-foreground); font-size: clamp(5rem, 18vw, 12rem); }
+.be-nf-magnetic { display: flex; align-items: center; justify-content: center; user-select: none; font-weight: 600; line-height: 1; letter-spacing: -.05em; color: var(--beui-foreground); font-size: clamp(5rem, 18vw, 12rem); }
 .be-nf-mag { display: inline-block; }
 .be-nf-mag-next { margin-left: -.5rem; }
 .be-nf-glyph { display: inline-block; padding-inline: .25rem; font-variant-numeric: tabular-nums; }
 
 /* Spotlight */
 .be-nf-spot { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 16 / 9; width: 100%; max-width: 36rem; overflow: hidden; border: 1px solid var(--beui-border); border-radius: 1.5rem; background: #0a0a0a; }
-.be-nf-spot-base, .be-nf-spot-lit { user-select: none; font-weight: 700; line-height: 1; letter-spacing: -.05em; font-size: clamp(5rem, 16vw, 10rem); }
+.be-nf-spot-base, .be-nf-spot-lit { user-select: none; font-weight: 600; line-height: 1; letter-spacing: -.05em; font-size: clamp(5rem, 16vw, 10rem); }
 .be-nf-spot-base { color: rgb(255 255 255 / .1); }
 .be-nf-spot-lit { position: absolute; color: #fff; }
 .be-nf-spot-dim { color: rgb(255 255 255 / .9); }
@@ -176,7 +176,7 @@ const TYPE_SPRING = { stiffness: 320, damping: 30, mass: .6 }
 .be-nf-stack { position: relative; width: 16rem; height: 11rem; }
 .be-nf-card { position: absolute; inset: 0; box-sizing: border-box; border: 1px solid var(--beui-border); border-radius: 1.5rem; background: var(--beui-card); box-shadow: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
 .be-nf-card-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); }
-.be-nf-stack-code { user-select: none; font-weight: 700; line-height: 1; letter-spacing: -.05em; color: var(--beui-foreground); font-size: clamp(3.5rem, 9vw, 5rem); }
+.be-nf-stack-code { user-select: none; font-weight: 600; line-height: 1; letter-spacing: -.05em; color: var(--beui-foreground); font-size: clamp(3.5rem, 9vw, 5rem); }
 .be-nf-stack-caption { font-size: .75rem; line-height: 1rem; font-weight: 500; text-transform: uppercase; letter-spacing: .025em; color: var(--beui-muted-foreground); }
 
 /* Terminal */

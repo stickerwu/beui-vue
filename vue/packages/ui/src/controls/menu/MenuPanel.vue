@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { motion, usePresence } from 'motion-v'
-import { computed, inject, onBeforeUnmount, onMounted, provide, shallowRef, useId, watch } from 'vue'
+import { computed, inject, onMounted, provide, shallowRef, useId, watch } from 'vue'
+import { setLayerInert } from '../../core/layer-inert'
 import { easeOut } from '../../core/motion'
 import {
-  TYPEAHEAD_RESET, enabledItems, levelKey, place, useMenuLayout, useRoot,
+  levelKey, place, useMenuLayout, useRoot,
   type Align, type FocusTarget, type LevelContext, type Placement, type Side,
 } from './menu-shared'
+import { enabledItems, useMenuNavigation } from './use-menu-navigation'
 import './menu.css'
 
 // One open panel, shared by the menu and its submenus. Port of `MenuPanel` in
-// `components/motion/dropdown-menu.tsx`: placement held once measured, springs
-// out of its trigger, answers keys for its own rows only.
+// `components/motion/dropdown-menu/menu-panel.tsx`: placement held once
+// measured, springs out of its trigger, answers keys for its own rows only.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   id: string
@@ -19,6 +21,8 @@ const props = defineProps<{
   align: Align
   sideOffset: number
   focus: FocusTarget
+  /** Show without animating; the AnimatePresence around it carries the same flag to the exit. */
+  instant: boolean
   labelledBy: string
   /** Handles a key before the shared navigation; returns true when it did. */
   keyHook?: (event: KeyboardEvent) => boolean
@@ -30,12 +34,13 @@ const parent = inject(levelKey, null)
 const levelId = useId()
 const panelEl = shallowRef<HTMLElement | null>(null)
 const activeId = shallowRef<string | null>(null)
+const glide = shallowRef(true)
 const openSub = shallowRef<string | null>(null)
 const subFocus = shallowRef<FocusTarget>('none')
+const subInstant = shallowRef(false)
 const present = shallowRef(true)
 const grace: LevelContext['grace'] = { current: null }
-let typeahead = ''
-let typeaheadTimer: ReturnType<typeof setTimeout> | undefined
+const navigate = useMenuNavigation()
 
 // Vue clears the template ref when the panel unmounts, before its exit has played.
 let leaving: HTMLElement | null = null
@@ -53,14 +58,18 @@ usePresence({
   onExit() {
     present.value = false
     const el = panelEl.value ?? leaving
-    el?.setAttribute('inert', '')
-    if (el) el.style.pointerEvents = 'none'
+    if (el) {
+      setLayerInert(el, 'exit', true)
+      el.style.pointerEvents = 'none'
+    }
   },
   onEnter() {
     present.value = true
     const el = panelEl.value ?? leaving
-    el?.removeAttribute('inert')
-    if (el) el.style.pointerEvents = ''
+    if (el) {
+      setLayerInert(el, 'exit', false)
+      el.style.pointerEvents = ''
+    }
   },
 })
 
@@ -78,8 +87,9 @@ watch([layout, present, () => props.side, () => props.align, () => props.sideOff
   placement.value = place(anchor, measured.content, props.side, props.align, props.sideOffset)
 }, { immediate: true })
 
-function setOpenSub(next: string | null, focus: FocusTarget = 'none') {
+function setOpenSub(next: string | null, focus: FocusTarget = 'none', now = focus !== 'none') {
   subFocus.value = focus
+  subInstant.value = now
   openSub.value = next
 }
 
@@ -94,45 +104,21 @@ function focusIn() {
 }
 watch([() => placement.value !== null, present, () => props.focus], focusIn, { flush: 'post' })
 onMounted(focusIn)
-onBeforeUnmount(() => { if (typeaheadTimer) clearTimeout(typeaheadTimer) })
 
 function onKeydown(event: KeyboardEvent) {
+  // Each panel answers only for its own rows.
   const panel = panelEl.value
   const target = event.target as HTMLElement
   if (!panel || target.closest('[data-menu-panel]') !== panel) return
+  // Set before the key moves focus, so the highlight it lands on jumps.
+  glide.value = false
   if (props.keyHook?.(event)) return
-  const items = enabledItems(panel)
-  const index = items.indexOf(target)
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    event.preventDefault()
-    if (items.length === 0) return
-    const step = event.key === 'ArrowDown' ? 1 : -1
-    const next = index < 0 ? (step === 1 ? 0 : items.length - 1) : (index + step + items.length) % items.length
-    items[next]?.focus()
-    return
-  }
-  if (event.key === 'Home' || event.key === 'End') {
-    event.preventDefault()
-    items[event.key === 'Home' ? 0 : items.length - 1]?.focus()
-    return
-  }
   if (event.key === 'Tab') { event.preventDefault(); emit('close'); return }
-  const typed = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
-  if (!typed || (event.key === ' ' && typeahead === '')) return
-  typeahead += event.key.toLocaleLowerCase()
-  if (typeaheadTimer) clearTimeout(typeaheadTimer)
-  typeaheadTimer = setTimeout(() => { typeahead = '' }, TYPEAHEAD_RESET)
-  // Start after the current row, so repeating a letter cycles its matches.
-  const ordered = [...items.slice(index + 1), ...items.slice(0, index + 1)]
-  const query = typeahead
-  const repeated = query.length > 1 && [...query].every(char => char === query[0])
-  const needle = repeated ? query[0]! : query
-  const match = ordered.find(item => (item.dataset.textValue ?? item.textContent ?? '').trim().toLocaleLowerCase().startsWith(needle))
-  if (match) { event.preventDefault(); match.focus() }
+  navigate(event, panel)
 }
 
 provide(levelKey, {
-  levelId, present, panelEl, activeId, openSub, subFocus, grace, setOpenSub,
+  levelId, present, panelEl, activeId, glide, openSub, subFocus, subInstant, grace, setOpenSub,
   setActiveId(id) { activeId.value = id },
 })
 
@@ -141,18 +127,29 @@ const OPEN_SCALE = 0.94
 const OPEN_TRAVEL = 6
 const EXIT = { duration: 0.12, ease: easeOut }
 const OPEN = { duration: 0.2, ease: easeOut }
+const INSTANT = { duration: 0 }
 const used = computed(() => placement.value?.side ?? props.side)
 function travel(distance: number) {
   const toward = used.value === 'top' || used.value === 'left' ? 1 : -1
   return used.value === 'top' || used.value === 'bottom' ? { y: distance * toward } : { x: distance * toward }
 }
-const initial = computed(() => root.reduce.value ? { opacity: 0 } : { opacity: 0, scale: OPEN_SCALE, ...travel(OPEN_TRAVEL) })
-const animate = computed(() => root.reduce.value
-  ? { opacity: 1, transition: { duration: 0.15, ease: easeOut } }
-  : { opacity: 1, scale: 1, x: 0, y: 0, transition: { ...OPEN, opacity: { duration: 0.12, ease: easeOut } } })
-const exit = computed(() => root.reduce.value
-  ? { opacity: 0, transition: EXIT }
-  : { opacity: 0, scale: 0.97, ...travel(OPEN_TRAVEL / 2), transition: EXIT })
+// `custom` is the instant flag. An exiting panel reads it from its
+// AnimatePresence, so Escape removes the menu at once even though the leaving
+// subtree is never rendered again.
+const variants = computed(() => root.reduce.value
+  ? {
+      hidden: { opacity: 0 },
+      shown: (now = false) => ({ opacity: 1, transition: now ? INSTANT : { duration: 0.15, ease: easeOut } }),
+      gone: (now = false) => ({ opacity: 0, transition: now ? INSTANT : EXIT }),
+    }
+  : {
+      hidden: { opacity: 0, scale: OPEN_SCALE, ...travel(OPEN_TRAVEL) },
+      shown: (now = false) => ({
+        opacity: 1, scale: 1, x: 0, y: 0,
+        transition: now ? INSTANT : { ...OPEN, opacity: { duration: 0.12, ease: easeOut } },
+      }),
+      gone: (now = false) => ({ opacity: 0, scale: 0.97, ...travel(OPEN_TRAVEL / 2), transition: now ? INSTANT : EXIT }),
+    })
 const style = computed(() => ({
   left: `${placement.value?.left ?? 0}px`,
   top: `${placement.value?.top ?? 0}px`,
@@ -161,6 +158,9 @@ const style = computed(() => ({
   visibility: placement.value ? undefined : 'hidden',
 }))
 
+function onPointermove(event: PointerEvent) {
+  if (event.pointerType !== 'touch') glide.value = true
+}
 function onPointerleave(event: PointerEvent) {
   // Leaving the panel drops the highlight, unless the row it sits on owns the
   // open submenu the pointer is heading into.
@@ -174,9 +174,9 @@ function onPointerleave(event: PointerEvent) {
   <motion.div
     v-bind="$attrs" :ref="setPanel" :id="id" role="menu" :aria-labelledby="labelledBy" aria-orientation="vertical" tabindex="-1"
     data-menu-panel="" :data-menu-root="root.menuId" :data-level="levelId" :data-side="placement?.side ?? side" :data-sub="parent ? '' : undefined"
-    class="be-menu-panel" :initial="initial" :animate="animate" :exit="exit" :style="style"
+    class="be-menu-panel" :custom="instant" :variants="variants" initial="hidden" animate="shown" exit="gone" :style="style"
     @keydown="onKeydown" @focus="(event: FocusEvent) => { if (event.target === event.currentTarget) activeId = null }"
-    @pointerenter="emit('pointerEnter')" @pointerleave="onPointerleave"
+    @pointermove="onPointermove" @pointerenter="emit('pointerEnter')" @pointerleave="onPointerleave"
   >
     <slot />
   </motion.div>

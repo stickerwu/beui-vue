@@ -1,5 +1,5 @@
 <script lang="ts">
-export { dateRangePickerMessages, type DateRangePickerMessages } from './drp-core'
+export { dateRangePickerMessages, type DateRangePickerMessages, type DateRangePickerMode } from './drp-core'
 </script>
 
 <script setup lang="ts">
@@ -17,7 +17,7 @@ import { useDrpController } from './drp-controller'
  * `DateRangePickerCalendar` and its parts) inside, or omit the default slot for the ready-made picker.
  */
 const props = withDefaults(defineProps<DateRangePickerRootProps>(), {
-  modelValue: undefined, defaultValue: undefined, open: undefined, autoFocus: undefined, showSummary: undefined,
+  mode: 'range', modelValue: undefined, defaultValue: undefined, open: undefined, autoFocus: undefined, showSummary: undefined,
   disabled: false, closeOnSelect: false, defaultOpen: false, inline: false,
 })
 const emit = defineEmits<{
@@ -31,6 +31,7 @@ defineSlots<{
 
 const ctx = useDrpController(
   {
+    get mode() { return props.mode },
     get defaultValue() { return props.defaultValue },
     get defaultMonth() { return props.defaultMonth },
     get min() { return props.min },
@@ -68,6 +69,8 @@ defineExpose({ open: ctx.open, setOpen: ctx.setOpen, clear: ctx.clear })
         <DateRangePickerCalendar bare />
       </DateRangePickerContent>
     </template>
+    <!-- A single date closes the popover as it is picked, so its announcement lives here, outside the panel. -->
+    <span v-if="ctx.single.value" role="status" class="drp-sr">{{ ctx.announcement.value }}</span>
   </div>
 </template>
 

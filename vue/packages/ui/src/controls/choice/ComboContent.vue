@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { motion } from 'motion-v'
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { morphSpring } from '../../core/motion'
 import { useComboContext } from './combo-context'
 import { usePortalPosition } from './use-portal-position'
 import './combo.css'
 
 /**
- * The panel, portalled to the page body. The field grows into it and then it separates, on one weighted
- * spring for both directions. Shared by `ComboboxContent` and `MultiSelectContent`.
+ * The panel, portalled to the page body: anchored to the field, flipped to the side with room, and revealed
+ * from the field's edge on one spring. Shared by `ComboboxContent` and `MultiSelectContent` (port of
+ * `components/motion/combobox/listbox-panel.tsx`).
  */
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
@@ -22,7 +24,6 @@ const props = withDefaults(defineProps<{
 }>(), { side: 'bottom', align: 'start', sideOffset: 6, avoidCollisions: true })
 defineSlots<{ default?(): unknown }>()
 
-const MORPH = { type: 'spring', duration: 0.5, bounce: 0.22 } as const
 const INSTANT = { duration: 0 } as const
 const VIEWPORT_PADDING = 8
 
@@ -36,12 +37,17 @@ onMounted(() => { mounted.value = true; readyFrame = requestAnimationFrame(() =>
 onBeforeUnmount(() => cancelAnimationFrame(readyFrame))
 const { layout } = usePortalPosition(context.triggerEl, measureEl, mounted)
 const open = context.open
+// Fully closed: the close animation has finished, or nothing has opened yet.
+const settledClosed = shallowRef(!open.value)
+watch(open, isOpen => { if (isOpen) settledClosed.value = false }, { flush: 'sync' })
+function onAnimationComplete() { if (!open.value) settledClosed.value = true }
 
 const actualSide = shallowRef<'top' | 'bottom'>(props.side)
-watch([open, layout, () => props.side, () => props.sideOffset, () => props.avoidCollisions], () => {
-  // Preserve the resolved side during exit, so top panels close upward.
+watch([open, settledClosed, layout, () => props.side, () => props.sideOffset, () => props.avoidCollisions], () => {
+  // Preserve the resolved side during exit, so top panels close upward. Once closed it follows the field
+  // again, so the next reveal starts from the edge the panel will open on.
   const l = layout.value
-  if (!open.value || !l) return
+  if (!l || (!open.value && !settledClosed.value)) return
   if (!props.avoidCollisions) { actualSide.value = props.side; return }
   const below = innerHeight - (l.trigger.top + l.trigger.height)
   const above = l.trigger.top
@@ -50,9 +56,12 @@ watch([open, layout, () => props.side, () => props.sideOffset, () => props.avoid
   else actualSide.value = props.side
 }, { flush: 'pre' })
 
-const transition = computed(() => context.reduce.value || !morphReady.value ? INSTANT : MORPH)
+const transition = computed(() => context.reduce.value || !morphReady.value ? INSTANT : morphSpring)
+// Revealed from the field's edge by a clip, so the panel keeps its size and nothing reflows while it opens.
+// Percentages throughout, so motion can interpolate every edge.
+const CLIP_OPEN = 'inset(0% 0% 0% 0% round 16px)'
 const panelAnimate = computed(() => ({
-  height: open.value ? layout.value?.content.height ?? 0 : 0,
+  clipPath: open.value ? CLIP_OPEN : actualSide.value === 'bottom' ? 'inset(0% 0% 100% 0% round 16px)' : 'inset(100% 0% 0% 0% round 16px)',
   opacity: open.value ? 1 : 0,
   y: open.value ? (actualSide.value === 'bottom' ? props.sideOffset : -props.sideOffset) : 0,
 }))
@@ -87,7 +96,7 @@ function setMeasure(instance: unknown) { measureEl.value = (instance as { $el?: 
   <Teleport v-if="mounted" to="body">
     <motion.div
       v-bind="{ ...$attrs, ...contentAttr }" :ref="setPanel" class="be-combo-panel" :data-side="actualSide" :aria-hidden="!open" :inert="(open ? undefined : '') as never"
-      :initial="false" :animate="panelAnimate" :transition="transition" :style="panelStyle"
+      :initial="false" :animate="panelAnimate" :transition="transition" :style="panelStyle" @animation-complete="onAnimationComplete"
     >
       <motion.div :ref="setMeasure" :initial="false" :animate="{ opacity: open ? 1 : 0 }" :transition="transition">
         <slot />

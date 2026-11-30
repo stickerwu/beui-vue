@@ -36,7 +36,7 @@ provide(dockKey, computed(() => ({ size, pillLayoutId })))
 </template>
 
 <style scoped>
-.be-dock { display: inline-flex; height: auto; align-items: flex-end; gap: .375rem; padding: .25rem .5rem; box-sizing: border-box; border: 1px solid var(--beui-border); border-radius: 1rem; background: color-mix(in srgb, var(--beui-card) 80%, transparent); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.be-dock { display: inline-flex; height: auto; align-items: flex-end; gap: .375rem; padding: .25rem .5rem; box-sizing: border-box; border: 1px solid var(--beui-border); border-radius: 9999px; background: color-mix(in srgb, var(--beui-card) 80%, transparent); box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
 .be-dock-link { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 9999px; color: inherit; text-decoration: none; outline: none; }
 .be-dock-link:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
 </style>
