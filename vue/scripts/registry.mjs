@@ -266,7 +266,7 @@ for (const entry of entries) {
     } else itemFiles.push(style)
   }
 
-  const entryImport = `@/${targetRoot}/${relative(component)}`
+  const entryImport = `@/${targetRoot}/${relative(component).replace(/\.ts$/, '')}`
   // A component is a default export; a .ts utility (confetti) is a named one.
   const usage = component.endsWith('.vue')
     ? `import ${port.name} from '${entryImport}'`

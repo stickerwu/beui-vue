@@ -53,20 +53,31 @@ test('slash commands filter, follow the arrow keys and insert the picked command
 })
 
 test('tool approval exposes parameters and reports the user decision', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
   await openDemo(page, 'tool-approval')
   const demo = page.locator('.beui-demo')
+  const status = demo.getByRole('status')
+  const deferredStatus = demo.locator('[aria-busy="true"] [role="status"]')
   await expect(demo.getByRole('button', { name: 'View details' })).toHaveAttribute('aria-expanded', 'true')
   await expect(demo.getByText('bun test tests/a11y.test.tsx')).toBeVisible()
-  await expect(demo.getByRole('status')).toHaveText('Approval required')
+  await expect(status).toHaveText('Approval required')
   await demo.getByRole('button', { name: 'Allow once' }).press('Enter')
-  // The decision is announced through the status region as it moves through the approval states.
-  await expect(demo.getByRole('status')).toHaveText('Approving')
-  await expect(demo.getByRole('status')).toHaveText('Completed', { timeout: 10_000 })
+  // Step through the demo timers and check the live region even while the badge animates.
+  await expect(status).toHaveText('Approving')
+  await expect(deferredStatus).toHaveCount(0)
+  await page.clock.runFor(600)
+  await expect(status).toHaveText('Approved')
+  await page.clock.runFor(550)
+  await expect(status).toHaveText('Running')
+  await expect(deferredStatus).toHaveCount(0)
+  await page.clock.runFor(1050)
+  await expect(status).toHaveText('Completed')
   await expect(demo.getByRole('button', { name: 'Allow once' })).toHaveCount(0)
   await demo.getByRole('button', { name: 'Replay' }).press('Enter')
-  await expect(demo.getByRole('status')).toHaveText('Approval required')
+  await expect(status).toHaveText('Approval required')
   await demo.getByRole('button', { name: 'Deny' }).press('Enter')
-  await expect(demo.getByRole('status')).toHaveText('Denied')
+  await expect(status).toHaveText('Denied')
 })
 
 test('answer feedback can be toggled with the keyboard', async ({ page }) => {

@@ -45,8 +45,10 @@ const tone = computed(() => pending.value ? 'amber' : busy.value ? 'blue' : prop
 
 </script>
 <template>
-  <div class="be-ag be-ta" :data-state="status" :aria-busy="busy">
-    <div class="be-ta-head">
+  <div class="be-ag be-ta" :data-state="status">
+    <!-- Keep announcements outside the busy header so intermediate states aren't deferred. -->
+    <span class="be-ag-sr" role="status">{{ t(status) }}</span>
+    <div class="be-ta-head" :aria-busy="busy">
       <!-- The icon tells the story of the request, so each change morphs: shield, then spinner, then check or cross. -->
       <span aria-hidden="true" class="be-ta-icon" :data-error="error || undefined"><IconSwap :id="busy ? 'busy' : status"><AgentIcon :name="icon" :size="16" :class="{ 'be-ag-spin': busy && !reduce }" /></IconSwap></span>
       <div class="be-ta-main">
@@ -55,7 +57,7 @@ const tone = computed(() => pending.value ? 'amber' : busy.value ? 'blue' : prop
             <div class="be-ta-title"><slot name="title">{{ title ?? t('title') }}</slot></div>
             <div class="be-ta-tool"><slot name="tool">{{ tool }}</slot></div>
           </div>
-          <span class="be-ta-badge" role="status" :data-tone="tone">
+          <span class="be-ta-badge" aria-hidden="true" :data-tone="tone">
             <!-- The label rolls up as the status moves on. -->
             <AnimatePresence mode="popLayout" :initial="false">
               <motion.span :key="status" class="be-ta-badge-label" :initial="reduce ? { opacity: 0 } : { opacity: 0, y: 6 }" :animate="{ opacity: 1, y: 0 }" :exit="reduce ? { opacity: 0 } : { opacity: 0, y: -6 }" :transition="{ duration: reduce ? 0.12 : 0.18, ease: easeOut }">{{ t(status) }}</motion.span>

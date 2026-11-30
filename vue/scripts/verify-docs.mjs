@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { componentRoutes, siteURL } from './routes.mjs'
@@ -35,6 +36,16 @@ for (const locale of locales) {
   }
   assert(index.includes('beui-vue'), locale.llms)
   for (const path of ['/docs/motion-patterns', '/docs/ai-agents']) assert(index.includes(`(${url(path)})`), `${locale.llms} ${path}`)
+}
+const skillIndex = JSON.parse(await readFile(join(root, '.well-known/agent-skills/index.json'), 'utf8'))
+const skill = skillIndex.skills.find(entry => entry.name === 'beui-vue')
+assert(skill, 'Missing beui-vue skill')
+const skillText = await readFile(join(root, skill.url), 'utf8')
+assert.equal(skillText, await readFile('../skills/beui-vue/SKILL.md', 'utf8'))
+assert.equal(skill.digest, `sha256:${createHash('sha256').update(skillText).digest('hex')}`)
+const slugs = new Set(entries.map(entry => entry.slug))
+for (const row of skillText.split('\n').filter(line => line.startsWith('| ')).slice(2)) {
+  for (const [, slug] of row.split('|')[2].matchAll(/`([^`]+)`/g)) assert(slugs.has(slug), `Unknown install slug in skill picker: ${slug}`)
 }
 const chinese = await readFile(join(root, 'index.html'), 'utf8')
 const english = await readFile(join(root, 'en', 'index.html'), 'utf8')

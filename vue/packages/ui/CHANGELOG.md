@@ -1,6 +1,6 @@
 # beui-vue
 
-## Unreleased
+## 0.2.0
 
 Follows beUI v2 (upstream d269e400).
 
@@ -11,7 +11,7 @@ Follows beUI v2 (upstream d269e400).
 ### New components and sounds
 
 - Explore 22 micro-interactions, including Like Button, Delete Button and Click Burst, in the new Micro Interactions gallery.
-- Use Wave Reveal for an animated screen transition and Voice Note for a recording and playback control.
+- Use Wave Reveal for an animated screen transition and Voice Note for a mic button with recording, discard and send controls. The app supplies the recorder.
 - Preview 48 synthesized interface sounds on the Sounds board. Install individual sounds or the complete Sound Kit, with `useSound` and `SoundProvider` for playback, mute and volume.
 
 ### Overlays and menus
@@ -35,7 +35,7 @@ Follows beUI v2 (upstream d269e400).
 - Approval Card slides between questions in the direction you move, morphs its status, shows tooltips on icon buttons and a pill custom field, and no longer skips a question when auto-advance and an answer land together.
 - Code Block, Streaming Response, Tool Result and File Diff crossfade their icons, use round icon actions with tooltips, and show "copied" only after the clipboard accepts the text. Code Block highlights lines with a 2px edge.
 - File Diff shows a five-block diffstat, 2px change edges, a fade-in while streaming and a floating copy button. Tool Result drops the duplicate status in its footer.
-- Tool Approval morphs its icon, rolls its badge and uses pill buttons. Agent Activity morphs its markers, uses a brain icon for reasoning and tints links.
+- Tool Approval morphs its icon, rolls its badge and uses pill buttons. Its live region exposes only the current status while the old badge animates out. Agent Activity morphs its markers, uses a brain icon for reasoning and tints links.
 - Reasoning Text plays a single shimmer sweep. Image Generation has 16px corners and a crossfading icon. Disclosures play their exit before they collapse.
 - Copy actions clear an earlier confirmation when a copy fails, and only the toggle actions (the rating buttons) report `aria-pressed`.
 

@@ -14,7 +14,7 @@ export const agentCopyEn = {
   },
   mcpServer: {
     title: 'MCP server',
-    body: 'The fastest path: connect the beui-vue MCP server and your agent can list, search and install components directly. Hosted at `{url}`.',
+    body: 'Connect to `{url}` to search components, micro-interactions and sounds, fetch their source and get the shadcn-vue install command.',
     manual: 'Any other client: add it manually to your MCP config.',
     tools: 'Tools: `list_components`, `search_components`, `get_component`, `get_install_command`. The server reads the live registry, so new components show up without a redeploy.',
   },
@@ -22,6 +22,7 @@ export const agentCopyEn = {
     title: 'Endpoints',
     open: 'Open',
     llmsTxt: { label: 'llms.txt', desc: 'Markdown index in llmstxt.org format.' },
+    skillIndex: { label: 'Agent skill', desc: 'Skill instructions and SHA-256 digest for automated discovery.' },
     registryIndex: { label: 'Registry index', desc: 'JSON catalogue of every installable component.' },
     shadcnItem: { label: 'shadcn-vue item', desc: 'Install item with every file\'s content, npm dependencies and the usage note.' },
   },

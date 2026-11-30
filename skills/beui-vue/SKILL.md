@@ -1,6 +1,6 @@
 ---
 name: beui-vue
-description: Pick and install beui-vue (@beui-vue) animated Vue 3 components through the beui-vue MCP server or the shadcn-vue registry. Use when building motion UI in Vue or Nuxt, agent/chat interfaces, toasts, docks, bottom sheets, drawers, popovers, sliders, loaders, 404 pages, or any component from beui.stickerwu.net. Maps user intent to exact @beui-vue install slugs instead of inventing custom widgets.
+description: Pick and install beui-vue (@beui-vue) animated Vue 3 components through the beui-vue MCP server or the shadcn-vue registry. Use when building motion UI in Vue or Nuxt, agent/chat interfaces, toasts, docks, bottom sheets, drawers, popovers, sliders, loaders, micro-interactions, wave transitions, voice notes, Web Audio interface sounds, 404 pages, or any component from beui.stickerwu.net. Maps user intent to exact @beui-vue install slugs instead of inventing custom widgets.
 ---
 
 # beui-vue
@@ -32,7 +32,7 @@ bunx --bun shadcn-vue@latest add @beui-vue/<slug>
 
 The full URL works too: `npx shadcn-vue@latest add https://beui.stickerwu.net/r/<slug>.json`.
 
-5. Load the shared styles once in the app entry, `import '@/components/beui/styles.css'`, then import the component from the file that was added, for example `import ButtonBase from '@/components/beui/ButtonBase.vue'`.
+5. Load the shared styles once in the app entry, `import '@/components/beui/styles.css'`, then import the component from the file that was added, using the import in the item’s `docs`. Vue files use a default import, for example `import ButtonBase from '@/components/beui/ButtonBase.vue'`. TypeScript utilities and sound recipes use named imports, such as `import { tapSound } from '@/components/beui/sounds/tap'`.
 
 Projects that prefer a dependency can install the `beui-vue` package instead (`npm install beui-vue`; see the [installation guide](https://beui.stickerwu.net/en/install)), import named components from `beui-vue`, and load `beui-vue/style.css` once.
 
@@ -51,6 +51,8 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Whole agent workspace | `chat-app` | hand-rolled chat shell |
 | Streaming thread that follows tokens | `message-scroller`, `message` | custom scroll math |
 | Just a chat bubble | `message-bubble` | custom bubble |
+| Voice message recording controls (start, discard, send) | `voice-note` | `voice-orb` |
+| Reactive voice visualization | `voice-orb` | `voice-note` |
 | Prompt box or composer | `prompt-input` | textarea plus custom buttons |
 | Agent reasoning, search, tool trace | `agent-activity` | plain log list |
 | Task plan | `todo-list` | custom checklist |
@@ -108,6 +110,14 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Mixed file, audio, image attachments | `attachment-upload` | `file-upload` |
 | OTP or PIN boxes | `otp-input` | `input` |
 | Sign-up form | `signup-form` | manual form assembly |
+| Like, save or upvote a post | `like-button`, `bookmark-button`, `upvote-button` | `button-base` |
+| Pick an emoji reaction or rate with stars | `reaction-picker`, `star-rating` | `like-button` |
+| Burst at the click target | `click-burst` | `confetti` |
+| Throw confetti from an event handler | `confetti` | `click-burst` |
+| Wave transition between two screens | `wave-reveal` | `text-reveal` |
+| Single day or date range | `date-range-picker` | `wheel-picker` |
+| Add a tap or success sound to an existing action | `tap-sound`, `success-sound` | `like-button` |
+| All sound recipes and shared volume or mute | `sound-kit` | individual sound installs |
 | Theme wipe | `theme-toggle` | class toggle only |
 | Shader background | `shader-background` | custom canvas |
 | Cylinder carousel | `cylinder-carousel` | `marquee` |
@@ -142,6 +152,12 @@ The live registry is the source of truth. Use the table below only to resolve co
 - If adding new motion around beui-vue components, use `motion-v`, the shared tokens (`pressSpring`, `layoutSpring`, `easeOut`, ...) and `useReducedMotion()` from `beui-vue`.
 - Gate decorative hover effects like magnetic pull and tilt behind a `(hover: hover) and (pointer: fine)` media query.
 - Animate `transform` and `opacity`; avoid layout-property animation.
+
+## Micro-interactions, voice and sound
+
+- Use `list_components` with `category: "micro-interactions"` for small controls and feedback effects. For individual sound recipes use `category: "sounds"`. `get_component` returns each item’s source, file targets and import example.
+- `voice-note` emits `record-start`, `discard` and `send`. Connect your recorder to these events and pass its input `level` (0–1). The `send` event carries elapsed milliseconds.
+- For npm, import `{ tapSound, useSound }` from `beui-vue`. For a registry install of `tap-sound`, import `{ tapSound }` from `@/components/beui/sounds/tap` and `{ useSound }` from `@/components/beui/sounds/use-sound`. Call `const playTap = useSound(tapSound)` in setup and call `playTap()` from the user’s click handler. The `sound-kit` install also provides `SoundProvider` and all recipes in `@/components/beui/sounds/index`.
 
 ## Charts and casino
 

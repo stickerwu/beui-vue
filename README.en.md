@@ -146,7 +146,7 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 ## 🛠️ Releases and development
 
-[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) includes the 160 items from the previous baseline. Preview newer items on the site or install them from the shadcn-vue registry. The motion of the 172 demos is reviewed per variant, and the catalog tracks each one. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
+Version 0.2.0 of `beui-vue` covers the same 233 items as the shadcn-vue registry, including 22 micro-interactions, Voice Note, Wave Reveal, 48 sound recipes and the complete Sound Kit. The catalog tracks motion review by variant. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
 
 The Vue components, demos and docs live in [`vue/`](./vue). The [development guide](./vue/README.en.md) covers local builds, Vite and Nuxt install tests, and screenshot comparisons.
 

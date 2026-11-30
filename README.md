@@ -146,7 +146,7 @@ const items = [
 
 ## 🛠️ 版本与开发
 
-[`beui-vue@0.1.0`](https://www.npmjs.com/package/beui-vue) 包含上一基线的 160 个 Web 条目；本次新增内容可从官网预览或通过 shadcn-vue 注册表安装。172 组演示的动效按变体审看，目录逐项记录还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
+`beui-vue` 0.2.0 包含与 shadcn-vue 注册表对应的 233 个条目，其中有 22 个微交互、Voice Note、Wave Reveal、48 个音效和完整音效包。目录按变体记录动效还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
 
 Vue 组件、示例和文档都在 [`vue/`](./vue) 目录。本地构建、Vite 与 Nuxt 安装测试和截图对照的方法见[开发指南](./vue/README.md)。
 

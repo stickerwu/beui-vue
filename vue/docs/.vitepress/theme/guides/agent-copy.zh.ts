@@ -13,7 +13,7 @@ export const agentCopyZh: AgentCopy = {
   },
   mcpServer: {
     title: 'MCP 服务',
-    body: '最快的方式：连接 beui-vue 的 MCP 服务，agent 就能直接列出、搜索和安装组件。服务地址是 `{url}`。',
+    body: '连接 `{url}` 可以搜索组件、微交互和音效，获取源码和对应的 shadcn-vue 安装命令。',
     manual: '其他客户端：手动加入 MCP 配置。',
     tools: '工具：`list_components`、`search_components`、`get_component`、`get_install_command`。服务读取实时注册表，新增组件不需要重新部署就能查到。',
   },
@@ -21,6 +21,7 @@ export const agentCopyZh: AgentCopy = {
     title: '端点',
     open: '打开',
     llmsTxt: { label: 'llms.txt', desc: 'llmstxt.org 格式的 Markdown 索引。' },
+    skillIndex: { label: 'Agent 技能', desc: '供客户端发现技能文件并核验 SHA-256 摘要。' },
     registryIndex: { label: '注册表索引', desc: '所有可安装组件的 JSON 目录。' },
     shadcnItem: { label: 'shadcn-vue 条目', desc: '安装条目，包含每个文件的内容、npm 依赖和用法说明。' },
   },

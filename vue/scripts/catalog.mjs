@@ -103,7 +103,7 @@ if (process.argv.includes('--docs')) {
   const sectionsZh = await readJson('.vitepress/theme/i18n/sections.zh.json')
   const {paths, groups: routeGroups} = componentRoutes(entries)
   const packageSource = new URL('packages/ui/src/', root)
-  const publishedSlugs = new Set(JSON.parse(execFileSync('git', ['show', '9bae42dfde55fc395bef50d159bcf1e6b62794ba:vue/catalog.json'], {cwd: repo, encoding: 'utf8'})).entries.map(entry => entry.slug)) // npm 0.1.0
+  const publishedSlugs = new Set(JSON.parse(execFileSync('git', ['show', '3a6e4cb27c9e998b083fcca0f2145a7dcc2fd028:vue/catalog.json'], {cwd: repo, encoding: 'utf8'})).entries.map(entry => entry.slug)) // Catalog bundled with beui-vue 0.2.0.
   const exports = new Map()
   for (const filename of await readdir(packageSource, {recursive: true})) {
     if (!filename.endsWith('.ts')) continue

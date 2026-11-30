@@ -4,6 +4,7 @@
 // folder as static assets; worker/index.ts serves the /r and /native/r
 // endpoints from dist/client/__worker/routes.json so their headers stay exact.
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
@@ -474,16 +475,18 @@ function apiCatalog() {
 
 /** The beUI agent skill, published for Agent Skills discovery with its digest. */
 async function buildAgentSkills() {
-  const skill = await readFile("skills/beui/SKILL.md", "utf8");
+  // The Vue fork distributes its skill from the Vue site. Keep this React index valid in both repositories.
+  const skillPath = "skills/beui/SKILL.md";
+  const skill = existsSync(skillPath) ? await readFile(skillPath, "utf8") : "";
   const description = /^description:\s*(.+)$/m.exec(skill)?.[1]?.trim() ?? "";
   const url = "/.well-known/agent-skills/beui/SKILL.md";
-  await write(url, skill);
+  if (skill) await write(url, skill);
   await write(
     "/.well-known/agent-skills/index.json",
     JSON.stringify(
       {
         $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-        skills: [
+        skills: skill ? [
           {
             name: "beui",
             type: "skill-md",
@@ -491,7 +494,7 @@ async function buildAgentSkills() {
             url,
             digest: `sha256:${createHash("sha256").update(skill).digest("hex")}`,
           },
-        ],
+        ] : [],
       },
       null,
       2,

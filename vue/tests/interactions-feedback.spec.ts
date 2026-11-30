@@ -212,19 +212,19 @@ test.describe('click burst', () => {
   })
 
   test('quick repeat clicks make one burst per tick and leave nothing behind', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
     await openDemo(page, 'click-burst')
     const done = demo(page).getByRole('button', { name: 'Done', exact: true })
-    // Six clicks a frame apart (a person's clicks are separate tasks too, so the demo re-renders
-    // between them): ticked, unticked, ticked, ... so three bursts of fourteen.
-    await done.evaluate(async (node: HTMLButtonElement) => {
-      for (let index = 0; index < 6; index++) {
-        node.click()
-        await new Promise(resolve => requestAnimationFrame(resolve))
-      }
-    })
+    // Advance one frame per click so all three bursts overlap even on a busy runner.
+    for (const count of [14, 14, 28, 28, 42, 42]) {
+      await page.clock.runFor(16)
+      await done.evaluate((node: HTMLButtonElement) => node.click())
+      await expect(pieces(page)).toHaveCount(count)
+    }
     await expect(done).toHaveAttribute('aria-pressed', 'false')
-    await expect(pieces(page)).toHaveCount(42)
-    await expect(pieces(page)).toHaveCount(0, { timeout: 2000 })
+    await page.clock.runFor(1000)
+    await expect(pieces(page)).toHaveCount(0)
     await expect(demo(page).locator('span[aria-hidden="true"]:has(> span)')).toHaveCount(0)
   })
 

@@ -1,15 +1,22 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { categoryList, starterSlugList } from './catalog.js'
 import type { Env } from './registry.js'
 import { createServer } from './server.js'
 
 const LANDING = `beui-vue MCP server
 
-Animated Vue 3 components and blocks (the Vue port of beUI).
+Animated Vue 3 components and Web Audio sounds (the Vue port of beUI).
+Categories: ${categoryList}
+Example install slugs: ${starterSlugList}
 
 Connect your MCP client to:
   https://beui.stickerwu.net/mcp   (stateless Streamable HTTP, no key)
 
-Tools: list_components, search_components, get_component, get_install_command
+Read-only tools:
+  list_components       Filter the catalog by category (for example, sounds).
+  search_components     Search for an item (for example, voice note).
+  get_component         Read source files and usage (for example, wave-reveal).
+  get_install_command   Get the shadcn-vue command (for example, like-button).
 Docs:  https://beui.stickerwu.net/en/docs/ai-agents
 `
 

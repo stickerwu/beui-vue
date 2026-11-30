@@ -1,4 +1,5 @@
 import { defineConfig, type HeadConfig } from 'vitepress'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -150,6 +151,18 @@ export default defineConfig({
       const target = `${base}${prefix}install`
       await writeFile(join(outDir, `${prefix}verification.html`), `<!doctype html><html lang="${prefix ? 'en' : 'zh-CN'}"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${new URL(`${prefix}install`, site)}"><title>beui-vue</title><a href="${target}">${prefix ? 'Installation' : '安装'}</a></html>`)
     }
+    const skillRoot = '.well-known/agent-skills'
+    const skill = await readFile(new URL('../../../skills/beui-vue/SKILL.md', import.meta.url), 'utf8')
+    const description = /^description: (.+)$/m.exec(skill)?.[1].trim()
+    if (!description) throw Error('beui-vue skill needs a description')
+    const skillDir = join(outDir, skillRoot, 'beui-vue')
+    await mkdir(skillDir, { recursive: true })
+    await writeFile(join(skillDir, 'SKILL.md'), skill)
+    const skillIndex = {
+      $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+      skills: [{ name: 'beui-vue', type: 'skill-md', description, url: `/${skillRoot}/beui-vue/SKILL.md`, digest: `sha256:${createHash('sha256').update(skill).digest('hex')}` }],
+    }
+    await writeFile(join(outDir, skillRoot, 'index.json'), JSON.stringify(skillIndex, null, 2))
     const zh = [
       '# beui-vue', '',
       '> beUI 动效组件与界面区块的 Vue 3 实现，由 stickerwu 独立维护。', '',
@@ -157,6 +170,7 @@ export default defineConfig({
       `- [组件目录](${site}catalog)`,
       `- [动效指南](${site}docs/motion-patterns)：何时加动效、动效 token、时长范围与减少动效`,
       `- [AI Agent 指南](${site}docs/ai-agents)：agent skill、MCP 服务（${site}mcp）与注册表端点`,
+      `- [Agent skill 索引](${site}${skillRoot}/index.json)`,
       `- [注册表索引](${site}r/index.json)：shadcn-vue 注册表，条目位于 ${site}r/{slug}.json`,
       `- [完整索引](${site}llms-full.txt)：每个组件的说明、安装名与注册表条目`,
       `- [English documentation](${site}en/)`,
@@ -172,6 +186,7 @@ export default defineConfig({
       `- [Component catalog](${site}en/catalog)`,
       `- [Motion guide](${site}en/docs/motion-patterns): when to animate, motion tokens, timing ranges and reduced motion`,
       `- [AI agent guide](${site}en/docs/ai-agents): agent skill, MCP server (${site}mcp) and registry endpoints`,
+      `- [Agent skill index](${site}${skillRoot}/index.json)`,
       `- [Registry index](${site}r/index.json): shadcn-vue registry, items at ${site}r/{slug}.json`,
       `- [Full index](${site}llms-full.txt): every component with its description, install slugs and registry item`,
       `- [中文文档](${site})`,

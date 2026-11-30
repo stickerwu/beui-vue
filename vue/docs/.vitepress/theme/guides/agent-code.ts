@@ -58,6 +58,7 @@ npx shadcn-vue@latest add ${SITE}/r/animated-toast-stack.json`,
 
 export const ENDPOINTS = [
   { key: 'llmsTxt', url: '/llms.txt' },
+  { key: 'skillIndex', url: '/.well-known/agent-skills/index.json' },
   { key: 'registryIndex', url: '/r/index.json' },
   { key: 'shadcnItem', url: '/r/{slug}.json' },
 ] as const

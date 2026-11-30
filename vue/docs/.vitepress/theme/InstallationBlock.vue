@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Tabs } from 'beui-vue'
+import { version } from '../../../packages/ui/package.json'
 import { computed, shallowRef } from 'vue'
 import CodeBlock from './CodeBlock.vue'
 import CopyButton from './CopyButton.vue'
@@ -20,7 +21,7 @@ const props = defineProps<{
 
 /** The npm package and the tarball of its current release, for manual installs. */
 const packageSpec = 'beui-vue'
-const archiveName = 'beui-vue-0.1.0.tgz'
+const archiveName = `beui-vue-${version}.tgz`
 const packageUrl = `https://registry.npmjs.org/beui-vue/-/${archiveName}`
 /** `@beui-vue` is in the shadcn-vue registry directory, so the CLI resolves it with no setup. */
 const registryNamespace = '@beui-vue'
@@ -63,7 +64,7 @@ const usage = computed(() => {
   if (props.importCode) return props.importCode
   if (method.value === 'cli') {
     return [
-      props.importName && props.sourcePath ? `import ${props.sourcePath.endsWith('.ts') ? `{ ${props.importName} }` : props.importName} from '${copiedRoot}/${props.sourcePath}'` : '',
+      props.importName && props.sourcePath ? `import ${props.sourcePath.endsWith('.ts') ? `{ ${props.importName} }` : props.importName} from '${copiedRoot}/${props.sourcePath.replace(/\.ts$/, '')}'` : '',
       `import '${copiedRoot}/styles.css'`,
     ].filter(Boolean).join('\n')
   }
