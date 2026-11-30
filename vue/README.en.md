@@ -55,7 +55,8 @@ Run `bun install --frozen-lockfile` at the repository root to install what the u
 1. In 1Panel, set up `beui.stickerwu.net` as its own HTTPS static site, with the site's run directory set to `/opt/1panel/www/sites/beui.stickerwu.net/index/current`.
 2. Unpack `vue-docs.tar.gz` into a new `releases/<release>` folder of the site; `<release>` can be the commit SHA being released. Check that the folder has `index.html`, `assets/` and `sitemap.xml` at its top level. For a local build, copy the contents of `docs/.vitepress/dist/` to the same place.
 3. Switch the `index/current` symlink to `../releases/<release>` atomically. OpenResty's `location /` uses `try_files $uri $uri.html $uri/index.html =404;`, so deep links to components open directly.
-4. Open the [home page](https://beui.stickerwu.net/) and go straight to the [line chart demo](https://beui.stickerwu.net/charts/line-chart) to check that the chart, styles and interactions work after a reload. To roll back, point `index/current` at the previous verified release folder.
+4. Serve `/.well-known/agent-skills/index.json` and `/.well-known/agent-skills/beui-vue/SKILL.md` as static files. If OpenResty blocks dot directories, add exact-match locations for these two files. Verify the published Skill file against the SHA-256 digest in the index.
+5. Open the [home page](https://beui.stickerwu.net/) and go straight to the [line chart demo](https://beui.stickerwu.net/charts/line-chart) to check that the chart, styles and interactions work after a reload. To roll back, point `index/current` at the previous verified release folder.
 
 ## Mirror to Gitee
 

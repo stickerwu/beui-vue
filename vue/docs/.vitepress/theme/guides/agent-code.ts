@@ -42,8 +42,8 @@ npx shadcn-vue@latest add ${SITE}/r/animated-toast-stack.json`,
   entryShape: `{
   "name": "button-base",
   "type": "registry:item",
-  "title": "Button",
-  "description": "Spring-pressed Button plus StatefulButton, MagneticButton, and MetallicButton variants.",
+  "title": "Base Button",
+  "description": "A button with a subtle spring press, ripple, variants and sizes.",
   "categories": ["motion"],
   "dependencies": ["@vueuse/core@^14.0.0", "motion-v@2.13.0"],
   "files": [
@@ -51,7 +51,7 @@ npx shadcn-vue@latest add ${SITE}/r/animated-toast-stack.json`,
     { "path": "components/beui/core/motion.ts", "type": "registry:file", "content": "..." },
     { "path": "components/beui/styles.css", "type": "registry:file", "content": "..." }
   ],
-  "meta": { "page": "${SITE}/components/motion/button/button-base" },
+  "meta": { "page": "${SITE}/components/motion/button/base" },
   "docs": "Use it with: import ButtonBase from '@/components/beui/ButtonBase.vue'"
 }`,
 }

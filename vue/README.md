@@ -55,7 +55,8 @@ pnpm test:package
 1. 在 1Panel 将 `beui.stickerwu.net` 配置为独立 HTTPS 静态站点，站点运行目录设为 `/opt/1panel/www/sites/beui.stickerwu.net/index/current`。
 2. 将 `vue-docs.tar.gz` 解包到站点的 `releases/<release>` 新目录，`<release>` 可使用本次发布的提交 SHA。确认该目录顶层有 `index.html`、`assets/` 和 `sitemap.xml`。本地构建发布时，复制 `docs/.vitepress/dist/` 的内容到同一位置。
 3. 将 `index/current` 软链接原子切换至 `../releases/<release>`。OpenResty 的 `location /` 使用 `try_files $uri $uri.html $uri/index.html =404;`，让组件深层链接可直接访问。
-4. 访问 [站点首页](https://beui.stickerwu.net/) 并直接打开[折线图示例](https://beui.stickerwu.net/charts/line-chart)，检查刷新后图表、样式和交互是否正常。需要回滚时，将 `index/current` 切回上一个已验证的版本目录。
+4. 允许静态访问 `/.well-known/agent-skills/index.json` 和 `/.well-known/agent-skills/beui-vue/SKILL.md`。如果 OpenResty 默认禁止访问点号目录，为这两个文件添加精确匹配的 `location`，并核对索引中的 SHA-256 与线上 Skill 文件一致。
+5. 访问 [站点首页](https://beui.stickerwu.net/) 并直接打开[折线图示例](https://beui.stickerwu.net/charts/line-chart)，检查刷新后图表、样式和交互是否正常。需要回滚时，将 `index/current` 切回上一个已验证的版本目录。
 
 ## 同步 Gitee
 
