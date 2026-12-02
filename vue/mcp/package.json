@@ -1,6 +1,6 @@
 {
   "name": "beui-vue-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Remote MCP server for the beui-vue component registry, on a Cloudflare Worker at beui.stickerwu.net/mcp.",

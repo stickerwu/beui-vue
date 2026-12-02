@@ -104,7 +104,11 @@ useDismiss(() => open, reason => {
   // Escape is a key press, so the tip goes at once instead of fading out.
   if (reason === 'escape') instant.value = true
   emit('dismiss')
-}, null, { ignore: node => Boolean(anchor?.contains(node) || positioner.value?.contains(node)) })
+}, null, {
+  ignore: node => Boolean(anchor?.contains(node) || positioner.value?.contains(node)),
+  // Other overlays see only the tip as this layer, so a press on the chart still closes them.
+  layerRef: positioner,
+})
 
 watch(() => open, value => {
   if (value) { rendered.value = true; chosen = null; instant.value = false; nextTick(schedule) }

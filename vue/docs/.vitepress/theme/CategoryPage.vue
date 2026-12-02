@@ -43,9 +43,6 @@ const groups = computed(() => agentGroups.value.map(group => ({
     <SoundGallery v-else />
   </article>
   <article v-else class="beui-category-page">
-    <nav class="beui-breadcrumb" :aria-label="t('Breadcrumb')">
-      <span>{{ section?.name ?? t('Components') }}</span>
-    </nav>
     <h1>{{ section?.heading ?? t('All Vue components') }}</h1>
     <p class="beui-category-description">{{ section?.description ?? t('Animated components and interactive blocks, rebuilt for Vue 3 and Nuxt.') }}</p>
     <nav class="beui-mobile-platform" :aria-label="t('Component platform')">

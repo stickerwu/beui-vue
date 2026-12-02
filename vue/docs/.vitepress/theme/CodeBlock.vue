@@ -10,10 +10,17 @@ const props = withDefaults(defineProps<{
   lang?: string
   label?: string
   foldHeight?: number
+  /**
+   * `card`: the code inside a preview card (upstream PreviewCard's CodeBody), without
+   * its own file header or copy button, folded behind a small "View code" pill.
+   * `bare`: the code alone, never folded; the source browser scrolls it and owns the copy buttons.
+   */
+  variant?: 'default' | 'card' | 'bare'
 }>(), {
   lang: 'vue',
   label: '',
   foldHeight: 320,
+  variant: 'default',
 })
 
 type CodeToken = {
@@ -68,7 +75,7 @@ let resizeObserver: ResizeObserver | undefined
 let measureFrame = 0
 
 function measureCode() {
-  canExpand.value = (codeContent.value?.scrollHeight || 0) > props.foldHeight
+  canExpand.value = props.variant !== 'bare' && (codeContent.value?.scrollHeight || 0) > props.foldHeight
 }
 
 watch([() => props.code, () => props.foldHeight], async () => {
@@ -95,18 +102,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="beui-code-block" :style="{ '--code-fold-height': `${props.foldHeight}px` }" :class="{ 'beui-code-block-unlabelled': !props.label }">
-    <div v-if="props.label" class="beui-code-header">
-      <div class="beui-code-file">
-        <span class="beui-code-language">{{ languageLabel }}</span>
-        <svg class="beui-code-file-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6" />
-        </svg>
-        <span class="beui-code-filename"><span>{{ labelParts.directory }}</span>{{ labelParts.filename }}</span>
+  <div class="beui-code-block" :style="{ '--code-fold-height': `${props.foldHeight}px` }"
+    :class="{ 'beui-code-block-unlabelled': !props.label || props.variant !== 'default', 'beui-code-block-card': props.variant !== 'default' }">
+    <template v-if="props.variant === 'default'">
+      <div v-if="props.label" class="beui-code-header">
+        <div class="beui-code-file">
+          <span class="beui-code-language">{{ languageLabel }}</span>
+          <svg class="beui-code-file-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6" />
+          </svg>
+          <span class="beui-code-filename"><span>{{ labelParts.directory }}</span>{{ labelParts.filename }}</span>
+        </div>
+        <CopyButton :text="props.code" />
       </div>
-      <CopyButton :text="props.code" />
-    </div>
-    <div v-else class="beui-code-copy-floating"><CopyButton :text="props.code" /></div>
+      <div v-else class="beui-code-copy-floating"><CopyButton :text="props.code" /></div>
+    </template>
     <div class="beui-code-surface">
       <div
         :id="contentId"
@@ -118,7 +128,19 @@ onBeforeUnmount(() => {
       >
         <pre ref="codeContent" class="beui-code-pre"><code :class="`language-${props.lang}`"><span v-for="(token, index) in tokens" :key="index" :class="`beui-code-token-${token.type}`">{{ token.text }}</span></code></pre>
       </div>
-      <div v-if="canExpand" :class="{ 'beui-code-expand-shade': !expanded }">
+      <div v-if="canExpand && props.variant === 'card'" class="beui-code-fold" :class="{ 'is-folded': !expanded }">
+        <button
+          class="beui-code-view"
+          type="button"
+          :aria-controls="contentId"
+          :aria-expanded="expanded"
+          @click="expanded = !expanded"
+        >
+          {{ t(expanded ? 'Hide code' : 'View code') }}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </div>
+      <div v-else-if="canExpand" :class="{ 'beui-code-expand-shade': !expanded }">
         <button
           :class="expanded ? 'beui-code-collapse' : 'beui-code-expand'"
           type="button"

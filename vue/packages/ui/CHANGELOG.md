@@ -1,11 +1,20 @@
 # beui-vue
 
-## 0.3.0
+## 0.3.1 - 2026-12-02
+
+- Add Context Meter for tracking token usage, inspecting the context breakdown, and requesting compaction.
+- Give the Date Range Picker trigger a pill shape.
+- Keep overlays open when a Tooltip surface above them receives a press, and let overlay focus traps handle Tab on Tooltip anchors.
+- Close Tooltip when its anchor becomes inert.
+- Use a font size of at least 16px for the Combobox input on touch devices to prevent iOS focus zoom.
+- Keep the Mute Toggle icon's paths out of the Tab order, so the button is a single Tab stop.
+
+## 0.3.0 - 2026-11-30
 
 - Enable optional interface sounds with `sound` on Button and its variants, Switch, Tabs, Dropdown Menu, Combobox, Select, Select Morph, Animated Toast Stack, and all six Range Slider variants.
 - Enable `sound` on Add to Cart, Bookmark Button, Copy Button, Delete Button, Download Button, Follow Button, Like Button, Lock Toggle, Mute Toggle, Notification Bell, Poll Vote, Reaction Picker, Refresh Button, Send Button, Share Button, Star Rating, and Upvote Button. These sounds default to off and respect `SoundProvider` mute and volume settings.
 
-## 0.2.0
+## 0.2.0 - 2026-11-30
 
 Follows beUI v2 (upstream d269e400).
 
@@ -65,11 +74,11 @@ Follows beUI v2 (upstream d269e400).
 - Knockout Bracket arrows and File Upload's retry and remove buttons show a tooltip; Knockout Wheel and Prediction Market Card tooltips are pills.
 - Before After Slider keeps its curved cut aligned inside scaled containers. Expandable Action Bar, OTP Input and Input use the shared motion tokens. Demos drop violet.
 
-## 0.1.0
+## 0.1.0 - 2026-11-25
 
 First stable release. `npm install beui-vue` now installs it (the `latest` tag); the components are the same as in 0.1.0-alpha.1.
 
-## 0.1.0-alpha.1
+## 0.1.0-alpha.1 - 2026-11-24
 
 First release on npm (`npm install beui-vue@next`).
 

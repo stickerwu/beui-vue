@@ -2,11 +2,11 @@
 import { BouncyAccordion, ShaderBackground, Tabs, useReducedMotion } from 'beui-vue'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { useData } from 'vitepress'
-import { entries, pages, sections } from './catalog'
+import { entries, localizeSection, pages, sections } from './catalog'
 import HomeAgents from './HomeAgents.vue'
 import HomeWall from './HomeWall.vue'
 import Icon from './Icon.vue'
-import InstallCommand from './InstallCommand.vue'
+import BrandIcon from './BrandIcon.vue'
 import PreviewTile from './PreviewTile.vue'
 import PhoneShowcase from './phones/PhoneShowcase.vue'
 import { useLocale } from './i18n'
@@ -15,8 +15,27 @@ import './hero-beam.css'
 
 const { isZh, t, href } = useLocale()
 
-// Every install slug, in catalog order, for the hero command.
-const installSlugs = entries.map(entry => entry.slug)
+const repository = 'https://github.com/stickerwu/beui-vue'
+/** The category chips under the headline (upstream HERO_CATEGORIES). */
+const heroCategories = computed(() => ([
+  ['motion', 'layers'],
+  ['agents', 'bot'],
+  ['blocks', 'grid'],
+  ['charts', 'chart-line'],
+  ['micro-interactions', 'mouse-pointer-click'],
+  ['sounds', 'audio-lines'],
+] as const).flatMap(([slug, icon]) => {
+  const section = sections.find(item => item.slug === slug)
+  if (!section) return []
+  const localized = localizeSection(section, isZh.value ? 'zh' : 'en')
+  return [{ slug, icon, name: localized.name, path: section.path }]
+}))
+/** Tools beui-vue installs into: the shadcn-vue CLI and the agents that read its registry and MCP server. */
+const worksWith = [
+  { name: 'shadcn-vue', icon: 'shadcn' },
+  { name: 'Claude Code', icon: 'claude' },
+  { name: 'Codex', icon: 'openai' },
+] as const
 /** The preview line on npm; `@next` until the first stable release. */
 const packageUrl = 'beui-vue'
 const packageManager = shallowRef('bun')
@@ -48,7 +67,7 @@ let closingObserver: IntersectionObserver | undefined
 
 // Keep the install command and category counts in sync with the registry.
 const activeSection = shallowRef(sections[0]?.slug ?? '')
-const sectionTabs = computed(() => sections.map(section => ({ value: section.slug, label: isZh.value ? section.zh?.name ?? section.name : section.name })))
+const sectionTabs = computed(() => sections.map(section => ({ value: section.slug, label: localizeSection(section, isZh.value ? 'zh' : 'en').name })))
 const sectionsBySlug = Object.fromEntries(sections.map(section => [section.slug, section]))
 const stats = computed(() => [
   { value: entries.length, label: t('Vue components') },
@@ -134,29 +153,46 @@ onBeforeUnmount(() => {
 <template>
   <div class="home-page">
     <section class="home-hero" aria-labelledby="home-title">
-      <div class="home-eyebrow" data-beam="hero" data-active="">
-        <div class="home-eyebrow-inner">
-          <a class="home-eyebrow-count" :href="href('/catalog')"><Icon name="grid" /><span>{{ entries.length }} {{ t('Vue components') }}</span></a>
-          <span class="home-eyebrow-divider" aria-hidden="true" />
-          <a class="home-eyebrow-count" :href="href('/install')"><Icon name="code" /><span>Nuxt SSR</span></a>
+      <!-- Left-aligned on the wall's container (upstream LandingShowcase): the headline and
+           the pitch split the row, and stack into one column on a phone. -->
+      <div class="home-hero-grid">
+        <div class="home-hero-lead">
+          <div class="home-eyebrow" data-beam="hero" data-active="">
+            <div class="home-eyebrow-inner">
+              <a class="home-eyebrow-icon" :href="repository" target="_blank" rel="noreferrer noopener" :aria-label="t('beui-vue on GitHub')"><Icon name="github" :size="14" /></a>
+              <a class="home-eyebrow-count" :href="href('/components/motion')"><span><span class="home-eyebrow-number">{{ entries.length }}</span> <span class="home-eyebrow-muted">Vue</span><span class="home-sr-only"> {{ t('components') }}</span></span></a>
+              <span class="home-eyebrow-divider" aria-hidden="true" />
+              <a class="home-eyebrow-count home-eyebrow-nuxt" :href="href('/install')"><Icon name="code" :size="14" /><span><span class="home-eyebrow-number">Nuxt</span> <span class="home-eyebrow-muted">SSR</span></span></a>
+            </div>
+            <div data-beam-bloom="true" />
+          </div>
+          <h1 id="home-title" class="home-title">{{ t('Animated components for Vue and Nuxt') }}</h1>
+          <nav class="home-categories" :aria-label="t('Browse by category')">
+            <ul>
+              <li v-for="category in heroCategories" :key="category.slug">
+                <a :href="href(category.path)"><Icon :name="category.icon" :size="14" />{{ category.name }}</a>
+              </li>
+            </ul>
+          </nav>
         </div>
-        <div data-beam-bloom="true" />
-      </div>
-      <h1 id="home-title" class="home-title">
-        {{ t('Motion components for') }}<br class="home-title-break"> <mark class="home-mark">Vue</mark> {{ t('and') }} <mark class="home-mark home-mark-nuxt">Nuxt</mark>
-      </h1>
-      <p class="home-subtitle">
-        {{ t('Copy Vue components into your project with shadcn-vue, or install the npm package. Built with Motion and ready for Nuxt SSR.') }}
-      </p>
-      <div class="home-actions">
-        <a class="home-button home-button-primary" :href="href('/components/motion')">
-          {{ t('Browse components') }}
-          <Icon name="arrow-right" />
-        </a>
-        <a class="home-button home-button-outline" href="#home-wall-title">{{ t('Try the demos') }} <Icon name="arrow-down" /></a>
-      </div>
-      <div class="home-install">
-        <InstallCommand :slugs="installSlugs" />
+        <div class="home-hero-pitch">
+          <p class="home-subtitle">
+            {{ t('Copy Vue components into your project with shadcn-vue, or install the npm package. Built with Motion and ready for Nuxt SSR.') }}
+          </p>
+          <div class="home-actions">
+            <a class="home-button home-button-primary" :href="href('/components/motion')">
+              {{ t('Browse components') }}
+              <Icon name="arrow-right" />
+            </a>
+            <a class="home-button home-button-outline" :href="href('/install')">{{ t('Get started') }}</a>
+          </div>
+          <div class="home-works-with">
+            <span>{{ t('Works with') }}</span>
+            <ul>
+              <li v-for="tool in worksWith" :key="tool.name"><BrandIcon :name="tool.icon" />{{ tool.name }}</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 

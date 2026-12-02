@@ -38,7 +38,7 @@ function setTrigger(node: unknown) {
     class="drp-trigger"
     :layout="!ctx.reduce.value"
     :transition="{ layout: layoutSpring }"
-    :style="{ borderRadius: '12px' }"
+    :style="{ borderRadius: '9999px' }"
     :disabled="disabled || ctx.disabled.value"
     :aria-label="ctx.t('triggerLabel', { label: ctx.label.value, summary })"
     aria-haspopup="dialog"

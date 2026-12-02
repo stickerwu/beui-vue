@@ -20,16 +20,13 @@
 }
 
 .beui-stage-frame > .beui-preview-actions { position: absolute; top: 12px; right: 12px; }
-.beui-preview-code > .beui-preview-tabs { margin: 8px 8px 0; }
-.beui-preview-code .beui-code-block { background: transparent; }
-.beui-stage-frame .beui-preview-icon-button { width: 32px; height: 32px; }
-
+.beui-preview-code > /* Upstream PreviewCard: a small pill TabsList on the card colour (`px-3 py-1 text-xs`),
+   the selected trigger on the background, the others muted. */
 .beui-preview-tabs {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  min-height: 40px;
+  gap: 2px;
   padding: 4px;
   border-radius: 999px;
   background: var(--card, var(--beui-card));
@@ -39,22 +36,198 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 6px 14px;
+  min-height: 24px;
+  padding: 4px 12px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--foreground, var(--beui-foreground));
+  color: var(--muted-foreground, var(--beui-muted-foreground));
   font: inherit;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 16px;
   cursor: pointer;
   transition: background-color 150ms, color 150ms;
 }
 
+.beui-preview-tab:hover { color: var(--foreground, var(--beui-foreground)); }
+
 .beui-preview-tab[aria-selected="true"] {
   background: var(--background, var(--beui-background));
+  color: var(--foreground, var(--beui-foreground));
+}
+
+/* The copy button sits on the tab row's right (`absolute top-2 right-2`). */
+.beui-preview-code-copy {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+}
+
+.beui-code-block.beui-code-block-card { padding: 0; border-radius: 0 0 16px 16px; background: transparent; }
+.beui-code-block.beui-code-block-card .beui-code-surface { margin: 0; border-radius: 0 0 16px 16px; background: transparent; }
+
+/* Upstream CodeBody's fold: a 28px card-coloured pill over a fade while folded, under the code once open. */
+.beui-code-fold {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.beui-code-fold.is-folded {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 80px;
+  align-items: flex-end;
+  background: linear-gradient(to top, var(--background, var(--beui-background)), color-mix(in oklab, var(--background, var(--beui-background)) 80%, transparent) 50%, transparent);
+  pointer-events: none;
+}
+
+.beui-code-view {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--card, var(--beui-card));
+  color: var(--muted-foreground, var(--beui-muted-foreground));
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 150ms;
+}
+
+.beui-code-view:hover { color: var(--foreground, var(--beui-foreground)); }
+
+.beui-code-view svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms;
+}
+
+.beui-code-view[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Upstream SourceBrowser: the file tree on the left (above, on phones), the open file on
+   the right with its path, line count and copy buttons. */
+.beui-source-browser-container {
+  container: beui-source / inline-size;
+}
+
+.beui-source-browser {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid var(--border, var(--beui-border));
+}
+
+.beui-source-tree {
+  max-height: 192px;
+  flex: none;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border, var(--beui-border));
+  padding: 8px;
+}
+
+.beui-source-tree [role="treeitem"] { font-size: 12px; }
+
+.beui-source-file {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.beui-source-file-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+}
+
+.beui-source-path {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: var(--muted-foreground, var(--beui-muted-foreground));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.beui-source-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beui-source-name {
+  flex: none;
+  color: var(--foreground, var(--beui-foreground));
+  font-weight: 500;
+}
+
+.beui-source-lines {
+  display: none;
+  flex: none;
+  color: var(--muted-foreground, var(--beui-muted-foreground));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.beui-source-code {
+  min-height: 0;
+  max-height: 420px;
+  flex: 1;
+  overflow: auto;
+}
+
+.beui-source-code .beui-code-viewport { overflow: visible; }
+
+.beui-source-status {
+  margin: 0;
+  padding: 16px 20px;
+  color: var(--muted-foreground, var(--beui-muted-foreground));
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .beui-source-lines { display: inline; }
+}
+
+/* SourceBrowser is inside a preview column. Use its actual width, not the viewport: at
+   768–900px the left page sidebar leaves too little room for a 240px source tree. */
+@container beui-source (min-width: 640px) {
+  .beui-source-browser {
+    height: 520px;
+    flex-direction: row;
+  }
+
+  .beui-source-tree {
+    width: 240px;
+    max-height: none;
+    border-right: 1px solid var(--border, var(--beui-border));
+    border-bottom: 0;
+  }
+
+  .beui-source-code { max-height: none; }
+}
+
+@container beui-source (max-width: 639px) {
+  .beui-source-lines { display: none; }
 }
 
 .beui-preview-actions,
@@ -258,6 +431,15 @@
   color: var(--color-success, oklch(70% .18 155));
 }
 
+/* With a visible label (upstream size="sm"): "Copy all" beside the single-file icon button. */
+.beui-copy-button.be-button.be-button[data-size=sm] {
+  border-radius: 9999px;
+  color: var(--muted-foreground, var(--beui-muted-foreground));
+  white-space: nowrap;
+}
+
+.beui-copy-button[data-state=failed] { color: var(--destructive, oklch(58% .2 27)); }
+
 .beui-code-copy-floating {
   position: absolute;
   z-index: 2;
@@ -407,7 +589,7 @@
 
 .beui-resources-aside {
   min-width: 0;
-  width: 320px;
+  width: 100%;
   padding-top: 16px;
   color: var(--foreground, var(--beui-foreground));
   font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
@@ -454,7 +636,7 @@
 
 .beui-platform-option.is-active {
   background: var(--primary, #171717);
-  color: #fff;
+  color: var(--primary-foreground, #fafafa);
 }
 
 .beui-platform-option > svg:first-child {
@@ -544,7 +726,7 @@
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--primary, #171717);
-  color: #fff;
+  color: var(--primary-foreground, #fafafa);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -685,6 +867,7 @@
 }
 
 .beui-preview-tab:focus-visible,
+.beui-code-view:focus-visible,
 .beui-preview-icon-button:focus-visible,
 .beui-preview-panel:focus-visible,
 .beui-copy-button:focus-visible,
@@ -700,9 +883,26 @@
   outline-offset: 3px;
 }
 
+/* The Code tab's file rows and the page menu trigger draw a faint ring of their own; give
+   them the same 2px solid ring as every other docs control. Inset on the rows, whose tree
+   scrolls and would clip an outer ring. */
+.beui-source-tree .be-ft-row:focus-visible {
+  outline: 2px solid var(--primary, #171717);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.beui-copy-page .be-morph-popover .be-morph-trigger:focus-visible,
+.beui-copy-page > button:focus-visible {
+  outline: 2px solid var(--primary, #171717);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
 @media (hover: hover) {
   .beui-preview-icon-button:hover,
   .beui-copy-button.be-button.be-button[data-size=icon]:hover,
+  .beui-copy-button.be-button.be-button[data-size=sm]:hover,
   .beui-platform-option:not(.is-active):hover {
     color: var(--foreground, var(--beui-foreground));
   }
@@ -727,10 +927,6 @@
 }
 
 @media (max-width: 480px) {
-  .beui-preview-tab {
-    padding-inline: 10px;
-    font-size: 13px;
-  }
 
   .beui-preview-actions {
     gap: 6px;
@@ -743,6 +939,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .beui-preview-tab,
+  .beui-code-view svg,
   .beui-preview-icon-button {
     transition: none;
   }

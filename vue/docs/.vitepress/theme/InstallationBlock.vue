@@ -107,7 +107,7 @@ const usageDescription = computed(() => method.value === 'cli'
               >
                 <template #trigger="{ item: manager }">{{ manager.label }}</template>
               </Tabs>
-              <CopyButton :text="installCommand" label="Copy install command" />
+              <CopyButton :text="installCommand" aria-label="Copy install command" />
             </div>
             <div class="beui-install-command-viewport" tabindex="0" role="region" :aria-label="t('Install command')">
               <pre class="beui-install-command"><code><span class="beui-install-prompt" aria-hidden="true">$ </span><span class="beui-install-runner">{{ commandFor(item.value).runner }}</span> <span class="beui-install-action">{{ commandFor(item.value).action }}</span> <span class="beui-install-target">{{ commandFor(item.value).target }}</span></code></pre>

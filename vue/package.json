@@ -11,6 +11,8 @@
     "docs:prepare": "node scripts/catalog.mjs --docs && node scripts/registry.mjs",
     "docs:build": "pnpm docs:prepare && vitepress build docs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1 --port 4173",
+    "release:check": "node scripts/npm-release.mjs --release",
+    "release:sync": "node scripts/npm-release.mjs --sync",
     "test:e2e": "playwright test",
     "test:package": "node scripts/test-package.mjs",
     "test:parity": "node scripts/parity.mjs",

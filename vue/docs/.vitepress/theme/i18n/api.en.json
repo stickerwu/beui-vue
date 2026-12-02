@@ -1,4 +1,5 @@
 {
+  "context-meter": "Pass `segments` and `limit` to show token usage. Set thresholds with `warnAt` and `dangerAt`, control the breakdown with `v-model:open`, and wire compaction through `onCompact` and `compacting`.",
   "tilt-card": "`max` sets the maximum tilt angle and `glare` controls the highlight that follows the pointer. The default slot holds the card content.",
   "button-magnetic": "`strength` sets the magnetic pull, 0.25 by default; the button accepts ButtonBase props and native events.",
   "button-metallic": "`paused` stops the silver sheen and `size` sets the size.",

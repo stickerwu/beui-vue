@@ -111,9 +111,14 @@
   transition: background-color 150ms, color 150ms;
 }
 
+/* Upstream MorphNav: the current section and an open menu only brighten their label;
+   no pill fill. The current section's label is also set in medium weight. */
 .beui-header-nav :is(a, button):is(:hover, .is-active, [aria-expanded="true"]) {
-  background: var(--card);
   color: var(--foreground);
+}
+
+.beui-header-nav :is(a, button).is-active {
+  font-weight: 500;
 }
 
 .beui-nav-group { position: relative; }
@@ -134,6 +139,11 @@
 }
 
 .beui-nav-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Rows inside an open menu keep a hover fill, like upstream's gliding pill. */
+.beui-nav-panel a:is(:hover, .is-active) {
+  background: var(--card);
+}
 
 .beui-header-actions {
   display: flex;
@@ -418,6 +428,79 @@
   font-weight: 500;
 }
 
+.beui-sidebar-link .beui-sidebar-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+.beui-sidebar-name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beui-sidebar-name > .beui-sidebar-count {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* The 10px count sits on a 6% foreground tint; in dark mode the muted grey alone lands at
+   4.38:1 there, so lift it to clear 4.5:1. */
+.dark .beui-sidebar-count, .dark .beui-sidebar-name > .beui-sidebar-count { color: oklch(70% 0 0); }
+
+/* Upstream variantLinkClass: a dashed guide runs down the left of a split page's
+   variants, a little inside the parent's label, and every row hooks off it with a
+   small arc. The guide down to the open variant, and that variant's arc, use the
+   primary colour. The guide is a 1px bar masked into fixed 3px dashes so the
+   dashes of neighbouring rows line up. */
+.beui-sidebar-link.beui-sidebar-variant {
+  --variant-guide: color-mix(in oklab, var(--foreground) 20%, transparent);
+  margin-inline-start: 28px;
+}
+
+.beui-sidebar-variant::before,
+.beui-sidebar-variant::after {
+  position: absolute;
+  left: -8px;
+  content: "";
+  pointer-events: none;
+}
+
+.beui-sidebar-variant::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--variant-guide);
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+}
+
+.beui-sidebar-variant.is-last::before { bottom: calc(50% + 8px); }
+.beui-sidebar-variant:is(.is-above, .is-active.is-last)::before { background: var(--primary); }
+.beui-sidebar-variant.is-active:not(.is-last)::before {
+  background: linear-gradient(to bottom, var(--primary) 50%, var(--variant-guide) 50%);
+}
+
+.beui-sidebar-variant::after {
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 8px;
+  border-bottom: 1px dashed var(--variant-guide);
+  border-left: 1px dashed var(--variant-guide);
+  border-bottom-left-radius: 8px;
+}
+
+.beui-sidebar-variant.is-active::after { border-color: var(--primary); }
+
+/* The open variant reads as current through its weight and the coloured guide, not a fill. */
+.beui-sidebar-link.beui-sidebar-variant[aria-current="page"] { background: transparent; }
+
 /* Upstream wraps the label in `flex items-center justify-between gap-2`; the shared
    hover background adds its own body wrapper, so give that wrapper the same job. */
 .beui-sidebar-link > .be-shared-bg-body {
@@ -443,8 +526,8 @@
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0 6px;
-  background: color-mix(in oklab, var(--accent, #67e8f9) 10%, transparent);
-  color: var(--accent, #67e8f9);
+  background: color-mix(in oklab, var(--beui-new-color) 10%, transparent);
+  color: var(--beui-new-color);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;

@@ -1,6 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { readPorts } from './ports.mjs'
 import { approvedExamples, expectedExamples } from './acceptance.mjs'
+import { checkChangelog } from './npm-release.mjs'
+
+// The tarball ships the CHANGELOG, so its newest dated section must be the version being published.
+await checkChangelog({release: true})
 
 const load = async file => JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'))
 const {version} = await load('packages/ui/package.json')

@@ -45,10 +45,11 @@ Run `bun install --frozen-lockfile` at the repository root to install what the u
 
 ## Releases
 
-1. Record changes with `pnpm changeset` and run `pnpm version-packages` to bump the package version. `0.x-alpha` is for previews; a stable release must pass the full acceptance bar.
+1. Version numbers follow the npm package: set `packages/ui/package.json` to the next version, rename the `Unreleased` heading in `packages/ui/CHANGELOG.md` to `## <version> - <planned release date>`, and run `pnpm release:check`. It is the check the publish workflow runs before uploading, and it stops on a CHANGELOG with a different version, no date, a day that does not exist, or an `Unreleased` section left. `0.x-alpha` is for previews; a stable release must pass the full acceptance bar.
 2. Once the **Vue package and docs** workflow passes on the main branch, download the release artifacts from that run. `vue-package` holds the npm tarball already verified in Vite and Nuxt projects, and `vue-docs` holds the static docs site `vue-docs.tar.gz`.
 3. The first time the package is created on npm, a package maintainer signs in and publishes the verified prerelease tarball with 2FA. After that, configure GitHub Trusted Publishing on npm with repository `stickerwu/beui-vue`, workflow `npm.yml` and environment `npm`.
 4. Run Publish verified Vue tarball manually with the run ID of a successful build of the same main-branch commit. The workflow reuses the tested tarball and publishes prereleases under the `next` tag and stable releases under `latest`.
+5. After npm has the release, run `pnpm release:sync` in `vue/` (after a `git fetch`). It rewrites the CHANGELOG dates to the publish days npm recorded (UTC) and points `scripts/published-api.mjs` at the build commit npm's provenance records for the `latest` version. `npm install beui-vue` installs `latest`, so after a stable release the docs' npm usage covers the new version's components; a prerelease under `next` only gets its date, and the docs stay on `latest`, as they do while npm has no `latest` release yet. If the command stops partway, fix the cause and run it again. Then rebuild and deploy the docs. The docs' manual install link takes the npm tarball for the `package.json` version, so publish to npm before deploying the docs.
 
 ### Publish the docs with 1Panel
 

@@ -2,7 +2,7 @@
 
 # beui-vue
 
-**Animated Vue 3 components and UI blocks, the Vue port of [beUI](https://beui.dev).** 233 catalog items, including 22 micro-interactions and 48 interface sounds, for Vite and Nuxt SSR, built with motion-v and TypeScript.
+**Animated Vue 3 components and UI blocks, the Vue port of [beUI](https://beui.dev).** 234 catalog items, including 22 micro-interactions and 48 interface sounds, for Vite and Nuxt SSR, built with motion-v and TypeScript.
 
 [Docs](https://beui.stickerwu.net/en/) · [中文文档](https://beui.stickerwu.net/) · [All components](https://beui.stickerwu.net/en/catalog) · [GitHub](https://github.com/stickerwu/beui-vue)
 

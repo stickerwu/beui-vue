@@ -44,19 +44,26 @@ const visibleTiles = computed(() => tiles.value.filter(tile => filter.value === 
 
 <template>
   <section class="home-container home-section home-wall" aria-labelledby="home-wall-title">
-    <div class="home-section-heading">
-      <h2 id="home-wall-title" class="home-section-title">{{ t('Try the components') }}</h2>
-      <a class="home-section-link" :href="href('/catalog')">{{ t('All components') }} <Icon name="arrow-right" /></a>
+    <!-- Upstream SectionHeading: a short lead, its continuation muted, and the action on the right. -->
+    <div class="home-section-heading home-wall-heading">
+      <h2 id="home-wall-title" class="home-section-title home-two-tone">
+        <span>{{ t('Play with it.') }}</span>{{ ' ' }}<span class="home-title-muted">{{ t('Every tile is the real component, running live.') }}</span>
+      </h2>
+      <a class="home-button home-button-outline" :href="href('/components/motion')">{{ t('Browse all components') }} <Icon name="arrow-right" /></a>
     </div>
-    <div class="home-wall-filters" role="group" :aria-label="t('Filter previews by interaction')">
-      <button v-for="choice in filters" :key="choice.id" type="button" :aria-pressed="filter === choice.id" @click="filter = choice.id">
-        {{ t(choice.label) }}
-      </button>
+    <div class="home-wall-filter-scroll">
+      <div class="home-wall-filters" role="group" :aria-label="t('Filter previews by interaction')">
+        <button v-for="choice in filters" :key="choice.id" type="button" :aria-pressed="filter === choice.id" @click="filter = choice.id">
+          {{ choice.id === 'type' && !isZh ? 'Type' : t(choice.label) }}
+        </button>
+      </div>
     </div>
     <div class="home-wall-grid">
+      <!-- Upstream LiveWall: a dense 3/2/1-column grid of 120px rows; each tile spans 2 or 3 rows. -->
       <article v-for="tile in visibleTiles" :key="tile.key" class="home-wall-tile"
-        :class="{ 'home-wall-wide': tile.wide }" :data-sample="tile.sounds ? 'sound' : tile.sample" :data-preview="tile.demo.slug">
-        <div class="home-wall-stage" :class="{ 'home-wall-stage-tall': !tile.sample && !tile.sounds }">
+        :class="`home-wall-rows-${tile.rows}`" :data-sample="tile.sounds ? 'sound' : tile.sample" :data-preview="tile.demo.slug">
+        <span v-if="tile.recent" class="beui-new-badge home-wall-new">{{ t('New') }}</span>
+        <div class="home-wall-stage">
           <HomeWallDemo :demo="!tile.sounds && !tile.sample ? tile.demo : undefined">
           <HomeSoundSample v-if="tile.sounds" :sounds="tile.sounds" :name="tile.title" />
           <MagneticButton v-else-if="tile.sample === 'magnetic'" :variant="magneticPressed ? 'primary' : 'outline'" size="lg"

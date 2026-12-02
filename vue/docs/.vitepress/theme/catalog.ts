@@ -2,6 +2,7 @@ import data from '../catalog-data.json'
 import pagesZh from './i18n/pages.zh.json'
 import sectionsZh from './i18n/sections.zh.json'
 import guidesZh from './i18n/guides.zh.json'
+import summariesZh from './i18n/summaries.zh.json'
 
 export interface CatalogEntry {
   slug: string
@@ -18,6 +19,8 @@ export interface CatalogPage {
   slug: string
   title: string
   description: string
+  /** The one-line summary under the page title (upstream lib/component-summaries.ts). */
+  summary: string
   category: string
   path: string
   split: boolean
@@ -69,6 +72,7 @@ type SectionCopy = Record<string, { name?: string; heading?: string; description
 const pageCopy = pagesZh as PageCopy
 const sectionCopy = sectionsZh as SectionCopy
 const guideCopy = guidesZh as Record<string, Partial<CatalogGuide>>
+const summaryCopy = summariesZh as Record<string, string>
 
 /**
  * The catalog itself is written in English — it is the upstream beUI copy with
@@ -83,11 +87,12 @@ export function localizePage(page: CatalogPage, locale: Locale): CatalogPage {
   if (locale === 'en') return page
   const copy = pageCopy[page.slug]
   const guide = guideCopy[page.slug]
-  if (!copy && !guide) return page
+  // catalog.mjs fails the build when a ported page has no Chinese summary.
   return {
     ...page,
     title: copy?.title ?? page.title,
     description: copy?.description ?? page.description,
+    summary: summaryCopy[page.slug] ?? page.summary,
     guide: page.guide && guide ? { ...page.guide, ...guide } : page.guide,
   }
 }
@@ -105,6 +110,24 @@ export function localizeSection(section: CatalogSection, locale: Locale): Catalo
     subheading: copy.subheading ?? section.subheading,
     entries: section.entries.map(page => localizePage(page, locale)),
   }
+}
+
+// Overview pages that lead their list instead of sorting in with the items they cover
+// (upstream PINNED_FIRST in lib/component-status.ts).
+const PINNED_FIRST = new Set(['sound-kit'])
+const englishTitles = new Map(pages.map(page => [page.slug, page.title]))
+
+/**
+ * Sidebar and pager order (upstream sidebarOrder): pinned overviews first, then
+ * alphabetical by the English name, ignoring case. Both locales share the order, so
+ * a page sits in the same place whichever language you read. New items keep their
+ * badge in place.
+ */
+export function sidebarOrder<T extends { slug: string; title: string }>(items: readonly T[]): T[] {
+  const nameOf = (item: T) => englishTitles.get(item.slug) ?? item.title
+  return [...items].sort((a, b) =>
+    Number(PINNED_FIRST.has(b.slug)) - Number(PINNED_FIRST.has(a.slug))
+    || nameOf(a).localeCompare(nameOf(b), 'en', { sensitivity: 'base' }))
 }
 
 export function findPage(path: string) {

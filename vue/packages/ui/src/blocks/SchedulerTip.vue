@@ -83,7 +83,9 @@ watch(open, async (isOpen, _previous, onCleanup) => {
 }, { flush: 'post' })
 // Escape closes the label, as the library Tooltip does. It is a layer, so a label
 // over an open menu takes the first Escape and the menu the next one.
-useDismiss(open, close, anchor, { outsidePress: false })
+// Only the surface is the layer, as the library Tooltip passes `layerRef`: a press on the
+// anchor still closes a menu opened below this label.
+useDismiss(open, close, anchor, { outsidePress: false, layerRef: surface })
 
 onBeforeUnmount(() => {
   window.clearTimeout(timer)

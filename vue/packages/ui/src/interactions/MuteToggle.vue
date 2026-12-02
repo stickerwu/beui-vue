@@ -119,20 +119,22 @@ function toggle() {
     v-bind="withoutClick($attrs)"
     @click="onClick($event, $attrs.onClick)"
   >
+    <!-- motion-v listens for focus on every motion element, and Chromium makes an SVG element with
+         focus listeners a Tab stop: tabindex="-1" on each path keeps the button the only one. -->
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="be-mute-icon">
       <defs>
         <!-- The slash cuts a gap through the speaker as it draws. -->
         <mask :id="mask" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
           <rect x="-4" y="-4" width="32" height="32" fill="white" stroke="none" />
-          <motion.path :d="SLASH" stroke="black" :stroke-width="5.5" v-bind="slash" />
+          <motion.path tabindex="-1" :d="SLASH" stroke="black" :stroke-width="5.5" v-bind="slash" />
         </mask>
       </defs>
       <g :mask="`url(#${mask})`">
-        <motion.path :d="SPEAKER" :style="{ originX: 1, originY: 0.5 }" :initial="false" v-bind="speaker" />
-        <motion.path :d="INNER" v-bind="wave(muted ? 1 : 0)" />
-        <motion.path :d="OUTER" v-bind="wave(muted ? 0 : 1)" />
+        <motion.path tabindex="-1" :d="SPEAKER" :style="{ originX: 1, originY: 0.5 }" :initial="false" v-bind="speaker" />
+        <motion.path tabindex="-1" :d="INNER" v-bind="wave(muted ? 1 : 0)" />
+        <motion.path tabindex="-1" :d="OUTER" v-bind="wave(muted ? 0 : 1)" />
         <!-- One pulse travels past the outer wave and fades. -->
-        <motion.path
+        <motion.path tabindex="-1"
           v-if="pulse > 0 && !muted && !reduce"
           :key="pulse"
           :d="OUTER"
@@ -142,7 +144,7 @@ function toggle() {
           :transition="RIPPLE"
         />
       </g>
-      <motion.path :d="SLASH" v-bind="slash" />
+      <motion.path tabindex="-1" :d="SLASH" v-bind="slash" />
     </svg>
   </motion.button>
 </template>

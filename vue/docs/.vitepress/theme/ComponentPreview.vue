@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import CodeBlock from './CodeBlock.vue'
+import CopyButton from './CopyButton.vue'
+import SourceBrowser from './SourceBrowser.vue'
 import { useLocale } from './i18n'
 
 const props = defineProps<{
@@ -169,10 +171,14 @@ onBeforeUnmount(() => {
         v-for="tab in tabs" :id="`${instanceId}-panel-${tab.value}`" :key="tab.value"
         class="beui-preview-panel" role="tabpanel" :aria-labelledby="`${instanceId}-tab-${tab.value}`" :hidden="selectedTab !== tab.value"
       >
-        <CodeBlock v-if="selectedTab === tab.value" :key="tab.value" :fold-height="148"
-          :code="tab.value === 'usage' ? props.usage : props.source"
-          :lang="tab.value === 'source' && props.sourceFile.endsWith('.ts') ? 'ts' : 'vue'"
-          :label="tab.value === 'usage' ? 'Usage.vue' : props.sourceFile" />
+        <template v-if="selectedTab === tab.value">
+          <template v-if="tab.value === 'usage'">
+            <div class="beui-preview-code-copy"><CopyButton :text="props.usage" /></div>
+            <CodeBlock :code="props.usage" lang="vue" label="Usage.vue" variant="card" :fold-height="148" />
+          </template>
+          <!-- Upstream PreviewCard: a component of several files gets the file browser. -->
+          <SourceBrowser v-else :slug="props.slug" :initial-code="props.source" :initial-label="props.sourceFile" />
+        </template>
       </div>
     </div>
     <Teleport v-if="mounted" to="body">

@@ -13,6 +13,10 @@
 .be-combo-input.is-multi { height: 1.75rem; min-width: 3rem; }
 .be-combo-input::placeholder { color: var(--beui-muted-foreground); opacity: 1; }
 .be-combo-input:disabled { cursor: not-allowed; }
+.be-combo-input.is-touch { font-size: max(16px, 1rem); }
+@media (any-pointer: coarse) {
+  .be-combo-input { font-size: max(16px, 1rem); }
+}
 .be-combo-chevrons { flex: none; display: block; color: var(--beui-muted-foreground); }
 .be-combo-chevrons svg { display: block; }
 .be-combo-value { display: block; overflow: hidden; color: var(--beui-foreground); text-overflow: ellipsis; white-space: nowrap; }

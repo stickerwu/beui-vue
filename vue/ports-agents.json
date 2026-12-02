@@ -1,4 +1,5 @@
 {
+  "context-meter": {"name":"ContextMeter","api":"传入 `segments` 和 `limit` 展示用量。用 `warnAt`、`dangerAt` 设置阈值，`v-model:open` 控制展开，`onCompact` 和 `compacting` 接入压缩流程。"},
   "voice-orb": {"name":"VoiceOrb","api":"传入 0 到 1 的 `activity`、MotionValue 或 `analyser` 驱动上游 WebGL 材质。`colors`、`active`、`speed` 控制外观与动画，`@error` 报告渲染故障。"},
   "message-bubble": {"name":"MessageBubble","api":"`align`、六种 `variant` 和 `animateIn` 控制气泡。组合 MessageBubbleContent、MessageBubbleGroup、MessageBubbleCollapsible，使用 `v-model:open` 管理折叠。"},
   "message": {"name":"Message","api":"`from` 指定 user 或 assistant。组合 MessageAvatar、MessageContent、MessageHeader、MessageFooter、MessageMarker、MessageTyping、MessageGroup，也可在内容中嵌入 MessageBubble。"},

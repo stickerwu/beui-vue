@@ -22,7 +22,7 @@ const install = agentCode.shadcn.split('\n')[1]!
       <article class="home-agent-card">
         <h3><a :href="`${href('/docs/ai-agents')}#mcp-server`"><Icon name="bot" /> {{ t('MCP server') }} <Icon name="arrow-up-right" :size="14" /></a></h3>
         <p>{{ t('Find components and look up their install commands from your editor.') }}</p>
-        <div class="home-agent-command"><code>{{ MCP_URL }}</code><CopyButton :text="MCP_URL" label="Copy MCP URL" /></div>
+        <div class="home-agent-command"><code>{{ MCP_URL }}</code><CopyButton :text="MCP_URL" aria-label="Copy MCP URL" /></div>
       </article>
       <article class="home-agent-card">
         <h3><a :href="`${href('/docs/ai-agents')}#agent-skill`"><Icon name="sparkles" /> {{ t('Agent skill') }} <Icon name="arrow-up-right" :size="14" /></a></h3>

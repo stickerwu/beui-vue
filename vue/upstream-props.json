@@ -744,6 +744,90 @@
    ]
   }
  ],
+ "components/agents/context-meter.tsx": [
+  {
+   "displayName": "ContextMeter",
+   "props": [
+    {
+     "name": "segments",
+     "type": "ContextSegment[]",
+     "required": true,
+     "defaultValue": null,
+     "description": "What fills the context window, in display order. The meter shows their sum."
+    },
+    {
+     "name": "limit",
+     "type": "number",
+     "required": true,
+     "defaultValue": null,
+     "description": "Size of the context window in tokens."
+    },
+    {
+     "name": "warnAt",
+     "type": "number",
+     "required": false,
+     "defaultValue": "0.8",
+     "description": "Share of the window (0 to 1) where the meter turns to the warning color. Default: 0.8"
+    },
+    {
+     "name": "dangerAt",
+     "type": "number",
+     "required": false,
+     "defaultValue": "0.95",
+     "description": "Share of the window (0 to 1) where the meter turns to the danger color. Default: 0.95"
+    },
+    {
+     "name": "onCompact",
+     "type": "(() => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Shows a Compact button in the panel and calls this when it is pressed. Shrink the segments yourself."
+    },
+    {
+     "name": "compacting",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Shows the Compact button as busy and disables it while your compaction runs. Default: false"
+    },
+    {
+     "name": "formatTokens",
+     "type": "((tokens: number) => string)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Formats a token count for display. Default: compact notation, e.g. 42.1k"
+    },
+    {
+     "name": "side",
+     "type": "\"top\" | \"bottom\"",
+     "required": false,
+     "defaultValue": "top",
+     "description": "Which way the pill grows into the panel. Default: \"top\""
+    },
+    {
+     "name": "align",
+     "type": "\"start\" | \"end\"",
+     "required": false,
+     "defaultValue": "start",
+     "description": "The pill's edge the panel stays lined up with as it grows. Default: \"start\""
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ trigger: string; collapse: string; tokens: string; free: string; warning: string; danger: string; compact: string; compacting: string; warningReached: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
  "components/agents/file-diff.tsx": [
   {
    "displayName": "FileDiff",
@@ -19281,7 +19365,7 @@
      "type": "boolean",
      "required": false,
      "defaultValue": null,
-     "description": "Whether the tooltip is shown, for controlled use."
+     "description": "Whether to show the tooltip in controlled use. An inert anchor keeps it hidden."
     },
     {
      "name": "defaultOpen",
@@ -19295,7 +19379,7 @@
      "type": "((open: boolean) => void)",
      "required": false,
      "defaultValue": null,
-     "description": "Called with the new state when the tooltip shows or hides."
+     "description": "Called when the tooltip requests to show or hide, including when its anchor becomes inert."
     },
     {
      "name": "delay",

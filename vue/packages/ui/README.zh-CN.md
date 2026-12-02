@@ -2,7 +2,7 @@
 
 # beui-vue
 
-**[beUI](https://beui.dev) 动效组件与界面区块的 Vue 3 实现。** 233 个目录条目，包含 22 个微交互和 48 个界面音效，适用于 Vite 和 Nuxt SSR，基于 motion-v 和 TypeScript 构建，由 stickerwu 独立维护。
+**[beUI](https://beui.dev) 动效组件与界面区块的 Vue 3 实现。** 234 个目录条目，包含 22 个微交互和 48 个界面音效，适用于 Vite 和 Nuxt SSR，基于 motion-v 和 TypeScript 构建，由 stickerwu 独立维护。
 
 [中文文档](https://beui.stickerwu.net/) · [English docs](https://beui.stickerwu.net/en/) · [全部组件](https://beui.stickerwu.net/catalog) · [GitHub](https://github.com/stickerwu/beui-vue)
 

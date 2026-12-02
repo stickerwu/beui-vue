@@ -25,6 +25,7 @@
 // Output: docs/public/r/<slug>.json and docs/public/r/index.json (generated, gitignored,
 // published by `pnpm docs:build`).
 import { existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,6 +39,8 @@ import { copiedImport, copiedStyles, registryTargetRoot as targetRoot } from './
 const root = fileURLToPath(new URL('../', import.meta.url))
 const source = path.join(root, 'packages', 'ui', 'src')
 const output = path.join(root, 'docs', 'public', 'r')
+/** Per-file source for the docs' Code tab (upstream lib/source-bundle.ts), fetched on demand. */
+const sourceOutput = path.join(root, 'docs', 'public', 'source')
 const catalogData = path.join(root, 'docs', '.vitepress', 'catalog-data.json')
 const itemSchema = 'https://shadcn-vue.com/schema/registry-item.json'
 const registrySchema = 'https://shadcn-vue.com/schema/registry.json'
@@ -265,6 +268,25 @@ const index = {
 }
 await writeFile(path.join(output, 'index.json'), `${JSON.stringify(index, null, 2)}\n`)
 
+// The docs' Code tab browses everything an item installs one file at a time, like beui.dev's
+// SourceBrowser. A page names its files by a fingerprint of path and content instead of carrying
+// them: `source/items/<slug>.json` lists an item's files, `source/files/<hash>.json` holds one file.
+// A file shared by many items (core/motion.ts, theme.css) is one static file for the whole site,
+// and a changed file gets a new name, so the browser cache never serves a stale copy.
+const sourceHash = (filePath, content) => createHash('sha1').update(filePath).update('\0').update(content).digest('hex').slice(0, 16)
+await rm(sourceOutput, {recursive: true, force: true})
+await mkdir(path.join(sourceOutput, 'files'), {recursive: true})
+await mkdir(path.join(sourceOutput, 'items'), {recursive: true})
+for (const item of items) {
+  // A trailing newline terminates the last rendered line; it is not a blank extra line.
+  const refs = item.files.map(file => ({path: file.path, hash: sourceHash(file.path, file.content), lines: file.content.split('\n').length - Number(file.content.endsWith('\n'))}))
+  // The component's own file comes first in the registry item; the browser opens on it.
+  await writeFile(path.join(sourceOutput, 'items', `${item.name}.json`), `${JSON.stringify({selected: refs[0].hash, files: refs})}\n`)
+}
+for (const [filePath, content] of contents) {
+  await writeFile(path.join(sourceOutput, 'files', `${sourceHash(filePath, content)}.json`), `${JSON.stringify({path: filePath, code: content})}\n`)
+}
+
 const bytes = items.reduce((total, item) => total + item.files.reduce((sum, file) => sum + file.content.length, 0), 0)
 const largest = items.reduce((best, item) => item.files.length > best.files.length ? item : best)
-console.log(`${items.length} registry items, ${contents.size} distinct files (${Math.round(bytes / 1024)} KiB of source across items); largest: ${largest.name} with ${largest.files.length} files -> docs/public/r/`)
+console.log(`${items.length} registry items, ${contents.size} distinct files (${Math.round(bytes / 1024)} KiB of source across items); largest: ${largest.name} with ${largest.files.length} files -> docs/public/r/; ${contents.size} source files -> docs/public/source/`)

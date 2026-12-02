@@ -11,7 +11,7 @@ interface InstanceNode {
 }
 
 export interface Layer {
-  /** Whether `target` belongs to this layer (its panel, portals, trigger). */
+  /** Whether `target` belongs to this layer for outside presses and focus. */
   contains: (target: Node) => boolean
   /** True for focus traps and modal scopes, which pull stray focus back. */
   traps?: boolean
@@ -20,10 +20,8 @@ export interface Layer {
   /** False for a layer that ignores Escape, so the key reaches the one below. */
   escape?: boolean
   /**
-   * The component instance that opened the layer, when one did. Dismiss uses it
-   * to tell an overlay opened by a component inside another one (a menu inside a
-   * popover) from an unrelated overlay that just happens to open later (a
-   * tooltip beside the popover). Optional: traps and modal scopes have no owner.
+   * The component instance that opened the layer, when one did. It establishes
+   * nesting when child overlays open before their parents and when a modal owns focus.
    */
   owner?: InstanceNode | null
 }
@@ -100,21 +98,8 @@ export function inLayerAbove(layer: Layer, target: Node) {
 
 /**
  * Whether `target` sits in a layer opened above `layer` by one of its own
- * descendants: a menu teleported out of a popover, a tooltip on a dialog row.
- * The two overlays are one piece of UI, so the press belongs to it and is not
- * an outside press for the layer below.
- *
- * This is a deliberate Vue-side difference, not the upstream rule. Upstream's
- * `lib/hooks/use-dismiss.ts` dismisses on any outside pointerdown at all - it has
- * neither an `inLayerAbove` test nor a subtree one; `inOtherLayer` there only
- * decides whether a `consume` overlay swallows the click. Here the same test also
- * keeps `focusOutside` from dismissing on focus that moved into a nested overlay,
- * which upstream does not do.
- *
- * Containment alone is not enough. The tooltip over a page button beside an open
- * popover also contains that button (its anchor), yet pressing it must still
- * close the popover, so the layer above has to belong to this layer's own
- * component subtree.
+ * descendants, such as a menu teleported out of a dialog. Focus in that menu
+ * still belongs to the dialog; an unrelated overlay cannot extend its focus scope.
  */
 export function inDescendantLayer(layer: Layer, target: Node) {
   const index = stack.indexOf(layer)

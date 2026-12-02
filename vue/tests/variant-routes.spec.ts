@@ -16,19 +16,45 @@ test('canonical variant copy keeps the English name and the localized summary', 
   }
 })
 
-test('a split overview keeps the exact focusable legacy fragment and query', async ({ page }) => {
+test('a split overview keeps its legacy fragment links out of the Tab order', async ({ page }) => {
+  await page.goto(button)
+  const legacy = page.locator('a#base-install')
+  await expect(legacy).toHaveAttribute('tabindex', '-1')
+  await expect(legacy).toHaveAttribute('href', `${button}/base#base-install`)
+  expect(await legacy.evaluate(el => el.tabIndex)).toBe(-1)
+  await expect(legacy).toHaveCSS('width', '1px')
+  await expect(legacy).toHaveCSS('height', '1px')
+})
+
+test('an old single-page fragment on a split overview follows to the variant page', async ({ page }) => {
+  await page.goto('/en/')
   await page.goto(`${button}?from=bookmark#base-api-reference`)
-  const link = page.locator('a#base-api-reference')
-  await expect(link).toHaveAttribute('href', `${button}/base?from=bookmark#base-api-reference`)
-  await link.focus()
-  await expect(link).toBeFocused()
-  await link.press('Enter')
   await expect(page).toHaveURL(new RegExp(`${button}/base\\?from=bookmark#base-api-reference$`))
   await expect(page.locator('#base-api-reference')).toBeVisible()
   await expect(page.locator('#base-preview .beui-demo')).toHaveCount(1)
   const sidebar = page.locator('.beui-site-sidebar:not(.is-mobile)')
   await expect(sidebar.locator(`a[href="${button}/base"]`)).toHaveAttribute('aria-current', 'page')
   await expect(sidebar.locator(`a[href="${button}"]`)).not.toHaveAttribute('aria-current')
+  // The redirect replaced the overview's history entry.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/en\/$/)
+
+  // A variant's own id, in the Chinese locale.
+  await page.goto('/components/motion/button#stateful')
+  await expect(page).toHaveURL(/\/components\/motion\/button\/stateful#stateful$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Stateful Button', exact: true })).toBeVisible()
+
+  // A fragment set on the open overview.
+  await page.goto(button)
+  await expect(page.locator('.beui-variant-card')).toHaveCount(4)
+  await page.evaluate(() => { location.hash = 'magnetic-install' })
+  await expect(page).toHaveURL(new RegExp(`${button}/magnetic#magnetic-install$`))
+  await expect(page.locator('#magnetic-install')).toBeInViewport()
+
+  // Fragments that are not a variant's stay on the overview.
+  await page.goto(`${button}#variants-heading`)
+  await expect(page.locator('.beui-variant-card')).toHaveCount(4)
+  await expect(page).toHaveURL(new RegExp(`${button}#variants-heading$`))
 })
 
 test('old child addresses and English short aliases keep the incoming fragment and query', async ({ page }) => {
@@ -74,7 +100,9 @@ test.describe('without JavaScript', () => {
 
   test('a historical overview fragment links to the localized detail', async ({ page }) => {
     await page.goto(`${button}#base-preview`)
-    await page.locator('a#base-preview').click()
+    const fragment = page.locator('a#base-preview')
+    await expect(fragment).toHaveAttribute('tabindex', '-1')
+    await fragment.evaluate(el => (el as HTMLElement).click())
     await expect(page).toHaveURL(new RegExp(`${button}/base#base-preview$`))
     await expect(page.locator('#base-preview .beui-demo')).toHaveCount(1)
   })

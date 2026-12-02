@@ -1,4 +1,8 @@
 {
+ "context-meter": {
+  "title": "Vue Context Window Meter for AI Chat Apps",
+  "description": "Vue context meter for AI chat with a token usage pill, per-segment breakdown, capacity warnings and a Compact action. Install with shadcn-vue."
+ },
  "bookshelf": {
   "title": "Vue Bookshelf: 3D Book Spines That Turn to Cover",
   "description": "Free Vue bookshelf component: click a spine and the book slides out and turns in 3D to show its cover. Keyboard support, reduced motion. motion-v, shadcn-vue."

@@ -34,6 +34,40 @@ test('toolbar tooltip buttons have labels, toggle state and keyboard navigation'
   await expect(tooltip).not.toBeVisible()
 })
 
+test('tooltip closes when its anchor becomes inert', async ({ page, hasTouch }) => {
+  await openDemo(page, 'tooltip')
+  const bold = exampleFrame(page, 'toolbar').getByRole('button', { name: /^Bold/ })
+  if (hasTouch) await bold.tap()
+  else await bold.hover()
+  const tip = page.locator('[role="tooltip"][data-open]').filter({ hasText: 'Bold' })
+  await expect(tip).toBeVisible()
+  const anchor = await bold.elementHandle()
+  await anchor!.evaluate(el => { el.parentElement!.inert = true })
+  await expect(tip).toHaveCount(0)
+  await anchor!.evaluate(el => { el.parentElement!.inert = false })
+  if (hasTouch) await bold.tap()
+  else {
+    await page.mouse.move(0, 0)
+    await bold.hover()
+  }
+  await expect(tip).toBeVisible()
+})
+
+test('Tab wraps inside a modal from a button with a tooltip', async ({ page }) => {
+  await openDemo(page, 'center-morph-modal')
+  await page.getByRole('button', { name: 'Open modal' }).press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'beUI Pro' })
+  const first = dialog.getByRole('link', { name: /Explore beUI Pro/ })
+  const close = dialog.getByRole('button', { name: 'Close modal', exact: true })
+  await close.focus()
+  await expect(page.getByRole('tooltip', { includeHidden: true }).filter({ hasText: 'Close modal' })).toBeVisible()
+  await close.press('Tab')
+  await expect(first).toBeFocused()
+  await first.press('Shift+Tab')
+  await expect(close).toBeFocused()
+  await expect(dialog).toBeVisible()
+})
+
 test('input associates validation details and supports password visibility', async ({ page }) => {
   await openDemo(page, 'input')
   const email = page.getByRole('textbox', { name: 'Email', exact: true })
@@ -60,6 +94,8 @@ test('single and multiple choices preserve native keyboard input', async ({ page
 test('searchable choices filter and commit via keyboard', async ({ page }) => {
   await openDemo(page, 'combobox')
   const search = page.getByRole('combobox', { name: 'Search workspaces' })
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches)
+  if (touch) await expect.poll(() => search.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
   await search.fill('archive')
   await expect(page.getByRole('option')).toHaveCount(1)
   await search.press('Enter')
@@ -78,6 +114,7 @@ test('single-date picker selects one day, closes and clears', async ({ page }) =
   await openDemo(page, 'date-range-picker')
   const demo = page.locator('.beui-demo[data-ready="true"]').first()
   const trigger = demo.getByRole('button', { name: /^Choose a date: / })
+  await expect(trigger).toHaveCSS('border-top-left-radius', '9999px')
   await trigger.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('[role=gridcell][aria-selected=true]')).toHaveCount(1)

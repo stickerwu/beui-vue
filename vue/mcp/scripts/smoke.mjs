@@ -55,6 +55,8 @@ try {
     ['voice note', 'voice-note'],
     ['wave reveal', 'wave-reveal'],
     ['microphone', 'voice-note'],
+    ['token usage', 'context-meter'],
+    ['context window', 'context-meter'],
   ]) {
     const found = await read('search_components', { query })
     assert.equal(found[0]?.slug, slug, query)
@@ -65,6 +67,7 @@ try {
     ['button-base', 'motion', 'ButtonBase.vue', 'ButtonBase', /<script setup/],
     ['like-button', 'micro-interactions', 'interactions/LikeButton.vue', 'LikeButton', /<script setup/, /<LikeButton/],
     ['voice-note', 'agents', 'agents/VoiceNote.vue', 'VoiceNote', /<script setup/, /@record-start/],
+    ['context-meter', 'agents', 'agents/ContextMeter.vue', 'ContextMeter', /<script setup/, /:on-compact="compact"/],
     ['wave-reveal', 'motion', 'effects/WaveReveal.vue', 'WaveReveal', /<script setup/, /#revealedContent/],
     ['tap-sound', 'sounds', 'sounds/tap.ts', '{ tapSound }', /export const tapSound\b/, /useSound\(tapSound\)/],
     ['confetti', 'micro-interactions', 'interactions/confetti.ts', '{ confetti }', /export function confetti\b/, /@click="confetti\(\)"/],

@@ -1,5 +1,5 @@
 import { getCurrentInstance, type MaybeRefOrGetter, toValue, watch } from 'vue'
-import { inDescendantLayer, inOtherLayer, type Layer, openLayer, ownsEscape } from './layers'
+import { inDescendantLayer, inLayerAbove, inOtherLayer, type Layer, openLayer, ownsEscape } from './layers'
 
 /**
  * What the dismissing gesture does to the control it landed on.
@@ -29,6 +29,8 @@ export interface DismissOptions {
   outsidePress?: boolean
   /** Return true for an outside target that should *not* dismiss. */
   ignore?: (target: Element) => boolean
+  /** Optional boundary other layers use for presses and focus, independent of `target` and `ignore`. */
+  layerRef?: DismissTarget
 }
 
 /** A template ref (element or component), a getter, or null when `ignore` says what is inside. */
@@ -105,7 +107,7 @@ export function useDismiss(
   target: DismissTarget,
   options: DismissOptions = {},
 ) {
-  const { behavior = 'pass-through', escape: dismissOnEscape = true, focusOutside = false, outsidePress = true, ignore } = options
+  const { behavior = 'pass-through', escape: dismissOnEscape = true, focusOutside = false, outsidePress = true, ignore, layerRef } = options
   // The component this overlay belongs to, so a layer opened above by one of its
   // own descendants (a menu inside a popover) is not an outside press.
   const owner = getCurrentInstance()
@@ -118,7 +120,11 @@ export function useDismiss(
     const inside = (node: Node) =>
       Boolean(nodeOf(target === null ? null : toValue(target))?.contains(node))
       || (node instanceof Element && Boolean(ignore?.(node)))
-    const layer: Layer = { contains: inside, escape: dismissOnEscape, owner }
+    const layer: Layer = {
+      contains: layerRef == null ? inside : node => Boolean(nodeOf(toValue(layerRef))?.contains(node)),
+      escape: dismissOnEscape,
+      owner,
+    }
     current = layer
     const closeLayer = openLayer(layer)
     const onKey = (event: KeyboardEvent) => {
@@ -129,11 +135,8 @@ export function useDismiss(
     const onPointer = (event: PointerEvent) => {
       const node = event.target as Element | null
       if (!node || inside(node)) return
-      // A press inside an overlay opened above by this one's own subtree (a menu
-      // portalled out of this popover) belongs to that overlay; it is not an
-      // outside press for this one, even when that overlay only contains the
-      // press through its trigger. Unlike upstream, which dismisses here too.
-      if (inDescendantLayer(layer, node)) return
+      // A press on a teleported surface above this overlay belongs to that layer.
+      if (inLayerAbove(layer, node)) return
       // Outside this overlay, but inside another open one: the gesture is that
       // overlay's to answer, and swallowing its click from behind would cost
       // the user the control they actually aimed at.

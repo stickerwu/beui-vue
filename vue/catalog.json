@@ -1,5 +1,5 @@
 {
-  "baseline": "321394f86e9757b3f5a0166313bd11cce2021b92",
+  "baseline": "ece4c45c145a40ffaa1871cb049da0f00e450162",
   "pending": [],
   "entries": [
     {
@@ -970,7 +970,7 @@
       "source": "components/motion/range-slider-fluid.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -981,7 +981,7 @@
           "previewKey": "motion/range-slider-fluid",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -995,7 +995,7 @@
       "source": "components/motion/range-slider-wave.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1006,7 +1006,7 @@
           "previewKey": "motion/range-slider-wave",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1020,7 +1020,7 @@
       "source": "components/motion/range-slider-bubble.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1031,7 +1031,7 @@
           "previewKey": "motion/range-slider-bubble",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1045,7 +1045,7 @@
       "source": "components/motion/range-slider-ruler.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1056,7 +1056,7 @@
           "previewKey": "motion/range-slider-ruler",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1322,7 +1322,7 @@
       "source": "components/motion/crash.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1333,7 +1333,7 @@
           "previewKey": "casino/crash",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1347,7 +1347,7 @@
       "source": "components/motion/crash/crash-balloon.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1358,7 +1358,7 @@
           "previewKey": "casino/crash-balloon",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1372,7 +1372,7 @@
       "source": "components/motion/crash/crash-tower.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -1383,7 +1383,7 @@
           "previewKey": "casino/crash-tower",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -1397,7 +1397,7 @@
       "source": "components/motion/mines.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": []
@@ -1410,7 +1410,7 @@
       "source": "components/motion/plinko.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": []
@@ -1423,7 +1423,7 @@
       "source": "components/motion/slide-game.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": []
@@ -2086,6 +2086,15 @@
       "examples": []
     },
     {
+      "slug": "context-meter",
+      "category": "agents",
+      "title": "Context Meter",
+      "page": "https://beui.dev/components/agents/context-meter",
+      "source": "components/agents/context-meter.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
       "slug": "message-bubble",
       "category": "agents",
       "title": "Message Bubble",
@@ -2419,7 +2428,7 @@
       "source": "components/motion/knockout-wheel.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -2430,7 +2439,7 @@
           "previewKey": "blocks/knockout-wheel",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }
@@ -2444,7 +2453,7 @@
       "source": "components/motion/knockout-bracket.tsx",
       "credit": {
         "name": "Avinit",
-        "url": "https://x.com/0xvntr",
+        "url": "https://x.com/0xAvinit",
         "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
       },
       "examples": [
@@ -2455,7 +2464,7 @@
           "previewKey": "blocks/knockout-bracket",
           "credit": {
             "name": "Avinit",
-            "url": "https://x.com/0xvntr",
+            "url": "https://x.com/0xAvinit",
             "avatar": "https://avatars.githubusercontent.com/u/70722540?s=64&v=4"
           }
         }

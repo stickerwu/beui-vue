@@ -1,4 +1,5 @@
 {
+ "context-meter": "Vue AI 对话上下文用量指示器",
  "bookshelf": "Vue 书架组件：点击书脊 3D 翻转展示封面",
  "dropdown-menu": "Vue 下拉菜单组件：动画展开与多级子菜单",
  "before-after-slider": "Vue 图片对比滑块：拖动分割线比较前后效果",

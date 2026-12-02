@@ -1,4 +1,8 @@
 {
+  "context-meter": {
+    "title": "Context Meter",
+    "description": "用胶囊指示器显示 AI 对话的上下文用量，展开可查看分项 token 数量、剩余空间和接近上限的提示，并可接入压缩操作。"
+  },
   "bookshelf": {
     "title": "Bookshelf",
     "description": "用于展示书脊的书架。点击其中一本，它会滑出并以 3D 方式翻转露出封面，其余书脊自动让位；方向键可浏览，Esc 将其归位，开启减少动态效果时以淡出代替翻转。"

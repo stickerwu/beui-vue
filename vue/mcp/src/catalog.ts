@@ -46,6 +46,11 @@ const play = useSound(tapSound)
     notes: 'The app owns the recorder. Start it on record-start, pass its input level (0–1) to level, and stop it on send or discard. maxDuration is in seconds and send reports elapsed milliseconds.',
     example: '<VoiceNote :level="inputLevel" :max-duration="60" @record-start="startRecorder" @discard="discardRecording" @send="sendRecording" />',
   },
+  'context-meter': {
+    keywords: 'context window token usage budget compaction llm',
+    notes: 'The app counts the tokens: pass segments (key, label, tokens) in display order and limit, the window size in tokens. Pass a function as the on-compact prop, not an event listener, to show the Compact button, and set compacting while it runs. warnAt and dangerAt are shares of the limit from 0 to 1 (default 0.8 and 0.95).',
+    example: '<ContextMeter :segments="segments" :limit="200000" :compacting="compacting" :on-compact="compact" />',
+  },
   'wave-reveal': {
     keywords: 'ripple transition screen reveal distortion',
     notes: 'Put the first screen in the default slot and the second in #revealedContent. Flip revealed to play the wave in either direction. The type can be vertical, horizontal, or center.',

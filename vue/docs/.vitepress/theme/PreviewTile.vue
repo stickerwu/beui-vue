@@ -7,7 +7,11 @@ import Icon from './Icon.vue'
 
 const { t, href } = useLocale()
 
-const { page, detailed = false, mode = 'card' } = defineProps<{ page: CatalogPage; detailed?: boolean; mode?: 'card' | 'phone' }>()
+/** `detailed`: the category grid's larger caption. Like upstream's LandingComponentCard it shows the name only. */
+/** `linkId`/`linkHref`: a variant card's anchor id and its already localized href, kept for old fragments. */
+const { page, detailed = false, mode = 'card', linkId, linkHref } = defineProps<{
+  page: CatalogPage; detailed?: boolean; mode?: 'card' | 'phone'; linkId?: string; linkHref?: string
+}>()
 const modules = import.meta.glob<{ default: Component }>('../../examples/*.vue')
 const tile = useTemplateRef<HTMLElement>('tile')
 const frame = useTemplateRef<HTMLElement>('frame')
@@ -63,7 +67,7 @@ onBeforeUnmount(() => {
 
 <template>
   <article ref="tile" class="home-preview-tile" :data-mode="mode">
-    <a class="home-preview-link" :href="href(page.path)" :aria-label="`${t('View')} ${page.title}`" />
+    <a :id="linkId" :href="linkHref ?? href(page.path)" class="home-preview-link" :aria-label="`${t('View')} ${page.title}`" />
     <div class="home-preview-card">
       <div ref="frame" class="home-preview-frame">
         <div ref="stage" class="home-preview-stage" :class="{ 'home-preview-measured': measured }" :style="stageStyle" inert aria-hidden="true">
@@ -76,7 +80,6 @@ onBeforeUnmount(() => {
             <h3>{{ page.title }}</h3>
             <span v-if="page.isNew" class="home-preview-new">{{ t('New') }}</span>
           </div>
-          <p v-if="detailed">{{ page.description }}</p>
         </div>
         <Icon name="arrow-up-right" class="home-preview-arrow" />
       </div>

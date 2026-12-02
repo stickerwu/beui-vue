@@ -45,10 +45,11 @@ pnpm test:package
 
 ## 发布
 
-1. 使用 `pnpm changeset` 记录改动，执行 `pnpm version-packages` 更新包版本。`0.x-alpha` 用于阶段性预览；稳定版受全量验收门槛约束。
+1. 版本号跟随 npm 包：把 `packages/ui/package.json` 的版本改为下一个版本，并把 `packages/ui/CHANGELOG.md` 的 `Unreleased` 标题改成 `## <版本> - <计划发布日期>`，然后运行 `pnpm release:check`。它和发布工作流上传前的检查相同，会拦下版本不一致、缺日期、日期不存在或仍有 `Unreleased` 的 CHANGELOG。`0.x-alpha` 用于阶段性预览；稳定版受全量验收门槛约束。
 2. 主分支的 **Vue package and docs** 工作流通过后，从同一次运行下载发布附件。`vue-package` 包含已在 Vite 与 Nuxt 工程中验证的 npm 压缩包，`vue-docs` 包含文档静态站点 `vue-docs.tar.gz`。
 3. 首次在 npm 建立包时由包维护者登录，通过 2FA 发布经过验证的预发布压缩包。后续在 npm 配置 GitHub Trusted Publishing，仓库填 `stickerwu/beui-vue`，工作流填 `npm.yml`，环境填 `npm`。
 4. 手动运行 Publish verified Vue tarball 并填写同一主分支提交的成功构建 run ID。工作流复用已测试的压缩包，预发布使用 `next` 标签，正式版使用 `latest`。
+5. npm 发布后在 `vue/` 运行 `pnpm release:sync`（本地先 `git fetch`）。它按 npm 记录的发布日期（UTC）改写 CHANGELOG 标题里的日期，并把 `scripts/published-api.mjs` 指向 npm 来源证明里记录的 `latest` 版本构建提交。`npm install beui-vue` 安装的就是 `latest`，所以发布正式版后，文档的 npm 用法会包含新版本的组件；`next` 标签下的预发布只更新日期，文档仍按 `latest` 显示；npm 上还没有 `latest` 时也是这样。命令中途失败时修好原因再运行一次即可。随后重新构建并部署文档。文档的手动安装链接按 `package.json` 的版本指向 npm 压缩包，所以先发布 npm，再部署文档。
 
 ### 在 1Panel 发布文档
 

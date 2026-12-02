@@ -85,6 +85,7 @@ const host = useTemplateRef<HTMLElement>('host')
 const floatingEl = useTemplateRef<HTMLElement>('floating')
 const arrowEl = useTemplateRef<SVGSVGElement>('arrowEl')
 const anchor = shallowRef<HTMLElement | null>(null)
+const anchorInert = shallowRef(false)
 const mounted = shallowRef(false)
 const rendered = shallowRef(false)
 const ready = shallowRef(false)
@@ -106,9 +107,11 @@ const placedSide = shallowRef<TooltipSide>(eff.value.side)
 const isOpen = computed(() => open.value ?? props.defaultOpen)
 const hasNodes = (nodes: unknown): boolean => Array.isArray(nodes) && nodes.some((node: VNode) => node.type === Text ? String(node.children ?? '').trim() !== '' : node.type !== Comment && (typeof node.type !== 'symbol' || hasNodes(node.children)))
 const empty = computed(() => !props.content && !slots.content && !(part.value && hasNodes(part.value.slots.default?.())))
-const present = computed(() => isOpen.value && !empty.value)
+// An inert anchor keeps a controlled tooltip hidden, so the trigger's state and description follow it.
+const shown = computed(() => isOpen.value && !anchorInert.value)
+const present = computed(() => shown.value && !empty.value)
 provide(PARTS_KEY, {
-  open: computed(() => isOpen.value),
+  open: shown,
   register: next => { part.value = next },
   unregister: next => { if (part.value === next) part.value = null },
 })
@@ -162,7 +165,7 @@ function commit(next: boolean) {
 function openNow(now = false) {
   clearTimers()
   stopGrace()
-  if (props.disabled || empty.value) return
+  if (props.disabled || empty.value || anchor.value?.closest('[inert]')) return
   // The label being replaced leaves at once, so two never show together.
   if (current && current !== self) current.close()
   current = self
@@ -184,7 +187,7 @@ function finish(now: boolean) {
 function close() { finish(false) }
 function requestOpen() {
   clearTimers()
-  if (isOpen.value || props.disabled || empty.value) return
+  if (isOpen.value || props.disabled || empty.value || anchor.value?.closest('[inert]')) return
   // Warm: another label is still showing (the pointer is crossing to this
   // one), or one closed a moment ago. Either way, skip the delay and the fade.
   const warm = (current !== null && current !== self) || Date.now() - lastClosedAt < skipDelay.value
@@ -267,6 +270,7 @@ watch(anchor, (el, _, cleanup) => {
     if (el.contains(event.relatedTarget as Node | null)) return
     const fromKeyboard = keyboardFocus
     keyboardFocus = false
+    if (el.closest('[inert]')) return
     finish(fromKeyboard)
   }
   const onCancel = () => tap.drop()
@@ -303,7 +307,7 @@ watch(anchor, (el, _, cleanup) => {
       const value = empty.value ? originalLabelledby : labelId
       if (value) el.setAttribute('aria-labelledby', value); else el.removeAttribute('aria-labelledby')
     } else {
-      const value = [originalDescribedby, isOpen.value && !empty.value ? contentId : ''].filter(Boolean).join(' ')
+      const value = [originalDescribedby, present.value ? contentId : ''].filter(Boolean).join(' ')
       if (value) el.setAttribute('aria-describedby', value); else el.removeAttribute('aria-describedby')
     }
     if (props.label) el.setAttribute('aria-label', props.label)
@@ -353,9 +357,34 @@ watch([anchor, () => props.followCursor], ([el, follow], _, cleanup) => {
 // While open, a trigger that turns disabled loses focus without a blur event,
 // and a window that loses focus never reports the pointer leaving.
 watch([isOpen, anchor], ([value, el], _, cleanup) => {
-  if (!value || !el) return
-  const observer = new MutationObserver(() => { if (el.matches(':disabled, [aria-disabled="true"]')) close() })
-  observer.observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'] })
+  if (!value || !el) {
+    anchorInert.value = false
+    return
+  }
+  // Act on transitions only: an unrelated change under an ancestor must not repeat a close.
+  let wasDisabled = el.matches(':disabled, [aria-disabled="true"]')
+  const check = () => {
+    const inert = Boolean(el.closest('[inert]'))
+    if (inert && !anchorInert.value) finish(true)
+    anchorInert.value = inert
+    const disabled = el.matches(':disabled, [aria-disabled="true"]')
+    if (!inert && disabled && !wasDisabled) close()
+    wasDisabled = disabled
+  }
+  const observer = new MutationObserver(records => {
+    if (records.some(record => record.type === 'childList')) observeAncestors()
+    check()
+  })
+  const observeAncestors = () => {
+    observer.disconnect()
+    observer.observe(el, { attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'inert'] })
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      observer.observe(parent, { attributes: true, attributeFilter: ['inert'], childList: true })
+    }
+    if (!el.isConnected) observer.observe(el.ownerDocument, { childList: true, subtree: true })
+  }
+  observeAncestors()
+  check()
   window.addEventListener('blur', close)
   cleanup(() => { observer.disconnect(); window.removeEventListener('blur', close) })
 }, { immediate: true })
@@ -366,7 +395,10 @@ watch([() => props.disabled, empty], () => { if (props.disabled || (empty.value 
 // ...and closed by the next tap that lands somewhere else, or Escape. The label
 // covers nothing interactive, so that tap passes through to what it hit.
 // Escape is a key press, so the label goes at once.
-useDismiss(isOpen, reason => finish(reason === 'escape'), anchor, { ignore: target => Boolean(floatingEl.value?.contains(target)) })
+useDismiss(present, reason => finish(reason === 'escape'), anchor, {
+  ignore: target => Boolean(floatingEl.value?.contains(target)),
+  layerRef: floatingEl,
+})
 
 function onContentEnter() { stopGrace(); clearTimers() }
 function onContentLeave(event: PointerEvent) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue'
+import { computed, onMounted, shallowRef, useAttrs } from 'vue'
 import { useComboContext } from './combo-context'
 import './combo.css'
 
@@ -13,6 +13,8 @@ const attrs = useAttrs()
 const context = useComboContext('ComboboxInput')
 function setInput(el: unknown) { context.inputEl.value = el as HTMLInputElement | null }
 const selectedLabel = computed(() => context.labelFor(context.value.value))
+const touch = shallowRef(false)
+onMounted(() => { touch.value = navigator.maxTouchPoints > 0 })
 
 function onPointerDown(event: PointerEvent) {
   if (event.defaultPrevented || context.open.value) return
@@ -46,7 +48,7 @@ defineExpose({ input: computed(() => context.inputEl.value) })
   <div class="be-combo-field" :class="wrapperClassName">
     <svg class="be-combo-search" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
     <input
-      v-bind="attrs" :id="context.inputId" :ref="setInput" class="be-combo-input"
+      v-bind="attrs" :id="context.inputId" :ref="setInput" class="be-combo-input" :class="{ 'is-touch': touch }"
       role="combobox" autocomplete="off" aria-autocomplete="list" :aria-label="(attrs['aria-label'] as string | undefined) ?? context.t('inputLabel')"
       :aria-expanded="context.open.value" :aria-controls="context.listId" :aria-activedescendant="context.open.value ? context.activeItemId.value : undefined"
       :disabled="context.disabled.value" :value="context.open.value ? context.query.value : selectedLabel ?? ''"

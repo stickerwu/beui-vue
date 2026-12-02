@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { Content, useData, useRoute } from 'vitepress'
-import { catalogPath, findPage, localizePage, localizeSection, pages, sections } from './catalog'
+import { catalogPath, findPage, localizePage, localizeSection, pages, sections, sidebarOrder } from './catalog'
 import { useLocale } from './i18n'
 import CategoryPage from './CategoryPage.vue'
 import ComponentGuide from './ComponentGuide.vue'
@@ -34,11 +34,8 @@ const currentSection = computed(() => {
   const section = sections.find(item => item.slug === currentPage.value?.category)
   return section ? localizeSection(section, locale.value) : undefined
 })
-// Previous/next stay inside the category, in the sidebar's order (new items first), like beui.dev.
-const pagerItems = computed(() => {
-  const items = currentSection.value?.entries ?? []
-  return [...items.filter(item => item.isNew), ...items.filter(item => !item.isNew)]
-})
+// Previous/next stay inside the category, in the sidebar's order, like beui.dev's PagePager.
+const pagerItems = computed(() => sidebarOrder(currentSection.value?.entries ?? []))
 const currentIndex = computed(() => pagerItems.value.findIndex(item => item.path === currentPage.value?.path))
 const previous = computed(() => currentIndex.value > 0 ? pagerItems.value[currentIndex.value - 1] : undefined)
 const next = computed(() => currentIndex.value >= 0 ? pagerItems.value[currentIndex.value + 1] : undefined)
@@ -89,26 +86,17 @@ ${location.href}`
     <main id="main-content" class="beui-docs-main" tabindex="-1">
       <CategoryPage v-if="frontmatter.categoryPage" :category="frontmatter.categoryPage" />
       <article v-else-if="frontmatter.componentPage">
-        <nav class="beui-breadcrumb" :aria-label="t('Breadcrumb')">
-          <a :href="href(currentSection?.path ?? '/components/motion')">{{ currentSection?.name ?? t('All Vue components') }}</a>
-          <Icon name="chevron-right" :size="14" class="beui-breadcrumb-separator" />
-          <template v-if="currentVariant && currentPage">
-            <a :href="href(currentPage.path)">{{ currentPage.title }}</a>
-            <Icon name="chevron-right" :size="14" class="beui-breadcrumb-separator" />
-            <span>{{ currentVariant.title }}</span>
-          </template>
-          <span v-else>{{ currentPage?.title ?? page.title }}</span>
-        </nav>
         <div class="beui-page-heading">
           <div class="beui-page-title">
             <div class="beui-page-title-row">
               <h1>{{ currentVariant?.title ?? currentPage?.title ?? page.title }}</h1>
               <span v-if="currentPage?.isNew" class="beui-new-badge beui-title-badge">{{ t('New') }}</span>
             </div>
-            <p v-if="currentVariant" class="beui-section-description">
+            <!-- Upstream shows every component page's one-line summary under the title, muted. -->
+            <p v-if="currentVariant" class="beui-page-summary">
               {{ isZh ? currentVariant.descriptionZh : currentVariant.description }}
             </p>
-            <p v-else-if="currentPage?.split" class="beui-section-description">{{ currentPage.description }}</p>
+            <p v-else-if="currentPage?.summary" class="beui-page-summary">{{ currentPage.summary }}</p>
             <CreditLink v-if="currentPage?.credit" class="beui-page-credit" :credit="currentPage.credit" />
             <p v-else-if="!currentVariant && currentPage?.creditGroups.length" class="beui-credit-summary">
               <span class="beui-credit-faces" aria-hidden="true">
@@ -125,7 +113,17 @@ ${location.href}`
               </span>
             </p>
           </div>
-          <CopyPage :key="page.relativePath" :text="pageText" :markdown-path="markdownPath" :actions="pageActions" />
+          <div class="beui-page-tools">
+            <CopyPage :key="page.relativePath" :text="pageText" :markdown-path="markdownPath" :actions="pageActions" />
+            <!-- Upstream PagePagerButtons: hidden on phones, where the pager at the foot covers them. A group,
+                 not a second nav: the pager at the foot is the landmark, so the two never share a name. -->
+            <div v-if="!currentVariant && (previous || next)" class="beui-pager-buttons" role="group" :aria-label="t('Quick component navigation')">
+              <a v-if="previous" :href="href(previous.path)" :aria-label="`${t('Previous')}: ${previous.title}`" :title="previous.title"><Icon name="arrow-left" :size="14" /></a>
+              <span v-else class="beui-pager-button-empty" aria-hidden="true"><Icon name="arrow-left" :size="14" /></span>
+              <a v-if="next" :href="href(next.path)" :aria-label="`${t('Next')}: ${next.title}`" :title="next.title"><Icon name="arrow-right" :size="14" /></a>
+              <span v-else class="beui-pager-button-empty" aria-hidden="true"><Icon name="arrow-right" :size="14" /></span>
+            </div>
+          </div>
         </div>
         <nav class="beui-mobile-platform" :aria-label="t('Component platform')">
           <span aria-current="page">Vue</span>

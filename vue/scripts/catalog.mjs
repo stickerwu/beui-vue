@@ -11,9 +11,9 @@ import { copiedImport, copiedStyles } from './registry-imports.mjs'
 import { apiDocs } from './api-docs.mjs'
 import { npmUsage, publishedApi, publishedInstallSlugs, publishedVersion } from './published-api.mjs'
 
-// The repository commit that synced the root to upstream beUI d269e400 (2026-11-28). Pin our own
-// commit rather than upstream's: it is in this repository's history, so CI checkouts have it.
-const baseline = '321394f86e9757b3f5a0166313bd11cce2021b92'
+// Temporarily read upstream beUI 2cafd3de directly. After the root sync, pin the
+// equivalent commit in this repository's history so CI checkouts can resolve it.
+const baseline = 'ece4c45c145a40ffaa1871cb049da0f00e450162'
 const root = new URL('../', import.meta.url)
 const repo = fileURLToPath(new URL('../', root))
 const ports = await readPorts()
@@ -130,6 +130,13 @@ if (process.argv.includes('--docs')) {
   const readJson = async path => JSON.parse(await readFile(new URL(path, docs), 'utf8'))
   const pagesZh = await readJson('.vitepress/theme/i18n/pages.zh.json')
   const variantsZh = await readJson('.vitepress/theme/i18n/variants.zh.json')
+  // The one-line summary under each page title: upstream's lib/component-summaries.ts, and
+  // its Chinese counterpart. A ported page without a Chinese line fails the build.
+  const summariesZh = await readJson('.vitepress/theme/i18n/summaries.zh.json')
+  const {componentSummaries} = await import(moduleURL(pinnedModule('lib/component-summaries.ts')))
+  const pageSlugs = new Set(entries.map(entry => new URL(entry.page).pathname.split('/').at(-1)))
+  const missingSummaries = [...pageSlugs].filter(slug => !componentSummaries[slug] || !summariesZh[slug])
+  if (missingSummaries.length) throw Error(`Missing one-line summaries (en or summaries.zh.json) for: ${missingSummaries.join(', ')}`)
   const {variantCopy} = await import(moduleURL(pinnedModule('lib/variant-copy.ts')))
   const vueCopy = text => text.replaceAll('React', 'Vue').replaceAll('Next.js', 'Nuxt')
     .replaceAll('Framer Motion', 'motion-v').replaceAll('Tailwind, ', '').replaceAll('shadcn', 'shadcn-vue')
@@ -232,7 +239,8 @@ if (process.argv.includes('--docs')) {
     } : null
     return {
       slug: page.slug, title: page.name, description,
-      zh: {...(pagesZh[page.slug] ?? {description}), ...(guidesZh[page.slug] ? {guide: guidesZh[page.slug]} : {})},
+      summary: vueCopy(componentSummaries[page.slug]),
+      zh: {...(pagesZh[page.slug] ?? {description}), summary: summariesZh[page.slug], ...(guidesZh[page.slug] ? {guide: guidesZh[page.slug]} : {})},
       category: group[0].category, path,
       // Upstream's three related pages, skipping any that have no Vue port yet.
       relatedSlugs: relatedComponents(group[0].category, page.slug, 24).filter(item => portedPages.has(item.slug)).slice(0, 3).map(item => item.slug),
@@ -357,7 +365,7 @@ if (process.argv.includes('--docs')) {
     const docLines = [`# ${title}`, '', description, '']
     if (overview) {
       const variants = parent.entries.map(entry => ({
-        id: entry.examples[0], title: entry.title, path: `/${base}${entry.path.slice(1)}`,
+        id: entry.examples[0], slug: entry.slug, title: entry.title, path: `/${base}${entry.path.slice(1)}`,
         description: locale === 'zh' ? entry.descriptionZh : entry.description,
       }))
       const labels = {variants: copy.variants, preview: copy.preview, install: copy.install, api: copy.api}
@@ -398,7 +406,7 @@ if (process.argv.includes('--docs')) {
       const source = component ? await readFile(component, 'utf8') : demo
       const fileLabel = component ? fileURLToPath(component).split(/[\\/]/).pop() : `${port.name}.vue`
       imports.push(`import Demo${index} from '${prefix}examples/${entry.slug}.vue'`)
-      declarations.push(`const usage${index} = ${literal(usage.trim())}`, `const source${index} = ${literal(source.trim())}`)
+      declarations.push(`const usage${index} = ${literal(usage.trim())}`, `const source${index} = ${literal(source.replaceAll('\\r\\n', '\\n'))}`)
       const fallback = component ? fileURLToPath(component) : undefined
       const api = upstreamFile => {
         const {docs: apiDocsList, gaps} = apiDocs(upstreamFile, vueFileOf, fallback)
@@ -447,8 +455,13 @@ if (process.argv.includes('--docs')) {
       const exampleBlocks = regExamples.map((example, exampleIndex) => {
         const key = `${index}_${exampleIndex}`
         const showApi = !shareSource || exampleIndex === regExamples.length - 1
+        // A page that shows one example (a variant page) repeats neither its name nor its file
+        // above the preview, as upstream's VariantPage; the page title already names it.
+        const head = group.length === 1 && regExamples.length === 1
+          ? `<h2 class="beui-sr-only">${copy.preview}</h2>`
+          : `<div class="beui-example-head"><div class="beui-example-name"><h2 class="beui-example-title">${example.name}</h2>${isNewBadge(example) ? `<span class="beui-new-badge">${copy.newBadge}</span>` : ''}</div><code>${fileLabel}</code></div>`
         const parts = [`<section id="${example.slug}" class="beui-example">
-<div class="beui-example-head"><div class="beui-example-name"><h2 class="beui-example-title">${example.name}</h2>${isNewBadge(example) ? `<span class="beui-new-badge">${copy.newBadge}</span>` : ''}</div><code>${fileLabel}</code></div>`]
+${head}`]
         if (example.credit && showSharedCredit) {
           declarations.push(`const credit${key} = ${literal(creditOf(example.credit))}`)
           parts.push(`<CreditLink class="beui-example-credit" :credit="credit${key}" />`)

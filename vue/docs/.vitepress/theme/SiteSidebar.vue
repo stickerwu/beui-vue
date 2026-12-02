@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch
 import { useRoute } from 'vitepress'
 import { motion } from 'motion-v'
 import { SharedLayoutBg, Tooltip, easeOut, layoutSpring, pressSpring, useReducedMotion } from 'beui-vue'
-import { catalogPath, localizeSection, sections, type CatalogPage } from './catalog'
+import { catalogPath, localizeSection, sections, sidebarOrder, type CatalogPage } from './catalog'
 import Icon from './Icon.vue'
 import { useLocale } from './i18n'
 
@@ -42,18 +42,33 @@ const groups = computed(() => (ownSection.value ? [ownSection.value] : ['agents'
 }))
 const homePath = computed(() => localized.value.find((section) => section.slug === (ownSection.value ?? 'motion'))?.path ?? '/components/motion')
 
-/** Sidebar order: items still marked new first, the rest in catalog order (upstream moveNewItemsToTop). */
-function newFirst(pages: CatalogPage[]) {
-  return [...pages.filter(page => page.isNew), ...pages.filter(page => !page.isNew)]
-}
 function isCurrent(path: string) {
   return normalizedPath.value === path
 }
-function sidebarLinks(pages: CatalogPage[]) {
-  return newFirst(pages).flatMap(page => {
-    const links = [{path: page.path, title: page.title, isNew: page.isNew, nested: false}]
+interface SidebarLink {
+  path: string
+  title: string
+  isNew: boolean
+  /** Variant count shown beside a split page's name. */
+  count?: number
+  /** A variant row: where it sits relative to the open variant, and whether it ends the tree. */
+  variant?: { position: 'above' | 'active' | 'below'; last: boolean }
+}
+/** Upstream web-sidebar-nav: sidebarOrder, and a split page lists its variants while you are inside it. */
+function sidebarLinks(pages: CatalogPage[]): SidebarLink[] {
+  return sidebarOrder(pages).flatMap(page => {
+    const links: SidebarLink[] = [{ path: page.path, title: page.title, isNew: page.isNew, count: page.split ? page.entries.length : undefined }]
     if (page.split && (isCurrent(page.path) || page.entries.some(entry => isCurrent(entry.path)))) {
-      links.push(...page.entries.map(entry => ({path: entry.path, title: entry.title, isNew: false, nested: true})))
+      const activeIndex = page.entries.findIndex(entry => isCurrent(entry.path))
+      links.push(...page.entries.map((entry, index) => ({
+        path: entry.path,
+        title: entry.title,
+        isNew: false,
+        variant: {
+          position: index < activeIndex ? 'above' as const : index === activeIndex ? 'active' as const : 'below' as const,
+          last: index === page.entries.length - 1,
+        },
+      })))
     }
     return links
   })
@@ -164,20 +179,14 @@ onMounted(revealActiveLink)
               v-for="link in sidebarLinks(section.entries)"
               :key="link.path"
               class="beui-sidebar-link"
-              :class="{ 'beui-sidebar-variant': link.nested }"
+              :class="link.variant && ['beui-sidebar-variant', `is-${link.variant.position}`, { 'is-last': link.variant.last }]"
               :href="href(link.path)"
               :aria-current="isCurrent(link.path) ? 'page' : undefined"
               @click="emit('navigate')"
-            ><span>{{ link.title }}</span><span v-if="link.isNew" class="beui-new-badge">{{ t('New') }}</span></a>
+            ><span class="beui-sidebar-name"><span>{{ link.title }}</span><span v-if="link.count" class="beui-sidebar-count">{{ link.count }}</span></span><span v-if="link.isNew" class="beui-new-badge">{{ t('New') }}</span></a>
           </SharedLayoutBg>
         </div>
       </div>
     </nav>
   </aside>
 </template>
-
-<style scoped>
-.beui-sidebar-variant {
-  margin-inline-start: 1rem;
-}
-</style>
