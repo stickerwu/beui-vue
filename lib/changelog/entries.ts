@@ -11,7 +11,7 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-11-26",
+    "date": "2026-11-29",
     "title": "beUI v2",
     "items": [
       {
@@ -36,7 +36,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Voice Note and Wave Reveal, plus slash commands in Prompt Input.",
+        "text": "Voice Note, Context Meter and Wave Reveal, plus slash commands in Prompt Input.",
         "component": "voice-note"
       },
       {
@@ -50,7 +50,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, and tapping a tooltip inside a popover no longer closes it."
       }
     ]
   },

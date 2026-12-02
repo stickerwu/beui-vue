@@ -8,13 +8,13 @@
 
 **beUI's motion components and UI blocks, rebuilt for Vue 3**
 
-Copy-paste components built with Vue 3 and motion-v. 233 installable items, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
+Copy-paste components built with Vue 3 and motion-v. 234 installable items, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![Nuxt SSR](https://img.shields.io/badge/Nuxt-SSR-00dc82?style=flat-square&logo=nuxt&logoColor=white)](https://beui.stickerwu.net/en/install)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![npm](https://img.shields.io/npm/v/beui-vue/next?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
+[![npm](https://img.shields.io/npm/v/beui-vue?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
 [![shadcn-vue registry](https://img.shields.io/badge/shadcn--vue-registry-0a0a0a?style=flat-square)](https://beui.stickerwu.net/en/install#shadcn-vue)
 
 [Docs](https://beui.stickerwu.net/en/) · [All components](https://beui.stickerwu.net/en/catalog) · [Installation](https://beui.stickerwu.net/en/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue)
@@ -25,7 +25,7 @@ Copy-paste components built with Vue 3 and motion-v. 233 installable items, Type
 
 ## ✨ Features
 
-- **The whole library**: all 233 installable web items in the current baseline, across components, blocks, AI agents, charts, games, [micro-interactions](https://beui.stickerwu.net/en/micro-interactions) and [sounds](https://beui.stickerwu.net/en/sounds).
+- **The whole library**: all 234 installable web items in the current baseline, across components, blocks, AI agents, charts, games, [micro-interactions](https://beui.stickerwu.net/en/micro-interactions) and [sounds](https://beui.stickerwu.net/en/sounds).
 - **Faithful motion**: spacing, type, spring settings and demo content are compared item by item with [beui.dev](https://beui.dev), and progress is tracked per variant.
 - **Two ways to install**: copy the source into your project with the shadcn-vue CLI and own the code, or install the npm package and import.
 - **Written for Vue**: `<script setup>` with TypeScript, `v-model` with controlled and uncontrolled use on larger components, and slots for composition.
@@ -112,7 +112,7 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 ## 🎨 Components
 
-### [Components](https://beui.stickerwu.net/en/components/motion) · 59
+### [Components](https://beui.stickerwu.net/en/components/motion) · 60
 
 <a href="https://beui.stickerwu.net/en/components/motion"><img src="./.github/readme/row-components.png" alt="Components: Bookshelf, Dropdown Menu, Before After Slider, Timeline" width="860"></a>
 
@@ -120,7 +120,7 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 <a href="https://beui.stickerwu.net/en/components/blocks"><img src="./.github/readme/row-blocks.png" alt="Blocks: Infinite Masonry, Notification Stack, Project Folder, Card Folder" width="860"></a>
 
-### [AI Agents](https://beui.stickerwu.net/en/components/agents) · 18
+### [AI Agents](https://beui.stickerwu.net/en/components/agents) · 20
 
 <a href="https://beui.stickerwu.net/en/components/agents"><img src="./.github/readme/row-agents.png" alt="AI Agents: Voice Orb, Message Bubble, Message, Message Scroller" width="860"></a>
 
@@ -146,7 +146,7 @@ See the [AI agent guide](https://beui.stickerwu.net/en/docs/ai-agents).
 
 ## 🛠️ Releases and development
 
-Version 0.2.0 of `beui-vue` covers the same 233 items as the shadcn-vue registry, including 22 micro-interactions, Voice Note, Wave Reveal, 48 sound recipes and the complete Sound Kit. The catalog tracks motion review by variant. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
+The shadcn-vue registry has 234 items, including 22 micro-interactions, Context Meter, Voice Note, Wave Reveal, 48 sound recipes and the complete Sound Kit. The npm badge above shows the current `beui-vue` release; the changelog lists what each version contains and when it shipped. The catalog tracks motion review by variant. [npm package](https://www.npmjs.com/package/beui-vue) · [Changelog](./vue/packages/ui/CHANGELOG.md)
 
 The Vue components, demos and docs live in [`vue/`](./vue). The [development guide](./vue/README.en.md) covers local builds, Vite and Nuxt install tests, and screenshot comparisons.
 

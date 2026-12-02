@@ -8,13 +8,13 @@
 
 **beUI 动效组件与界面区块的 Vue 3 实现**
 
-用 Vue 3 和 motion-v 构建的复制粘贴式组件。233 个可安装条目，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
+用 Vue 3 和 motion-v 构建的复制粘贴式组件。234 个可安装条目，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![Nuxt SSR](https://img.shields.io/badge/Nuxt-SSR-00dc82?style=flat-square&logo=nuxt&logoColor=white)](https://beui.stickerwu.net/install)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![npm](https://img.shields.io/npm/v/beui-vue/next?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
+[![npm](https://img.shields.io/npm/v/beui-vue?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
 [![shadcn-vue registry](https://img.shields.io/badge/shadcn--vue-registry-0a0a0a?style=flat-square)](https://beui.stickerwu.net/install#shadcn-vue)
 
 [官网文档](https://beui.stickerwu.net/) · [全部组件](https://beui.stickerwu.net/catalog) · [安装指南](https://beui.stickerwu.net/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue)
@@ -25,7 +25,7 @@
 
 ## ✨ 特性
 
-- **完整移植**：当前基线的 233 个公开 Web 安装条目均已进入官网目录，涵盖组件、区块、AI Agents、图表、游戏、[微交互](https://beui.stickerwu.net/micro-interactions)和[音效](https://beui.stickerwu.net/sounds)。
+- **完整移植**：当前基线的 234 个公开 Web 安装条目均已进入官网目录，涵盖组件、区块、AI Agents、图表、游戏、[微交互](https://beui.stickerwu.net/micro-interactions)和[音效](https://beui.stickerwu.net/sounds)。
 - **动效还原**：间距、字号、弹簧参数和演示内容逐项对照 [beui.dev](https://beui.dev)，并按变体审看还原进度。
 - **两种安装方式**：用 shadcn-vue CLI 把源码复制进项目，代码归你所有；也可以安装 npm 包直接导入。
 - **Vue 的写法**：`<script setup>` + TypeScript，复杂组件支持 `v-model` 受控和非受控两种用法，用插槽组合结构。
@@ -112,7 +112,7 @@ const items = [
 
 ## 🎨 组件一览
 
-### [组件](https://beui.stickerwu.net/components/motion) · 59
+### [组件](https://beui.stickerwu.net/components/motion) · 60
 
 <a href="https://beui.stickerwu.net/components/motion"><img src="./.github/readme/row-components.png" alt="组件：书架、下拉菜单、对比滑块、时间线" width="860"></a>
 
@@ -120,7 +120,7 @@ const items = [
 
 <a href="https://beui.stickerwu.net/components/blocks"><img src="./.github/readme/row-blocks.png" alt="区块：无限瀑布流、通知堆叠、项目文件夹、卡片夹" width="860"></a>
 
-### [AI Agents](https://beui.stickerwu.net/components/agents) · 18
+### [AI Agents](https://beui.stickerwu.net/components/agents) · 20
 
 <a href="https://beui.stickerwu.net/components/agents"><img src="./.github/readme/row-agents.png" alt="AI Agents：语音球、消息气泡、消息、消息滚动条" width="860"></a>
 
@@ -146,7 +146,7 @@ const items = [
 
 ## 🛠️ 版本与开发
 
-`beui-vue` 0.2.0 包含与 shadcn-vue 注册表对应的 233 个条目，其中有 22 个微交互、Voice Note、Wave Reveal、48 个音效和完整音效包。目录按变体记录动效还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
+shadcn-vue 注册表提供 234 个条目，其中有 22 个微交互、Context Meter、Voice Note、Wave Reveal、48 个音效和完整音效包。npm 包 `beui-vue` 的当前版本见上方 npm 徽章，各版本包含的内容和发布日期见更新记录。目录按变体记录动效还原进度。[npm 包](https://www.npmjs.com/package/beui-vue) · [更新记录](./vue/packages/ui/CHANGELOG.md)
 
 Vue 组件、示例和文档都在 [`vue/`](./vue) 目录。本地构建、Vite 与 Nuxt 安装测试和截图对照的方法见[开发指南](./vue/README.md)。
 

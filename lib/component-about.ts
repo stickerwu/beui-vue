@@ -1029,7 +1029,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "An app needs autocomplete over known values with custom matching, such as searching by aliases or keywords.",
     ],
     accessibility:
-      "ComboboxInput has the combobox role with aria-autocomplete, aria-expanded, aria-controls and aria-activedescendant pointing at the highlighted option, so focus stays in the field while screen readers follow the active row. Arrow Down and Arrow Up open the list and move through options, Home and End jump to the ends, Enter selects, and Escape closes and returns focus to the input. ComboboxEmpty uses the status role so a no-results message is announced. With reduced motion enabled, the list opens without the morph and the highlight jumps between rows.",
+      "ComboboxInput has the combobox role with aria-autocomplete, aria-expanded, aria-controls and aria-activedescendant pointing at the highlighted option, so focus stays in the field while screen readers follow the active row. Arrow Down and Arrow Up open the list and move through options, Home and End jump to the ends, Enter selects, and Escape closes and returns focus to the input. ComboboxEmpty uses the status role so a no-results message is announced. With reduced motion enabled, the list opens without the morph and the highlight jumps between rows. The input defaults to at least 16px on touch-capable devices to prevent iOS Safari from zooming on focus. On touch devices that report no coarse pointer, the touch size applies after hydration.",
     faq: [
       {
         question: "How do I build a searchable select or autocomplete in React?",
@@ -1341,14 +1341,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   tooltip: {
     overview:
-      "Tooltip is a composable tooltip for React built with Framer Motion and Tailwind CSS. It opens with a subtle scale and fade, places itself on any side and alignment while avoiding the viewport edges, and can draw an arrow toward its trigger. It works with hover, keyboard focus and touch taps, keeps a pointer corridor so you can move onto the tooltip, shows one tooltip at a time, and can follow the cursor for charts.",
+      "Tooltip is a composable tooltip for React built with Framer Motion and Tailwind CSS. It opens with a subtle scale and fade, places itself on any side and alignment while avoiding the viewport edges, and can draw an arrow toward its trigger. It works with hover, keyboard focus and touch taps, keeps a pointer corridor so you can move onto the tooltip, shows one tooltip at a time, and can follow the cursor for charts. A tooltip trigger outside an open menu or popover follows that overlay's normal outside-press behavior.",
     useWhen: [
       "An icon-only toolbar or dock needs labels that appear on hover and keyboard focus.",
       "A form or settings page needs short hints next to fields or controls.",
       "A chart or heatmap needs a readout that follows the cursor or anchors to a hovered cell.",
     ],
     accessibility:
-      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. With reduced motion enabled, the scale is removed and the tooltip only fades.",
+      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. When its trigger sits inside a dialog, Tab and Shift Tab keep cycling through the dialog while the tooltip shows. An inert attribute on its anchor (the trigger, or the anchorRef element when one is passed) or on any ancestor hides the tooltip and prevents it from opening. With reduced motion enabled, the scale is removed and the tooltip only fades.",
     faq: [
       {
         question: "How do I add a tooltip in React?",
@@ -1464,7 +1464,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A gallery or feature grid opens a detail view that should feel like it grows out of the middle of the screen.",
     ],
     accessibility:
-      "The panel has the dialog role with aria-modal, takes a required ariaLabel and an optional ariaDescribedBy, and the trigger exposes aria-haspopup, aria-expanded and aria-controls. On open, focus moves to the first focusable element inside the panel, Tab and Shift Tab stay trapped within it, and page scroll is locked. Escape and a backdrop press close it unless dismissible is false, and focus returns to the trigger afterward. With reduced motion enabled, the center unfold is replaced by a short fade.",
+      "The panel has the dialog role with aria-modal, takes a required ariaLabel and an optional ariaDescribedBy, and the trigger exposes aria-haspopup, aria-expanded and aria-controls. On open, focus moves to the first focusable element inside the panel and page scroll is locked. Tab and Shift Tab cycle inside the panel, including when the close button's tooltip is visible. Escape and a backdrop press close it unless dismissible is false, and focus returns to the trigger afterward. With reduced motion enabled, the center unfold is replaced by a short fade.",
     faq: [
       {
         question: "How do I make a modal dialog in React with Framer Motion?",
@@ -2329,6 +2329,33 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "context-meter": {
+    overview:
+      "Context Meter is a React context window indicator for AI chat and agent apps, built with Framer Motion. A small pill with a ring and percentage sits in the composer, and the ring fills as the conversation grows. Press it and the pill itself grows into the panel, no separate dropdown: a token total, a segmented bar and a row per segment (system prompt, tools, files, messages) with its share and what is still free. It folds back into the pill on close. Near the limit the ring turns to the warning color, then danger, and an optional Compact button lets people free up space. The counting is yours: pass the segments and the window size, and shrink the segments when you compact. The panel renders in place over the page, so give it room in any parent that clips overflow.",
+    useWhen: [
+      "An AI chat or coding agent should show how close a conversation is to the model's context limit.",
+      "People need to see what is taking up the context, such as attached files or tool definitions.",
+      "An app compacts or summarizes long conversations and wants a clear place to offer it.",
+    ],
+    accessibility:
+      "The pill is a real button whose name gives the percentage and the token counts, with aria-expanded for the panel it controls. Opened from the keyboard, the panel appears at once and focus moves to its header, which closes it again; Escape and an outside press close it too, and focus returns to the pill. Crossing into warning or danger is announced once in a polite live region, not on every change. The ring and bar are hidden from assistive technology because the rows carry the same numbers as text. With reduced motion the pill opens without the morph and the ring and bar jump to their new values.",
+    faq: [
+      {
+        question: "Does it count tokens?",
+        answer:
+          "No. Count tokens with your model provider's tokenizer or usage data, and pass each part as a segment with its token count. The meter adds them up against limit.",
+      },
+      {
+        question: "How does Compact work?",
+        answer:
+          "Pass onCompact to show the button. Run your summary or trimming there, set compacting while it runs, and pass the smaller segments when it finishes. The ring and bar drain to the new size.",
+      },
+      {
+        question: "Can I change when it warns?",
+        answer: "Yes. Set warnAt and dangerAt as shares of the window, for example 0.7 and 0.9.",
+      },
+    ],
+  },
   "voice-note": {
     overview:
       "Voice Note is a React voice message recorder for chat and AI apps, built with Framer Motion. A mic button opens into a recording bar with discard, a recording dot and timer, a live waveform and send. The bar springs out of the mic's own circle to both sides at once, and sending folds it back into the centre, where the mic briefly shows a check. It morphs with a clip, so its width never animates and nothing around it shifts. The recording itself is yours: start your recorder in onRecordStart and pass the input level in, and the waveform moves with the voice.",
