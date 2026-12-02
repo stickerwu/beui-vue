@@ -178,7 +178,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A toolbar needs a compact segmented control with icons.",
     ],
     accessibility:
-      "Triggers render inside a tablist with the tab role and expose their selected state, and each panel has the tabpanel role labelled by its tab. Arrow keys move between enabled tabs (mirrored in right-to-left layouts), and Home and End jump to the first and last. The sliding indicator and scroll fades are decorative and hidden from assistive technology. With reduced motion enabled, panels switch without their slide.",
+      "Triggers render inside a tablist with the tab role and expose their selected state, and each panel has the tabpanel role labelled by its tab. Arrow keys move between enabled tabs (mirrored in right-to-left layouts), and Home and End jump to the first and last. Keyboard focus shows an outline inside the focused tab, separate from the selection, so a scrolling tab list never clips it. The sliding indicator and scroll fades are decorative and hidden from assistive technology. With reduced motion enabled, panels switch without their slide.",
     faq: [
       {
         question: "How do I make animated tabs in React with Framer Motion?",
@@ -589,7 +589,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A leave request, invoice or report form needs a bounded range with blocked dates.",
     ],
     accessibility:
-      "The month is a grid of date buttons with a single tab stop, and the visible month is announced in a polite live heading. Arrow keys move between dates, Home and End move within the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year, while Enter or Space selects a date; in the month and year choices, arrow keys move and Escape returns. Hidden help text describes these keys, and selection changes are announced through a status region. When the dropdown opens, focus moves to the active date. With reduced motion enabled, month changes fade without sliding and press scaling is removed.",
+      "The month is a grid of date buttons with a single tab stop, and the visible month is announced in a polite live heading. Arrow keys move between dates, Home and End move within the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year, while Enter or Space selects a date; in the month and year choices, arrow keys move and Escape returns. Hidden help text describes these keys, and selection changes are announced through a status region. When the dropdown opens, focus moves to the active date, which shows a focus ring with a gap in the calendar's own colour in both themes. With reduced motion enabled, month changes fade without sliding and press scaling is removed.",
     faq: [
       {
         question: "How do I make a date range picker in React?",
@@ -1573,7 +1573,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "animated-toast-stack": {
     overview:
-      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts.",
+      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, which grows to fit a long title on up to two lines before an ellipsis, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
     useWhen: [
       "A form or settings page confirms a save, then shows an error with a retry action if the request fails.",
       "An upload or export starts with a loading toast that updates in place to success when it finishes.",
@@ -1628,6 +1628,29 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
+  "qr-code": {
+    overview:
+      "QR Code is an animated React QR code drawn on canvas in a rounded-dot style, with finder eyes whose corners stay concentric. Instead of fading in, it builds itself, and the eyes move exactly like the dots. Swarm flies every piece in from the origin on a curved path, stretched along its flight, nearest first. Ripple keeps every piece in place and pops it from a round seed as a ring spreads out from the origin. Scan sweeps a soft bar down the code and drops each row into place behind it. Smoke sends up soft puffs from below that curl as they rise and condense into crisp dots, bottom row first. Hiding plays the build backwards, a little faster, and pressing again mid-build turns it around from where it is.",
+    useWhen: [
+      "A share, pay or invite sheet shows a QR code and the moment it appears should feel caused by the button that was pressed.",
+      "A device pairing or sign-in screen reveals a code and a plain fade feels too quiet.",
+      "You need a styled, scannable QR code in React with no image or server step.",
+    ],
+    accessibility:
+      "The canvas is an image labelled with the encoded value while the code is shown, and hidden from assistive technology while it is not. It never takes focus; the control that shows it is yours. With reduced motion nothing moves, turns or grows, and the code fades in over 200ms.",
+    faq: [
+      {
+        question: "Where do the dots come from?",
+        answer:
+          "Swarm starts at the bottom centre and Ripple at the centre; Scan always sweeps from the top and Smoke always rises from below. Pass origin as fractions of the canvas, such as { x: 0.5, y: 1 }, to start from where your button sits.",
+      },
+      {
+        question: "Can I change the size and colours?",
+        answer:
+          "Set size in px; the dots snap to whole pixels at any size. ink and paper take any CSS colour. Keep the paper light and the ink dark so phone cameras can read it.",
+      },
+    ],
+  },
   "theme-toggle": {
     overview:
       "Theme Toggle is a React dark mode toggle button that repaints the whole page through the View Transition API. The rectangle, circle and circle-blur variants reveal the new theme with a clip-path that grows from a chosen corner, edge or center, and the blinds variant opens the new theme across the screen in slats like a shutter. The sun and moon icon swaps with a blur, and a useThemeToggle hook lets you trigger the same transition from your own control.",
@@ -1666,7 +1689,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A mobile product page shows details such as shipping, returns and sizing in compact rows.",
     ],
     accessibility:
-      "Each trigger is a real button with aria-expanded and aria-controls pointing at its panel, and each panel is a region labelled by its trigger. Closed panels are inert and hidden from assistive technology, so their content cannot be focused or read while collapsed. Disabled items render a disabled button. With reduced motion enabled, layout springs, corner changes and the chevron rotation become instant, and the content appears without movement.",
+      "Each trigger is a real button with aria-expanded and aria-controls pointing at its panel, and each panel is a region labelled by its trigger. Closed panels are inert and hidden from assistive technology, so their content cannot be focused or read while collapsed. Disabled items render a disabled button. A focused trigger shows an outline inside the row in both themes. With reduced motion enabled, layout springs, corner changes and the chevron rotation become instant, and the content appears without movement.",
     faq: [
       {
         question: "How do I make an animated accordion in React?",
@@ -4260,7 +4283,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     "A quota or limit about to be reached.",
     "A confirmation step before a risky action.",
   ]),
-  "notify-sound": soundAbout("Notify Sound", "notifySound", "It is a single small struck bell, with a slow shimmer from a twin tone a few hertz sharp. The beUI Animated Toast Stack plays it for new toasts with the sound prop.", [
+  "notify-sound": soundAbout("Notify Sound", "notifySound", "It is a single small struck bell, with a slow shimmer from a twin tone a few hertz sharp. The beUI Animated Toast Stack plays it for new info and neutral toasts with the sound prop.", [
     "A new message or comment arriving.",
     "A toast or in-app notification appearing.",
     "A reminder or timer going off.",
