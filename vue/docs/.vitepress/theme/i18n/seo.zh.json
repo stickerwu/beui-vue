@@ -145,6 +145,7 @@
  "message-status": "Vue 消息状态组件：发送、送达与已读回执动画",
  "lock-toggle": "Vue 锁定切换组件：挂锁开合动画",
  "wave-reveal": "Vue 波浪转场组件：从按钮扩散的彩色波纹",
+ "qr-code": "Vue 动画二维码组件：圆点逐块搭建",
  "voice-note": "Vue 语音消息组件：录音条、实时波形与发送",
  "sound-kit": "Vue 界面音效库：Web Audio 实时合成的 UI 音效",
  "tap-sound": "Vue 点击音效：指尖轻触玻璃的 Tap 提示音",

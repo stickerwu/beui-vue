@@ -6,10 +6,16 @@ import ToastIsland from './core/ToastIsland.vue'
 import { ToastContent, type ToastContext, type ToastLabels, toastContextKey } from './core/toast-island'
 import { type AnimatedToast, animatedToastStackMessages, holdToast, type ToastClassNames, type ToastPosition, type ToastStatus } from './core/toasts'
 
+import { errorSound } from './sounds/error'
 import { notifySound } from './sounds/notify'
+import { popSound } from './sounds/pop'
+import { successSound } from './sounds/success'
 import { useSound } from './sounds/use-sound'
 
 defineOptions({ inheritAttrs: false })
+
+/** Which status wins when one update brings several: an error is never drowned out. */
+const SOUND_RANK: Record<ToastStatus, number> = { loading: 0, neutral: 1, info: 1, success: 2, error: 3 }
 
 const props = withDefaults(defineProps<{
   /** Toasts to show, oldest first. Usually the `toasts` from `useAnimatedToastStack`. */
@@ -36,7 +42,13 @@ const props = withDefaults(defineProps<{
   icons?: Partial<Record<ToastStatus, VNodeChild>>
   /** Override any built-in string. */
   labels?: Partial<typeof animatedToastStackMessages>
-  /** Play a chime when new toast IDs arrive. Default: false. */
+  /**
+   * Play a sound for each status: rising mallet notes for success, falling
+   * wooden knocks for an error, a bell for info and neutral, and a soft pop
+   * when a loading toast appears. A loading toast that turns into success or
+   * an error plays that result. One sound per update, error first. Off by
+   * default; a `SoundProvider` can mute it app-wide. Default: false
+   */
   sound?: boolean
   /**
    * Called when the island opens (hover, focus or a tap). Pass the hook's
@@ -66,11 +78,32 @@ defineSlots<{
 
 const slots = useSlots()
 const reduce = useReducedMotion()
+const playSuccess = useSound(successSound, { enabled: () => props.sound === true })
+const playError = useSound(errorSound, { enabled: () => props.sound === true })
 const playNotify = useSound(notifySound, { enabled: () => props.sound === true })
-watch(() => props.toasts.map(toast => toast.id), (ids, previous) => {
-  const seen = new Set(previous)
-  if (ids.some(id => !seen.has(id))) playNotify()
-})
+const playLoading = useSound(popSound, { enabled: () => props.sound === true, volume: 0.6 })
+// Toasts present on the first render are already on screen, so only toasts
+// that arrive later, or change status later, make a sound: the most important
+// one per update, so a batch never plays a chord of sounds.
+let seen: Map<string, ToastStatus> | null = null
+watch(() => props.toasts, (toasts) => {
+  const next = new Map(toasts.map(toast => [toast.id, toast.status ?? 'neutral'] as const))
+  const previous = seen
+  seen = next
+  if (!previous) return
+  let loudest = -1
+  for (const [id, status] of next) {
+    const before = previous.get(id)
+    if (before === status) continue
+    // A status change only sounds once it settles on a result.
+    if (before !== undefined && status === 'loading') continue
+    loudest = Math.max(loudest, SOUND_RANK[status])
+  }
+  if (loudest === SOUND_RANK.error) playError()
+  else if (loudest === SOUND_RANK.success) playSuccess()
+  else if (loudest === SOUND_RANK.info) playNotify()
+  else if (loudest === SOUND_RANK.loading) playLoading()
+}, { immediate: true })
 
 const labels = computed<ToastLabels>(() => {
   const given = props.labels

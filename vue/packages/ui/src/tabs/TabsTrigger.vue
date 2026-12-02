@@ -123,8 +123,11 @@ function select(event: MouseEvent) {
 .be-trigger { position: relative; z-index: 10; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; padding: .375rem .875rem; border: 0; border-radius: 9999px; background: transparent; color: var(--beui-muted-foreground); font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 500; white-space: nowrap; outline: none; cursor: pointer; }
 .be-trigger:hover { color: var(--beui-foreground); }
 .be-trigger:disabled { cursor: default; }
-.be-trigger.is-underline { z-index: auto; isolation: isolate; min-height: 44px; margin-bottom: -1px; padding: .25rem .75rem .625rem; border-radius: 0; outline: revert; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.be-trigger.is-underline { z-index: auto; isolation: isolate; min-height: 44px; margin-bottom: -1px; padding: .25rem .75rem .625rem; border-radius: .5rem; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
 .be-trigger.is-underline[aria-selected=true] { color: var(--beui-foreground); }
+/* Drawn inside the tab, so the scrolling tab list cannot clip it. The pill
+   shows selection, not focus, so keyboard focus gets its own mark. */
+.be-trigger:focus-visible { outline: 2px solid var(--beui-muted-foreground); outline-offset: -2px; }
 .be-trigger.be-plain[aria-selected=true] { color: var(--beui-primary-foreground); }
 .be-trigger :deep(.be-icon svg) { display: block; }
 .be-ink { position: absolute; inset: 0; display: inline-flex; align-items: center; justify-content: center; gap: inherit; padding: inherit; color: var(--beui-primary-foreground); pointer-events: none; }

@@ -164,9 +164,12 @@ function panelHeight(item: Item, open: boolean) {
 .be-accordion { width: 100%; }
 .be-accordion-card { overflow: hidden; background: var(--beui-card); color: var(--beui-foreground); }
 .be-accordion-disabled { opacity: .5; }
-.be-accordion-trigger { display: flex; box-sizing: border-box; width: 100%; min-height: 54px; align-items: center; gap: 1rem; padding: 0 1.25rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.be-accordion-trigger { display: flex; box-sizing: border-box; width: 100%; min-height: 54px; align-items: center; gap: 1rem; padding: 0 1.25rem; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; outline: none; cursor: pointer; }
 .be-accordion-trigger { transition: color .15s cubic-bezier(.4, 0, .2, 1), background-color .15s cubic-bezier(.4, 0, .2, 1), border-color .15s cubic-bezier(.4, 0, .2, 1); }
-.be-accordion-trigger:focus-visible { outline: none; background: color-mix(in srgb, var(--beui-muted) 25%, transparent); }
+/* An outline rather than a fill: the theme's muted colour is the card colour,
+   so a muted fill would not show on the card. Its radius is the card's 16px
+   less the 2px inset, so it stays concentric with the card corners. */
+.be-accordion-trigger:focus-visible { outline: 2px solid var(--beui-muted-foreground); outline-offset: -2px; }
 .be-accordion-trigger:disabled { pointer-events: none; }
 .be-accordion-icon { display: grid; height: 1.75rem; width: 1.75rem; flex: none; place-items: center; color: var(--beui-muted-foreground); }
 .be-accordion-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; line-height: 1.5rem; font-weight: 500; color: var(--beui-foreground); }

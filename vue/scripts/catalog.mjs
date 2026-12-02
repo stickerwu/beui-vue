@@ -11,9 +11,8 @@ import { copiedImport, copiedStyles } from './registry-imports.mjs'
 import { apiDocs } from './api-docs.mjs'
 import { npmUsage, publishedApi, publishedInstallSlugs, publishedVersion } from './published-api.mjs'
 
-// Temporarily read upstream beUI 2cafd3de directly. After the root sync, pin the
-// equivalent commit in this repository's history so CI checkouts can resolve it.
-const baseline = 'ece4c45c145a40ffaa1871cb049da0f00e450162'
+// The root sync commit in this repository's history, so CI checkouts can resolve it.
+const baseline = '2e9eb6cd9e69c0afcdba5ab27a0c4155bc6cb444'
 const root = new URL('../', import.meta.url)
 const repo = fileURLToPath(new URL('../', root))
 const ports = await readPorts()

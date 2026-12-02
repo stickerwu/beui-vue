@@ -1,5 +1,14 @@
 # beui-vue
 
+## 0.3.2
+
+Follows beUI upstream ac73ea1b.
+
+- Add QR Code: a rounded-dot canvas QR that builds itself in swarm, ripple, scan or smoke, plays the build backwards on hide, turns around mid-run, and fades in with reduced motion.
+- Context Meter: match the upstream pill and panel geometry, segment bar compositing, icons and two-line count, and return focus to the trigger after Escape.
+- Animated Toast Stack: clamp long titles to two lines and play a sound per status, including the result when a loading toast settles.
+- Tabs, Bouncy Accordion and Date Range Picker: show a visible keyboard focus mark.
+
 ## 0.3.1 - 2026-12-02
 
 - Add Context Meter for tracking token usage, inspecting the context breakdown, and requesting compaction.

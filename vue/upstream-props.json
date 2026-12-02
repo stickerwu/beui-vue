@@ -16352,6 +16352,83 @@
    ]
   }
  ],
+ "components/motion/qr-code.tsx": [
+  {
+   "displayName": "AnimatedQrCode",
+   "props": [
+    {
+     "name": "value",
+     "type": "string",
+     "required": true,
+     "defaultValue": null,
+     "description": "Text or URL the code encodes."
+    },
+    {
+     "name": "shown",
+     "type": "boolean",
+     "required": true,
+     "defaultValue": null,
+     "description": "Whether the code is drawn. Turning it on builds the code; turning it off plays the build backwards from wherever it is."
+    },
+    {
+     "name": "variant",
+     "type": "\"swarm\" | \"ripple\" | \"scan\" | \"smoke\"",
+     "required": false,
+     "defaultValue": "swarm",
+     "description": "How the code builds: every piece flies in on a curved path, pops in place behind a spreading ring, drops into place behind a bar sweeping down, or rises as smoke and condenses from the bottom row up. Default: \"swarm\""
+    },
+    {
+     "name": "size",
+     "type": "number",
+     "required": false,
+     "defaultValue": "296",
+     "description": "Side of the square canvas, in px, quiet zone included. Default: 296"
+    },
+    {
+     "name": "origin",
+     "type": "QrCodeOrigin",
+     "required": false,
+     "defaultValue": null,
+     "description": "Where swarm pieces fly from and where the ripple ring starts. Scan and smoke ignore it. Default: bottom centre for swarm, centre for ripple"
+    },
+    {
+     "name": "ink",
+     "type": "string",
+     "required": false,
+     "defaultValue": "#0a0a0a",
+     "description": "Dot colour, any CSS colour. Default: \"#0a0a0a\""
+    },
+    {
+     "name": "paper",
+     "type": "string",
+     "required": false,
+     "defaultValue": "#ffffff",
+     "description": "Background colour, any CSS colour. Keep it light so cameras can read the code. Default: \"#ffffff\""
+    },
+    {
+     "name": "onSettled",
+     "type": "((shown: boolean) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called when a build or teardown finishes, with the `shown` value it ended on."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ label: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Translated strings, merged over the English defaults."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the canvas."
+    }
+   ]
+  }
+ ],
  "components/motion/radio.tsx": [
   {
    "displayName": "RadioGroup",

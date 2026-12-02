@@ -132,6 +132,54 @@ test('toast island holds countdowns while focused and works from the keyboard', 
   await expect(island).toHaveCount(0, { timeout: 6000 })
 })
 
+test('toast titles clamp to two lines in the pill and the open card', async ({ page }) => {
+  await openDemo(page, 'animated-toast-stack')
+  const island = toastIsland(page)
+  await page.getByRole('button', { name: 'Title only', exact: true }).click()
+  const pillTitle = island.locator('.be-toast-pill-title .be-swap-clamp')
+  await expect(pillTitle).toHaveCount(1)
+  const title = 'shipping-destination-country-region-postal-code-'.repeat(6)
+  // Replace only the text: this checks the clamp and wrap rules on the block
+  // that holds it, which the demo's short titles cannot exercise.
+  const pill = await pillTitle.evaluate((element, text) => {
+    element.textContent = text
+    const style = getComputedStyle(element)
+    const box = element.getBoundingClientRect()
+    return {
+      clamp: style.webkitLineClamp,
+      wrap: style.overflowWrap,
+      lines: Math.round(box.height / Number.parseFloat(style.lineHeight)),
+      pillHeight: (element.closest('.be-toast-pill') as HTMLElement).getBoundingClientRect().height,
+    }
+  }, title)
+  expect(pill.clamp).toBe('2')
+  expect(pill.wrap).toBe('break-word')
+  expect(pill.lines).toBe(2)
+  expect(pill.pillHeight).toBeGreaterThan(40)
+
+  await island.hover()
+  const cardTitle = island.locator('.be-toast-title')
+  await expect(cardTitle).toBeVisible()
+  const card = await cardTitle.evaluate((element, text) => {
+    element.textContent = text
+    const style = getComputedStyle(element)
+    const box = element.getBoundingClientRect()
+    return {
+      clamp: style.webkitLineClamp,
+      whiteSpace: style.whiteSpace,
+      wrap: style.overflowWrap,
+      lines: Math.round(box.height / Number.parseFloat(style.lineHeight)),
+      headAlign: getComputedStyle(element.closest('.be-toast-head') as HTMLElement).alignItems,
+    }
+  }, title)
+  expect(card.clamp).toBe('2')
+  expect(card.whiteSpace).toBe('normal')
+  expect(card.wrap).toBe('break-word')
+  expect(card.lines).toBe(2)
+  // Chromium reports flex-start as flow-start in a row flex container.
+  expect(['flex-start', 'flow-start', 'start']).toContain(card.headAlign)
+})
+
 test('toast rows swipe away, with reduced motion too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openDemo(page, 'animated-toast-stack')

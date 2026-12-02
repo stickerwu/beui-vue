@@ -396,7 +396,7 @@
  "Placeholder shown while nothing is selected.": "未选择任何内容时显示的占位符。",
  "Plain-text content; use the `#content` slot for anything richer.": "纯文本内容；更丰富的内容请使用 `#content` 插槽。",
  "Plain-text value copied by the built-in copy action.": "内置复制操作所复制的纯文本值。",
- "Play a chime when new toast IDs arrive. Default: false.": "出现新的 Toast 时播放提示音。同一批新增消息只播放一次。默认关闭。",
+ "Play a sound for each status: rising mallet notes for success, falling wooden knocks for an error, a bell for info and neutral, and a soft pop when a loading toast appears. A loading toast that turns into success or an error plays that result. One sound per update, error first. Off by default; a `SoundProvider` can mute it app-wide. Default: false": "按状态播放声音：success 为上扬的木槌音，error 为下落的木质敲击声，info 和 neutral 为铃声，loading Toast 出现时播放轻柔的弹出音。loading Toast 变为 success 或 error 时播放对应的结果音。每次更新只播放一个声音，error 优先。默认关闭；`SoundProvider` 可在整个应用范围内将其静音。",
  "Play a chime when the count rises and a tap when the user clears it. Default: false.": "通知数量增加时播放提示音，用户清除通知时播放轻敲声。默认关闭。",
  "Play a confirmation after the clipboard accepts the text. Default: false.": "文本成功写入剪贴板后播放确认音。默认关闭。",
  "Play a drop on add, a tick on a quantity change and a delete sound on removal. Default: false.": "加入购物车、调整数量和移除商品时分别播放落下声、滴答声和删除声。默认关闭。",
@@ -2174,5 +2174,15 @@
  "The native click, before the send starts. Call `preventDefault()` to skip it.": "开始发送前触发的原生点击事件。调用 `preventDefault()` 可跳过发送。",
  "The native click, before the toggle. Call `preventDefault()` to keep the state.": "切换前触发的原生点击事件。调用 `preventDefault()` 可保留当前状态。",
  "The new muted state when the button is pressed.": "按下按钮后的新静音状态。",
- "Whether sound is muted, for controlled use. Use `v-model:muted`.": "受控模式下的静音状态。使用 `v-model:muted` 绑定。"
+ "Whether sound is muted, for controlled use. Use `v-model:muted`.": "受控模式下的静音状态。使用 `v-model:muted` 绑定。",
+ "Background colour, any CSS colour. Keep it light so cameras can read the code. Default: \"#ffffff\"": "背景颜色，可使用任意 CSS 颜色。保持浅色，便于摄像头识别。默认值：\"#ffffff\"。",
+ "Called when a build or teardown finishes, with the `shown` value it ended on.": "搭建或拆解结束时触发，参数为结束时的 `shown` 值。",
+ "Classes merged onto the canvas.": "合并到画布上的类名。",
+ "Dot colour, any CSS colour. Default: \"#0a0a0a\"": "圆点颜色，可使用任意 CSS 颜色。默认值：\"#0a0a0a\"。",
+ "How the code builds: every piece flies in on a curved path, pops in place behind a spreading ring, drops into place behind a bar sweeping down, or rises as smoke and condenses from the bottom row up. Default: \"swarm\"": "二维码的搭建方式：所有元素沿弧线飞入、在扩散圆环后原地弹出、在向下扫过的扫描条后落位，或从底部逐行升起的烟雾中凝聚成形。默认值：\"swarm\"。",
+ "Side of the square canvas, in px, quiet zone included. Default: 296": "正方形画布的边长，单位为像素，包含静区。默认值：296。",
+ "Text or URL the code encodes.": "二维码要编码的文本或链接。",
+ "Translated strings, merged over the English defaults.": "翻译后的文案，会覆盖英文默认值。",
+ "Where swarm pieces fly from and where the ripple ring starts. Scan and smoke ignore it. Default: bottom centre for swarm, centre for ripple": "swarm 元素飞出的位置，也是 ripple 圆环的起点；scan 和 smoke 会忽略它。默认值：swarm 为底部中心，ripple 为中心。",
+ "Whether the code is drawn. Turning it on builds the code; turning it off plays the build backwards from wherever it is.": "是否绘制二维码。开启时逐块搭建，关闭时从当前位置反向播放搭建过程。"
 }

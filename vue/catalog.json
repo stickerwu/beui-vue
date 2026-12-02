@@ -1,5 +1,5 @@
 {
-  "baseline": "ece4c45c145a40ffaa1871cb049da0f00e450162",
+  "baseline": "2e9eb6cd9e69c0afcdba5ab27a0c4155bc6cb444",
   "pending": [],
   "entries": [
     {
@@ -822,6 +822,15 @@
       "title": "Wave Reveal",
       "page": "https://beui.dev/components/motion/wave-reveal",
       "source": "components/motion/wave-reveal.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "qr-code",
+      "category": "motion",
+      "title": "QR Code",
+      "page": "https://beui.dev/components/motion/qr-code",
+      "source": "components/motion/qr-code.tsx",
       "credit": null,
       "examples": []
     },

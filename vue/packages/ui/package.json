@@ -1,6 +1,6 @@
 {
   "name": "beui-vue",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Animated Vue 3 components and UI blocks, the Vue port of beUI. motion-v, TypeScript, Nuxt SSR, shadcn-vue registry.",
   "keywords": [
     "vue",
@@ -55,7 +55,8 @@
     "@paper-design/shaders": "0.0.76",
     "@vueuse/core": "^14.0.0",
     "lenis": "1.3.23",
-    "motion-v": "2.13.0"
+    "motion-v": "2.13.0",
+    "uqr": "0.1.3"
   },
   "publishConfig": {
     "access": "public",

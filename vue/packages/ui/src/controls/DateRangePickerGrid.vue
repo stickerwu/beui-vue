@@ -169,7 +169,7 @@ function pickChoice(id: string) {
 .drp-range { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: color-mix(in srgb, var(--beui-primary) 10%, transparent); opacity: 0; pointer-events: none; }
 .drp-range-on { opacity: 1; }
 .drp-day { position: relative; display: flex; box-sizing: border-box; width: 100%; max-width: 2rem; height: 2rem; align-items: center; justify-content: center; margin: 0 auto; padding: 0; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; line-height: 1rem; font-variant-numeric: tabular-nums; cursor: pointer; outline: none; }
-.drp-day:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-ring); }
+.drp-day:focus-visible { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-muted-foreground); }
 .drp-day:disabled { opacity: 0.3; cursor: default; }
 .drp-day-endpoint { background: var(--beui-primary); color: var(--beui-primary-foreground); font-weight: 500; }
 .drp-day-hover:hover { background: var(--beui-muted); }

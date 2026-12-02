@@ -27,6 +27,8 @@ export { default as TabsList } from './tabs/TabsList.vue'
 export { default as TabsTrigger } from './tabs/TabsTrigger.vue'
 export { default as TabsContent } from './tabs/TabsContent.vue'
 export { default as BeforeAfterSlider } from './BeforeAfterSlider.vue'
+export { default as QrCode } from './QrCode.vue'
+export { qrCodeMessages, type QrCodeMessages, type QrCodeOrigin, type QrCodeVariant } from './QrCode.vue'
 export { default as AnimatedToastStack } from './AnimatedToastStack.vue'
 export * from './core/toasts'
 /** Hydration-safe prefers-reduced-motion (SSR renders full motion; the client follows after hydrating). */

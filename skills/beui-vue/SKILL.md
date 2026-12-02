@@ -1,6 +1,6 @@
 ---
 name: beui-vue
-description: Pick and install beui-vue (@beui-vue) animated Vue 3 components through the beui-vue MCP server or the shadcn-vue registry. Use when building motion UI in Vue or Nuxt, agent/chat interfaces, toasts, docks, bottom sheets, drawers, popovers, sliders, loaders, micro-interactions, wave transitions, voice notes, Web Audio interface sounds, 404 pages, or any component from beui.stickerwu.net. Maps user intent to exact @beui-vue install slugs instead of inventing custom widgets.
+description: Pick and install beui-vue (@beui-vue) animated Vue 3 components through the beui-vue MCP server or the shadcn-vue registry. Use when building motion UI in Vue or Nuxt, agent/chat interfaces, toasts, docks, bottom sheets, drawers, popovers, sliders, loaders, micro-interactions, wave transitions, voice notes, Web Audio interface sounds, animated QR codes, 404 pages, or any component from beui.stickerwu.net. Maps user intent to exact @beui-vue install slugs instead of inventing custom widgets.
 ---
 
 # beui-vue
@@ -64,6 +64,7 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Approval or HITL question | `approval-card` | custom form |
 | Inline citations | `citations` | plain numbered links |
 | Generated image canvas | `image-generation` | image card from scratch |
+| Animated QR code | `qr-code` | static QR image |
 | Liquid popover | `popover` | `popover-morph` |
 | Corner morph popover | `popover-morph` | `popover` |
 | Dropdown select | `select` | `select-morph`, `combobox` |

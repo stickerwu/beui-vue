@@ -85,6 +85,6 @@ function onKey(event: KeyboardEvent) {
 }
 @media (hover: hover) { .drp-choice:hover:not(:disabled, .drp-choice-selected) .drp-choice-pill { background: var(--beui-muted); } }
 .drp-choice-selected .drp-choice-pill { background: var(--beui-primary); color: var(--beui-primary-foreground); font-weight: 500; }
-.drp-choice:focus-visible .drp-choice-pill { box-shadow: 0 0 0 2px var(--beui-card), 0 0 0 4px var(--beui-ring); }
+.drp-choice:focus-visible .drp-choice-pill { box-shadow: 0 0 0 2px var(--beui-background), 0 0 0 4px var(--beui-muted-foreground); }
 .drp-choice:disabled { opacity: 0.25; cursor: default; }
 </style>

@@ -583,6 +583,10 @@
   "title": "Vue Wave Transition: Reveal the Next Screen",
   "description": "Free Vue screen transition: a colourful wave leaves the pressed button, bends the card and reveals the next screen. Reduced motion, motion-v, shadcn-vue install."
  },
+ "qr-code": {
+  "title": "Animated QR Code Component for Vue",
+  "description": "Free Vue QR code with rounded dots that builds itself on canvas: pieces swarm, ripple, scan or smoke into place. Reduced motion, shadcn-vue install."
+ },
  "voice-note": {
   "title": "Vue Voice Note Recorder for Chat and AI Apps",
   "description": "Free Vue voice note: a mic button opens into a recording bar with timer, live waveform, discard and send. You own the recording. motion-v, shadcn-vue install."

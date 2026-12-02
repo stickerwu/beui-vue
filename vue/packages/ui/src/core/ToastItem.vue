@@ -78,7 +78,10 @@ const descriptionId = computed(() => `${status.value}-${textKey(props.toast.desc
 
     <template v-if="compact">
       <span class="be-toast-pill-title" :class="ctx.classNames?.title">
-        <ToastSwap :id="titleId" :reduce="ctx.reduce"><ToastContent :value="toast.title" /></ToastSwap>
+        <!-- The clamp sits on the block that holds the text: set on the outer
+             span, it would clip the block child with no ellipsis. Two lines,
+             like the description; break-words keeps a long key inside. -->
+        <ToastSwap :id="titleId" :reduce="ctx.reduce" clamp><ToastContent :value="toast.title" /></ToastSwap>
       </span>
       <span v-if="others > 0" class="be-toast-count">
         <span aria-hidden="true">+{{ others }}</span>
@@ -130,7 +133,7 @@ const descriptionId = computed(() => `${status.value}-${textKey(props.toast.desc
 </template>
 
 <style scoped>
-.be-toast-pill { display: flex; height: 2.5rem; align-items: center; gap: .5rem; padding: 0 .75rem 0 .375rem; box-sizing: border-box; }
+.be-toast-pill { display: flex; min-height: 2.5rem; align-items: center; gap: .5rem; padding: .375rem .75rem .375rem .375rem; box-sizing: border-box; }
 .be-toast-card { display: flex; align-items: center; gap: .75rem; padding: .75rem; }
 .be-toast-card[data-detail] { align-items: flex-start; }
 
@@ -153,7 +156,7 @@ const descriptionId = computed(() => `${status.value}-${textKey(props.toast.desc
 .be-glyph { width: .875rem; height: .875rem; }
 
 .be-toast-pill-title {
-  position: relative; max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: relative; min-width: 0; max-width: 15rem;
   font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground);
 }
 .be-toast-count {
@@ -164,9 +167,10 @@ const descriptionId = computed(() => `${status.value}-${textKey(props.toast.desc
 .be-toast-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
 
 .be-toast-content { position: relative; flex: 1 1 0%; min-width: 0; }
-.be-toast-head { position: relative; display: flex; min-width: 0; align-items: center; gap: .375rem; }
+.be-toast-head { position: relative; display: flex; min-width: 0; align-items: flex-start; gap: .375rem; }
 .be-toast-title {
-  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: -webkit-box; overflow: hidden; overflow-wrap: break-word;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   font-size: .875rem; line-height: 1.25rem; font-weight: 500; color: var(--beui-foreground);
 }
 .be-toast-description-line { position: relative; }

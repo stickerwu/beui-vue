@@ -230,56 +230,11 @@
 .home-section.home-wall { padding-top: 72px; }
 #home-wall-title { scroll-margin-top: 80px; }
 
-/* Upstream LiveWall: the pill Tabs, one rounded track holding segmented buttons. */
-.home-wall-filter-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.home-wall-filters {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0;
-  border-radius: 999px;
-  padding: 4px;
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-}
-
-.home-wall-filters button {
-  min-height: 32px;
-  flex: none;
-  border: 0;
-  border-radius: 999px;
-  padding: 4px 16px;
-  background: transparent;
-  color: var(--muted-foreground);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color 150ms, color 150ms;
-}
-
-.home-wall-filters button:hover { color: var(--foreground); }
-.home-wall-filters button[aria-pressed="true"] {
-  background: var(--foreground);
-  color: var(--background);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
-}
-.home-wall-filters button:focus-visible { outline-offset: 1px; }
-.home-wall-grid { margin-top: 20px; }
-
-.home-two-tone {
-  max-width: 512px;
-  margin: 0;
-}
-
-.home-title-muted { color: var(--muted-foreground); }
+/* Upstream LiveWall: the library's pill Tabs, with its sliding indicator. */
 .home-wall-heading { align-items: flex-end; }
 .home-wall-heading .home-button { align-self: auto; }
 
-.home-wall-filters button:focus-visible, .home-wall-tile a:focus-visible, .home-agents a:focus-visible {
+.home-agents a:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 3px;
 }
@@ -290,79 +245,107 @@
   gap: 10px;
 }
 
-/* Upstream LiveWall: three equal columns (two from 640px, one below), 7.5rem rows packed
-   densely, every tile two or three rows tall - so no width leaves a hole. */
+/* Upstream LiveWall: one column below 640px, two from 640px, three from 1024px;
+   7.5rem rows packed densely, every tile two or three rows tall. */
 .home-wall-grid {
   display: grid;
-  grid-auto-flow: row dense;
+  grid-auto-flow: dense;
   grid-auto-rows: 7.5rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  margin-top: 20px;
 }
 
+/* Upstream's motion.div wrapper is the grid item; the article fills its row span. */
+.home-wall-item { min-width: 0; }
+/* An exiting tile stays briefly for its fade; it must not intercept the tile beneath. */
+.home-wall-item[data-motion-pop-id] { pointer-events: none; }
+.home-wall-rows-2 { grid-row: span 2; }
+.home-wall-rows-3 { grid-row: span 3; }
+
+/* Upstream LiveTile: a borderless card surface; the name is an overlay pill, not a caption. */
 .home-wall-tile {
   position: relative;
   display: flex;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  border: 1px solid var(--border);
+  overflow: hidden;
   border-radius: 16px;
   background: var(--card);
 }
 
-.home-wall-rows-2 { grid-row: span 2; }
-.home-wall-rows-3 { grid-row: span 3; }
-.home-wall-rows-4 { grid-row: span 4; }
 .home-wall-new { position: absolute; z-index: 1; top: 12px; left: 12px; pointer-events: none; }
 
-.home-wall-stage {
-  display: grid;
+/* Upstream PreviewFit with LiveTile's overrides: no margin or surface of its own, p-4. */
+.home-wall-fit {
+  position: relative;
+  display: flex;
+  flex: 1;
   min-width: 0;
   min-height: 0;
-  flex: 1;
-  place-items: center;
-  padding: 12px;
-}
-.home-wall-live {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  place-items: center;
-}
-
-.home-wall-live > * { min-width: 0; max-width: 100%; }
-/* The folder's rotated layers and the shelf's positioned book spines can paint beyond their
-   layout box. Contain those visuals without clipping portaled controls in the other demos. */
-.home-wall-tile:is([data-preview="card-folder"], [data-preview="bookshelf"]) .home-wall-live { overflow: clip; }
-.home-wall-tile[data-preview="card-folder"] .be-card-folder { width: min(100%, 24rem); }
-.home-wall-tile[data-preview="bloom-menu"] .bloom-demo { min-height: 190px; padding-top: 36px; }
-.home-wall-tile[data-preview="bloom-menu"] .home-wall-stage { padding-inline: 10px; }
-.home-wall-tile[data-preview="color-picker"] .preview { min-height: 200px; }
-.home-wall-tile[data-preview="project-folder"] .folder-stage { min-height: 190px; padding-inline: 4px; }
-.home-wall-live > .be-wave, .home-sound-sample { width: min(100%, 232px); }
-.home-sound-sample { display: flex; align-items: center; gap: 12px; }
-.home-sound-wave { min-width: 0; flex: 1; }
-
-.home-wall-tile h3 {
-  margin: 0;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.home-wall-tile h3 a {
-  display: flex;
-  min-height: 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-radius: 0 0 15px 15px;
-  padding: 8px 13px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+  contain: paint;
 }
 
-.home-wall-tile h3 a svg { color: var(--muted-foreground); }
-.home-wall-tile h3 a:hover { background: var(--background); }
+/* The fixed-width stage is scaled to fit; hidden until its first measurement. */
+.home-wall-stage {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  visibility: hidden;
+}
+.home-wall-stage.is-measured {
+  visibility: visible;
+  transition: transform 300ms var(--ease-out, ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-wall-stage.is-measured { transition: none; }
+}
+
+/* Upstream's name link: rises in on tile hover or its own focus. Touch screens and
+   reduced motion keep it visible because there is no hover to reveal it. */
+.home-wall-link {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 10;
+  display: inline-flex;
+  max-width: calc(100% - 1.5rem);
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: color-mix(in oklab, var(--background) 90%, transparent);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  opacity: 0;
+  outline: none;
+  transform: translateY(4px);
+  backdrop-filter: blur(8px);
+  transition: opacity 200ms var(--ease-out, ease-out), transform 200ms var(--ease-out, ease-out);
+}
+.home-wall-link > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-wall-tile:hover .home-wall-link,
+.home-wall-link:focus-visible { opacity: 1; transform: translateY(0); }
+.home-wall-link:focus-visible { box-shadow: 0 0 0 2px var(--ring, var(--foreground)); }
+@media (hover: none) {
+  .home-wall-link { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-wall-link { opacity: 1; transform: none; transition: none; }
+}
+
+.home-sound-sample { display: flex; width: min(100%, 232px); align-items: center; gap: 12px; }
+.home-sound-wave { min-width: 0; flex: 1; }
 
 .home-agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .home-agents .home-section-heading p, .home-agent-card p {
@@ -407,12 +390,12 @@
 .home-agent-command code { min-width: 0; overflow-wrap: anywhere; }
 .home-agent-command button { flex: none; }
 
-@media (max-width: 1023px) {
+@media (min-width: 640px) {
   .home-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 639px) {
-  .home-wall-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .home-wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 539px) {
