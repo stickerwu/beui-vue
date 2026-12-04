@@ -54,7 +54,7 @@ export function createServer(env: Env) {
   server.registerTool('list_components', {
     description: `List beui-vue install items, including Vue 3 components and Web Audio sounds. Optionally filter by category: ${categoryList}.`,
     inputSchema: { category: z.string().optional().describe(`Category to filter by: ${categoryList}. Omit to list all install items.`) },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ category }) => {
     try {
       const { items } = await getIndex(env)
@@ -67,7 +67,7 @@ export function createServer(env: Env) {
   server.registerTool('search_components', {
     description: 'Search beui-vue components and sounds by install slug, name, description, category or related keywords. Best matches first.',
     inputSchema: { query: z.string().min(1).max(100).describe("Search term, e.g. 'bottom sheet', 'like button', 'tap sound', 'voice note' or 'wave reveal'.") },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ query }) => {
     try {
       const { items } = await getIndex(env)
@@ -81,7 +81,7 @@ export function createServer(env: Env) {
   server.registerTool('get_component', {
     description: 'Get a beui-vue component or sound by install slug. Returns its description, npm dependencies, every source file (path, target and contents), usage with import syntax and examples where available, and the install command.',
     inputSchema: { slug: z.string().describe(`Install slug from list_components or search_components, e.g. button-base, ${starterSlugList}.`) },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ slug }) => {
     try {
       const item = await getItem(env, slug)
@@ -108,7 +108,7 @@ export function createServer(env: Env) {
       slug: z.string().describe(`Install slug from list_components or search_components, e.g. command-palette, ${starterSlugList}.`),
       packageManager: z.enum(['bun', 'npm', 'pnpm', 'yarn']).default('npm').describe('Package manager. Defaults to npm.'),
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ slug, packageManager }) => {
     if (!validSlug(slug)) return error('A slug is lowercase letters, digits and dashes, e.g. "button-base".')
     return json({

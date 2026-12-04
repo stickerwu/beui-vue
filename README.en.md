@@ -16,6 +16,7 @@ Copy-paste components built with Vue 3 and motion-v. 235 installable items, Type
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![npm](https://img.shields.io/npm/v/beui-vue?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/beui-vue)
 [![shadcn-vue registry](https://img.shields.io/badge/shadcn--vue-registry-0a0a0a?style=flat-square)](https://beui.stickerwu.net/en/install#shadcn-vue)
+[![M8ven Verified](https://m8ven.ai/badge/mcp/stickerwu-beui-vue-p2wqq8?variant=verified&v=bad724e0c8280858da143b09f6af5164)](https://m8ven.ai/mcp/stickerwu-beui-vue-p2wqq8?s=readme)
 
 [Docs](https://beui.stickerwu.net/en/) · [All components](https://beui.stickerwu.net/en/catalog) · [Installation](https://beui.stickerwu.net/en/install) · [GitHub](https://github.com/stickerwu/beui-vue) · [Gitee](https://gitee.com/stickerwu/beui-vue)
 
