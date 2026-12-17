@@ -87,7 +87,7 @@ const animate = computed(() => (pop.value ? { opacity: 1, transform: 'translateY
 .be-message-header[data-align=end], .be-message-footer[data-align=end] { justify-content: flex-end; }
 .be-message-marker {
   display: flex; align-items: center; gap: .375rem; width: fit-content; max-width: 88%;
-  margin-inline: auto; padding: .25rem .625rem; border-radius: 999px;
+  margin-inline: auto; padding: .25rem .625rem; border-radius: 12px; /* half a one-line marker: a short one reads as a pill, a wrapped one keeps rounded corners */
   background: color-mix(in srgb, var(--beui-muted) 70%, transparent);
   color: var(--beui-muted-foreground); font-size: .75rem; text-align: center;
 }

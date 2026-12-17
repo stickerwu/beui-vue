@@ -11,7 +11,7 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-12-01",
+    "date": "2026-12-17",
     "title": "beUI v2",
     "items": [
       {
@@ -31,13 +31,18 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Micro interactions: 22 small animated controls, from like, bookmark, follow and upvote buttons to copy, send, star rating, reactions, status icons, confetti and click bursts.",
+        "text": "Micro interactions: 28 small animated controls, from like, bookmark, follow, clap and upvote buttons to copy, send, star rating, reactions, status icons, confetti, click bursts, a password reveal, task check-off, a resend code timer, a pin button and back to top.",
         "href": "/micro-interactions"
       },
       {
         "type": "new",
-        "text": "Voice Note, Context Meter, Wave Reveal and an animated QR Code, plus slash commands in Prompt Input.",
+        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck and a Liquid Action Menu, plus slash commands in Prompt Input.",
         "component": "voice-note"
+      },
+      {
+        "type": "new",
+        "text": "React Native: Bottom Sheet, Wheel Picker with a date picker, and 11 micro interactions built for haptics: like, bookmark, star rating, copy, follow, confetti, upvote, notification bell, lock, mute and add to cart.",
+        "href": "/react-native"
       },
       {
         "type": "new",
@@ -46,11 +51,11 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "improved",
-        "text": "Polished UI and motion across the library: instant from the keyboard, subtler presses, cleaner menus, selects, tooltips and dialogs, a steadier command palette with key hints, recent searches and more precise results, swipeable drawers, toasts redesigned as one morphing island with a sound for each status, a clearer prompt input and chat bubbles, a jump to latest button in chats, and 16px corners on every floating panel with rows to match."
+        "text": "Polished UI and motion across the library: instant from the keyboard, subtler presses, cleaner menus, selects, tooltips and dialogs, a steadier command palette with key hints, recent searches and more precise results, swipeable drawers, small pill toasts that stack and fan out on hover, with a Sonner-style toast() API, promise toasts and a sound for each status, a clearer prompt input and chat bubbles, a jump to latest button in chats, and 16px corners on every floating panel with rows to match."
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens. Chart tooltips and message markers that wrap to several lines get rounded corners instead of pill ends, and a Number Ticker suffix such as \" people\" keeps its space. Tooltip, Mines, Plinko and Sankey Chart no longer throw in Vite apps, Marquee stops scrolling under reduced motion and lets you scroll it yourself, Tabs installs without lucide-react, Prediction Market Card sends \"no\" from its No buttons, and the token picker in Swap lists trending tokens first. In Animated Sidebar, the selected highlight follows custom item corners, including radii set with rounded-2xl. In the default Select, returning focus to the trigger after a pointer pick preserves the scroll position set by your app."
       }
     ]
   },

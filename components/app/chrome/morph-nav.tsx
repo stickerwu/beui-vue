@@ -3,18 +3,18 @@
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
+import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { EASE_OUT } from "@/lib/ease";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
-import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { Link } from "@/lib/navigation";
 import { PresenceGate } from "@/lib/presence-gate";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,17 @@ export type MorphNavEntry =
       items: MorphNavItem[];
       active: boolean;
     }
-  | { kind: "link"; id: string; label: string; href: string; active: boolean };
+  | {
+      kind: "link";
+      id: string;
+      label: string;
+      href: string;
+      active: boolean;
+      /** Shown after the label, such as a New badge. */
+      badge?: ReactNode;
+      /** Another site: a plain link that opens in a new tab. */
+      external?: boolean;
+    };
 
 const TRIGGER =
   "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -166,6 +176,21 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
       }}
     >
       {entries.map((entry) => {
+        if (entry.kind === "link" && entry.external) {
+          return (
+            <a
+              key={entry.id}
+              href={entry.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              onPointerEnter={scheduleClose}
+              className={cn(TRIGGER, "text-muted-foreground hover:text-foreground")}
+            >
+              {entry.label}
+              {entry.badge}
+            </a>
+          );
+        }
         if (entry.kind === "link") {
           return (
             <Link
@@ -178,6 +203,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
               )}
             >
               {entry.label}
+              {entry.badge}
             </Link>
           );
         }

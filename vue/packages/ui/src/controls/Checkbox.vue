@@ -78,6 +78,7 @@ function toggle(event: MouseEvent) {
         <motion.svg
           v-if="showMark"
           :key="markKey"
+          class="be-checkbox-mark"
           width="12"
           height="12"
           viewBox="0 0 24 24"
@@ -115,12 +116,14 @@ function toggle(event: MouseEvent) {
 .be-checkbox[data-description] { align-items: flex-start; }
 .be-checkbox[data-disabled] { cursor: not-allowed; }
 .be-checkbox-box {
-  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+  position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
   box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 0.375rem;
   border: 2px solid color-mix(in srgb, var(--beui-muted-foreground) 50%, transparent);
   background: var(--beui-background); color: inherit; outline: none; cursor: inherit;
   transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* Stacked, so the outgoing and incoming marks overlap instead of sitting side by side. */
+.be-checkbox-mark { position: absolute; inset: 0; margin: auto; }
 @media (hover: hover) {
   .be-checkbox-box:hover:not([data-state='checked'], [data-state='indeterminate']) { border-color: var(--beui-muted-foreground); }
 }

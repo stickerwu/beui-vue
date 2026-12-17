@@ -87,8 +87,15 @@ export function structuredData(path: string, url: string, lang: 'zh' | 'en', pag
   if (path === '') {
     return [
       { '@context': 'https://schema.org', '@type': 'WebSite', '@id': websiteId, url: site, name: 'beui-vue', inLanguage: ['zh-CN', 'en'], description: page.description, publisher: maintainer },
-      { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'beui-vue', description: page.description, url, image: socialImage, ...library, isBasedOn: 'https://github.com/starc007/ui-components', maintainer, isPartOf: { '@id': websiteId } },
+      { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'beui-vue', description: page.description, url, image: socialImage, ...library, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url }, isBasedOn: 'https://github.com/starc007/ui-components', maintainer, isPartOf: { '@id': websiteId } },
     ]
+  }
+
+  if (path === 'about') {
+    return [crumbs([[page.title, path]]), {
+      '@context': 'https://schema.org', '@type': 'AboutPage', name: page.title,
+      description: page.description, inLanguage, url, isPartOf: { '@id': websiteId },
+    }]
   }
 
   const found = catalogEntry(`/${path}`)

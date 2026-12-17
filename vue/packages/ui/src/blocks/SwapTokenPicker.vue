@@ -30,12 +30,16 @@ const popular = computed(() => props.tokens.filter(token => token.popular).slice
 const chainById = computed(() => new Map(props.chains.map(chain => [chain.id, chain])))
 const filtered = computed(() => {
   const needle = query.value.trim().toLowerCase()
-  return props.tokens.filter(token => {
+  const list = props.tokens.filter(token => {
     if (chainFilter.value !== 'all' && token.chainId !== chainFilter.value) return false
     if (!needle) return true
     const chain = chainById.value.get(token.chainId)
     return [token.symbol, token.name, chain?.name, token.address].some(haystack => haystack?.toLowerCase().includes(needle))
   })
+  // The unfiltered list is headed "Trending": lead with those tokens, the rest after in their given order (sort is stable).
+  return !needle && chainFilter.value === 'all'
+    ? list.sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)))
+    : list
 })
 const heading = computed(() => (query.value ? props.text.results : chainFilter.value === 'all' ? props.text.trending : props.text.tokens))
 

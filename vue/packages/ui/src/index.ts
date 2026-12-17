@@ -30,7 +30,15 @@ export { default as BeforeAfterSlider } from './BeforeAfterSlider.vue'
 export { default as QrCode } from './QrCode.vue'
 export { qrCodeMessages, type QrCodeMessages, type QrCodeOrigin, type QrCodeVariant } from './QrCode.vue'
 export { default as AnimatedToastStack } from './AnimatedToastStack.vue'
-export * from './core/toasts'
+export { default as Toaster } from './Toaster.vue'
+export { toast } from './core/toast-store'
+export { animatedToastStackMessages, holdToast, toastFocusChanged, useAnimatedToastStack } from './core/toasts'
+export type {
+  AnimatedToast, AnimatedToastAction, AnimatedToastStackMessages, ToastCallOptions, ToastClassNames,
+  ToastContent, ToastInput, ToastOffset, ToastOptions, ToastPosition, ToastPromiseOptions, ToastStatus,
+  ToastSwipeDirection, UseAnimatedToastStackOptions,
+} from './core/toasts'
+export type { AnimatedToastStackProps } from './core/toast-props'
 /** Hydration-safe prefers-reduced-motion (SSR renders full motion; the client follows after hydrating). */
 export { useReducedMotion } from './core/reduced-motion'
 /** Motion tokens shared by every component (mirrors upstream lib/ease.ts). */

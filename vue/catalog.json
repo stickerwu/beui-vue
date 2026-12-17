@@ -1,5 +1,5 @@
 {
-  "baseline": "2e9eb6cd9e69c0afcdba5ab27a0c4155bc6cb444",
+  "baseline": "bffc0da755c457d11f620295d39765831bacd8b6",
   "pending": [],
   "entries": [
     {
@@ -1636,6 +1636,60 @@
       "examples": []
     },
     {
+      "slug": "clap-button",
+      "category": "micro-interactions",
+      "title": "Clap Button",
+      "page": "https://beui.dev/micro-interactions/clap-button",
+      "source": "components/motion/clap-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "password-reveal",
+      "category": "micro-interactions",
+      "title": "Password Reveal",
+      "page": "https://beui.dev/micro-interactions/password-reveal",
+      "source": "components/motion/password-reveal.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "task-check",
+      "category": "micro-interactions",
+      "title": "Task Check",
+      "page": "https://beui.dev/micro-interactions/task-check",
+      "source": "components/motion/task-check.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "resend-button",
+      "category": "micro-interactions",
+      "title": "Resend Button",
+      "page": "https://beui.dev/micro-interactions/resend-button",
+      "source": "components/motion/resend-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "pin-button",
+      "category": "micro-interactions",
+      "title": "Pin Button",
+      "page": "https://beui.dev/micro-interactions/pin-button",
+      "source": "components/motion/pin-button.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "back-to-top",
+      "category": "micro-interactions",
+      "title": "Back To Top",
+      "page": "https://beui.dev/micro-interactions/back-to-top",
+      "source": "components/motion/back-to-top.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
       "slug": "sound-kit",
       "category": "sounds",
       "title": "Sound Kit",
@@ -2489,6 +2543,15 @@
       "examples": []
     },
     {
+      "slug": "flight-seat-map",
+      "category": "blocks",
+      "title": "Flight Seat Map",
+      "page": "https://beui.dev/components/blocks/flight-seat-map",
+      "source": "components/motion/flight-seat-map.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
       "slug": "swap",
       "category": "blocks",
       "title": "Multi-chain Swap",
@@ -2582,6 +2645,15 @@
       "title": "Morphing Tabs",
       "page": "https://beui.dev/components/blocks/morphing-tabs",
       "source": "components/motion/morphing-tabs.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "swipe-deck",
+      "category": "blocks",
+      "title": "Swipe Deck",
+      "page": "https://beui.dev/components/blocks/swipe-deck",
+      "source": "components/motion/swipe-deck.tsx",
       "credit": null,
       "examples": []
     },
@@ -2704,6 +2776,15 @@
       "title": "Bloom Menu",
       "page": "https://beui.dev/components/blocks/bloom-menu",
       "source": "components/motion/bloom-menu.tsx",
+      "credit": null,
+      "examples": []
+    },
+    {
+      "slug": "liquid-action-menu",
+      "category": "blocks",
+      "title": "Liquid Action Menu",
+      "page": "https://beui.dev/components/blocks/liquid-action-menu",
+      "source": "components/motion/liquid-action-menu.tsx",
       "credit": null,
       "examples": []
     },

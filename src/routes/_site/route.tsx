@@ -6,11 +6,12 @@ import { IntlProvider } from "use-intl";
 import { GoogleAnalytics } from "@/components/app/analytics/google-analytics";
 import { JsonLd } from "@/components/app/analytics/json-ld";
 import { KeyboardShortcuts } from "@/components/app/chrome/keyboard-shortcuts";
-import { NativeStrip } from "@/components/app/chrome/native-strip";
+import { IconsLaunchPopup } from "@/components/app/chrome/icons-launch-popup";
+import { ProPopup } from "@/components/app/chrome/pro-popup";
+import { SaleStrip } from "@/components/app/chrome/sale-strip";
 import { SiteFrame } from "@/components/app/chrome/site-frame";
 import { SiteHeader } from "@/components/app/chrome/site-header";
 import { SiteSoundProvider } from "@/components/app/chrome/site-sound";
-import { ProPopup } from "@/components/app/chrome/pro-popup";
 import { ThemeProvider } from "@/components/app/chrome/theme-provider";
 import { WebMcpTools } from "@/components/app/chrome/webmcp-tools";
 import { LOCALE, type SiteMessages } from "@/i18n/messages";
@@ -108,12 +109,13 @@ function SiteLayout({ children }: { children: ReactNode }) {
             <JsonLd data={siteJsonLd()} />
             <KeyboardShortcuts />
             <WebMcpTools />
-            <NativeStrip />
+            <SaleStrip />
             <SiteHeader />
             <main>
               <SiteFrame>{children}</SiteFrame>
             </main>
             <ProPopup />
+            <IconsLaunchPopup />
             <GoogleAnalytics measurementId={googleAnalyticsId} />
           </SiteSoundProvider>
         </ThemeProvider>

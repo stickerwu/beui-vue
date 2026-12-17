@@ -48,6 +48,10 @@ export const bloomMenuMessages = {
   link: 'Link',
 }
 
+export const liquidActionMenuMessages = {
+  trigger: 'Actions',
+}
+
 export const notificationStackMessages = {
   collapsedLabel: 'Notifications',
   expandedLabel: 'View all',
@@ -123,6 +127,7 @@ export type ExpandableTabsMessages = typeof expandableTabsMessages
 export type MorphingSearchChipsMessages = typeof morphingSearchChipsMessages
 export type SwipeableListMessages = typeof swipeableListMessages
 export type BloomMenuMessages = typeof bloomMenuMessages
+export type LiquidActionMenuMessages = typeof liquidActionMenuMessages
 export type InfiniteMasonryMessages = typeof infiniteMasonryMessages
 export type NotificationStackMessages = typeof notificationStackMessages
 export type CardDealerMessages = typeof cardDealerMessages

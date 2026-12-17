@@ -38,7 +38,10 @@ const navItems = computed(() => ['motion', 'blocks', 'agents', 'charts', 'micro-
 }))
 const componentLinks = computed(() => navItems.value.filter(item => ['motion', 'blocks', 'agents', 'casino'].includes(item.slug)))
 const galleryLinks = computed(() => navItems.value.filter(item => !componentLinks.value.includes(item)))
-const resourceLinks = computed(() => siteResources.map(item => ({ ...item, label: t(item.path === '/docs/ai-agents' ? 'Agent guide' : item.label) })))
+const resourceLinks = computed(() => [
+  ...siteResources.map(item => ({ ...item, label: t(item.path === '/docs/ai-agents' ? 'Agent guide' : item.label) })),
+  { label: 'beUI Icons ↗', path: 'https://icons.beui.dev/' },
+])
 const routeSuffix = shallowRef('')
 const localeOptions = computed(() => {
   const path = normalizedPath.value

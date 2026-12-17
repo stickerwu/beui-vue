@@ -29,7 +29,7 @@ npx shadcn-vue@latest add @beui-vue/button-base
 
 ## 迁移目录与验收
 
-`catalog.json` 记录基准提交（仓库根目录同步上游 beUI 的那次提交）的安装条目：`entries` 是已有 Vue 实现的条目及其源文件、上游文档、变体和贡献者，`pending` 列出基准里还没有 Vue 实现的安装名。文档、registry、sitemap 和测试只覆盖 `entries`。`pnpm catalog` 从 Git 基准对象重新计算并对照快照。升级基准时改 `scripts/catalog.mjs` 和 `scripts/sync-chart-models.mjs` 里的提交号，再运行 `node scripts/catalog.mjs --snapshot`、`node scripts/sync-chart-models.mjs` 和 `bun vue/scripts/upstream-props.ts`（在仓库根目录）。浅克隆环境需先获取上游提交历史。`ports*.json` 登记 Vue 导出、API 和逐变体验收。目录页展示每项已通过还原验收的比例。
+`catalog.json` 记录上游 beUI 基准提交的安装条目：`entries` 是已有 Vue 实现的条目及其源文件、上游文档、变体和贡献者，`pending` 列出基准里还没有 Vue 实现的安装名。文档、registry、sitemap 和测试只覆盖 `entries`。`pnpm catalog` 从 Git 基准对象重新计算并对照快照。升级基准时，同步根目录参考源码，并用 `git rev-parse upstream/main upstream/main:lib upstream/main:components` 的结果更新 `scripts/upstream.mjs` 中的提交和两个目录树 ID，再运行 `node scripts/catalog.mjs --snapshot`、`node scripts/sync-chart-models.mjs` 和 `bun vue/scripts/upstream-props.ts`（在仓库根目录）。文档构建还需要获取本仓库中已发布 npm 版本的提交历史。`ports*.json` 登记 Vue 导出、API 和逐变体验收。目录页展示每项已通过还原验收的比例。
 
 ```sh
 pnpm exec playwright install chromium firefox webkit

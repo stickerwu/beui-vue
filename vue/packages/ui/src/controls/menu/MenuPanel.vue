@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { motion, usePresence } from 'motion-v'
-import { computed, inject, onMounted, provide, shallowRef, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, shallowRef, useId, watch } from 'vue'
 import { setLayerInert } from '../../core/layer-inert'
 import { easeOut } from '../../core/motion'
 import {
@@ -100,10 +100,38 @@ function focusIn() {
   if (!placement.value || !present.value || !panel || props.focus === 'none') return
   if (props.focus === 'panel') { panel.focus({ preventScroll: true }); return }
   const items = enabledItems(panel)
-  ;(props.focus === 'last' ? items[items.length - 1] : items[0])?.focus({ preventScroll: true })
+  const item = props.focus === 'last' ? items[items.length - 1] : items[0]
+  item?.focus({ preventScroll: true })
+  // preventScroll keeps the page still while the panel animates in; scroll only the panel so a last row below its fold is in view.
+  item?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 watch([() => placement.value !== null, present, () => props.focus], focusIn, { flush: 'post' })
 onMounted(focusIn)
+
+// A row that keeps the menu open can unmount while focused (a "load more" row swapped for a spinner).
+// Focus then drops to the body, where the panel's keys can't hear it, so pull it back into the panel.
+let lastFocused: HTMLElement | null = null
+watch([() => placement.value !== null, present, panelEl], ([placed, isPresent, panel], _previous, onCleanup) => {
+  if (!placed || !isPresent || !panel) return
+  const observer = new MutationObserver(() => {
+    const last = lastFocused
+    const active = document.activeElement
+    if (!last || last.isConnected || (active && active !== document.body)) return
+    lastFocused = null
+    panel.focus({ preventScroll: true })
+  })
+  observer.observe(panel, { childList: true, subtree: true })
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post', immediate: true })
+onBeforeUnmount(() => { lastFocused = null })
+
+function onFocusin(event: FocusEvent) {
+  const target = event.target as HTMLElement
+  const panel = panelEl.value
+  // Only this panel's own rows: a submenu's panel tracks its own.
+  if (panel && target.closest('[data-menu-panel]') === panel) lastFocused = target
+  if (target === event.currentTarget) activeId.value = null
+}
 
 function onKeydown(event: KeyboardEvent) {
   // Each panel answers only for its own rows.
@@ -175,7 +203,7 @@ function onPointerleave(event: PointerEvent) {
     v-bind="$attrs" :ref="setPanel" :id="id" role="menu" :aria-labelledby="labelledBy" aria-orientation="vertical" tabindex="-1"
     data-menu-panel="" :data-menu-root="root.menuId" :data-level="levelId" :data-side="placement?.side ?? side" :data-sub="parent ? '' : undefined"
     class="be-menu-panel" :custom="instant" :variants="variants" initial="hidden" animate="shown" exit="gone" :style="style"
-    @keydown="onKeydown" @focus="(event: FocusEvent) => { if (event.target === event.currentTarget) activeId = null }"
+    @keydown="onKeydown" @focusin="onFocusin"
     @pointermove="onPointermove" @pointerenter="emit('pointerEnter')" @pointerleave="onPointerleave"
   >
     <slot />

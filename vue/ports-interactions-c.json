@@ -4,5 +4,11 @@
   "mute-toggle": {"name":"MuteToggle","api":"`v-model:muted` 受控，`default-muted` 设置非受控的初始值，按下时触发 `@muted-change`。按钮属性和事件原样透传，在 `@click` 中调用 `preventDefault()` 可阻止切换，`labels` 覆盖文案。"},
   "status-icon": {"name":"StatusIcon","api":"`status` 取 `idle`、`syncing`、`success`、`warning` 或 `error`，图标在状态之间形变；`size` 单位为像素，`decorative` 将图标对辅助技术隐藏，`labels` 覆盖文案。"},
   "confetti": {"name":"confetti","api":"在任意处理函数里调用 `confetti(options)`，返回最后一片落完后 resolve 的 Promise。`origin`（元素或视口坐标）、`count`、`colors`、`angle`、`spread` 和 `power` 均可选；减弱动态效果时不绘制。"},
-  "click-burst": {"name":"ClickBurst","api":"默认插槽放置可点击元素，点击时从点击位置迸出星星和圆点。`enabled` 控制是否触发，`origin` 取 `pointer` 或 `center`，`count`、`spread` 和 `colors` 调整粒子。"}
+  "click-burst": {"name":"ClickBurst","api":"默认插槽放置可点击元素，点击时从点击位置迸出星星和圆点。`enabled` 控制是否触发，`origin` 取 `pointer` 或 `center`，`count`、`spread` 和 `colors` 调整粒子。"},
+  "clap-button": {"name":"ClapButton","api":"用 `v-model:count` 和 `v-model:claps` 同步总数与个人次数，`maxClaps` 限制个人上限。"},
+  "password-reveal": {"name":"PasswordReveal","api":"用 `v-model` 绑定输入值，`v-model:visible` 控制明文显示。"},
+  "task-check": {"name":"TaskCheck","api":"用 `v-model:checked` 绑定完成状态，默认插槽提供任务文字。"},
+  "resend-button": {"name":"ResendButton","api":"设置 `seconds` 指定冷却秒数，`onResend` 可返回 Promise，倒计时结束时触发 `@available`。"},
+  "pin-button": {"name":"PinButton","api":"用 `v-model:pinned` 绑定置顶状态，`showLabel` 控制文字，`name` 补充无障碍名称。"},
+  "back-to-top": {"name":"BackToTop","api":"设置 `target` 指定滚动容器，默认跟随窗口，滚动超过 `threshold` 像素时显示。"}
 }

@@ -32,6 +32,12 @@ const CARDS: Record<string, { kind: Kind; height: number }> = {
   'mute-toggle': { kind: 'tap', height: 12 },
   'lock-toggle': { kind: 'tap', height: 14 },
   'poll-vote': { kind: 'select', height: 18 },
+  'clap-button': { kind: 'tap', height: 14 },
+  'password-reveal': { kind: 'tap', height: 12 },
+  'task-check': { kind: 'select', height: 12 },
+  'resend-button': { kind: 'feedback', height: 12 },
+  'pin-button': { kind: 'tap', height: 16 },
+  'back-to-top': { kind: 'feedback', height: 18 },
 }
 const filter = shallowRef('all')
 const filters = computed(() => [

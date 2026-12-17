@@ -34,7 +34,6 @@ import {
   AdaptiveStepperValue,
 } from "@/components/motion/adaptive-stepper";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
-import { AnimatedQrCode } from "@/components/motion/qr-code";
 import {
   AnimatedSidebar,
   AnimatedSidebarContent,
@@ -60,11 +59,13 @@ import {
   FileTreeFile,
   FileTreeFolder,
 } from "@/components/motion/file-tree";
+import { FlightSeatMap } from "@/components/motion/flight-seat-map";
 import { Input } from "@/components/motion/input";
 import {
   ROUNDS as KNOCKOUT_WHEEL_ROUNDS,
   KnockoutWheel,
 } from "@/components/motion/knockout-wheel";
+import { LiquidActionMenu } from "@/components/motion/liquid-action-menu";
 import { Marquee } from "@/components/motion/marquee";
 import { MorphingModal } from "@/components/motion/morphing-modal";
 import { MorphingSearch } from "@/components/motion/morphing-search";
@@ -86,6 +87,7 @@ import {
 import { PreviewRail } from "@/components/motion/preview-rail";
 import { ProjectFolder } from "@/components/motion/project-folder";
 import { PullToRefresh } from "@/components/motion/pull-to-refresh";
+import { AnimatedQrCode } from "@/components/motion/qr-code";
 import { RadioGroup, RadioGroupItem } from "@/components/motion/radio";
 import { RangeSlider } from "@/components/motion/range-slider";
 import { BubbleSlider } from "@/components/motion/range-slider-bubble";
@@ -105,6 +107,7 @@ import {
 } from "@/components/motion/select";
 import { SignUpForm } from "@/components/motion/signup-form";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { SwipeDeck } from "@/components/motion/swipe-deck";
 import { Switch } from "@/components/motion/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { TextReveal } from "@/components/motion/text-reveal";
@@ -134,6 +137,11 @@ const DESCRIBED_MULTIPLE = {
     { value: "team", label: "Team" },
   ],
 } satisfies ApprovalCardQuestion;
+
+const liquidActions = [
+  { id: "upload", label: "Upload file" },
+  { id: "note", label: "New note" },
+];
 
 const cases: Array<[name: string, render: () => ReactElement]> = [
   [
@@ -600,6 +608,8 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
   ["Button disabled", () => <Button disabled>Subscribe</Button>],
   ["Button ripple", () => <Button ripple>Subscribe</Button>],
   ["BloomMenu", () => <BloomMenu />],
+  ["LiquidActionMenu", () => <LiquidActionMenu items={liquidActions} />],
+  ["LiquidActionMenu open", () => <LiquidActionMenu items={liquidActions} defaultOpen />],
   [
     "CardFolder",
     () => (
@@ -943,6 +953,43 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
   [
     "AnimatedQrCode shown",
     () => <AnimatedQrCode value="https://beui.dev" shown variant="ripple" />,
+  ],
+  [
+    "FlightSeatMap with passengers, taken and selected seats",
+    () => (
+      <FlightSeatMap
+        layout={{
+          columns: ["A", "B", "C", "", "D", "E", "F"],
+          sections: [
+            { from: 1, to: 2, type: "premium", price: 89 },
+            { from: 3, to: 4, type: "extra-legroom", price: 39 },
+            { from: 5, to: 7 },
+          ],
+          exitRows: [3],
+        }}
+        passengers={[
+          { id: "p1", name: "Maya Chen" },
+          { id: "p2", name: "Leo Park" },
+        ]}
+        taken={["1A", "3D", "6F"]}
+        defaultValue={{ p1: "4B", p2: null }}
+      />
+    ),
+  ],
+  [
+    "SwipeDeck with one card swiped",
+    () => (
+      <SwipeDeck
+        items={[
+          { id: "a", label: "Lake Cabin" },
+          { id: "b", label: "Studio Loft" },
+          { id: "c", label: "Concrete House" },
+          { id: "d", label: "Valley Retreat" },
+        ]}
+        defaultValue={[{ id: "a", direction: "right" }]}
+        renderCard={(item) => <p className="p-4">{item.label}</p>}
+      />
+    ),
   ],
 ];
 

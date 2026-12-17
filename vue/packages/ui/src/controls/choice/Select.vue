@@ -5,7 +5,7 @@ export { selectMessages, type SelectMessages } from './messages'
 <script setup lang="ts">
 import { animate, useMotionValue } from 'motion-v'
 import { useReducedMotion } from '../../core/reduced-motion'
-import { computed, onBeforeUnmount, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useDismiss } from '../../core/dismiss'
 import { easeOut } from '../../core/motion'
 import { closeSound } from '../../sounds/close'
@@ -96,19 +96,28 @@ function setOpen(next: boolean, now = false, quiet = false) {
   emit('update:open', next)
 }
 
-// The panel turns inert as it closes, which would drop focus held inside it on the page body. Hand it back to
-// the trigger before that happens.
-function close(now = false, quiet = false) {
+// Keyboard closes restore focus synchronously so Tab continues from the trigger.
+// Pointer picks wait for the pending hover and panel updates before restoring it.
+function close(now = false, quiet = false, pointerPick = false) {
   const trigger = document.getElementById(triggerId)
-  if (root.value?.contains(document.activeElement) && document.activeElement !== trigger) trigger?.focus()
+  const restore = trigger && root.value?.contains(document.activeElement) && document.activeElement !== trigger
+  if (restore && !pointerPick) trigger.focus()
   setOpen(false, now, quiet)
+  if (restore && pointerPick) {
+    nextTick(() => {
+      const active = document.activeElement
+      if (root.value?.contains(trigger) && (active === document.body || root.value.contains(active))) {
+        trigger.focus({ preventScroll: true })
+      }
+    })
+  }
 }
-function select(next: string, now = false) {
+function select(next: string, fromKeyboard = false) {
   if (props.disabled || !open.value || registry.value.get(next)?.disabled) return
   playSelect()
   if (props.modelValue === undefined) internalValue.value = next
   emit('update:modelValue', next)
-  close(now, true)
+  close(fromKeyboard, true, !fromKeyboard)
 }
 
 function register(value: string, label: string, disabled: boolean) {

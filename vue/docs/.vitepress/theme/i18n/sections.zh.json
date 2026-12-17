@@ -32,9 +32,9 @@
   "micro-interactions": {
     "name": "微交互",
     "heading": "微交互",
-    "description": "用 Vue 写的小型动画控件：点赞、赞同、收藏、关注、投票、表情回应、分享、下载、删除等。复制源码即可放进项目。",
+    "description": "28 个 Vue 动画控件，包括点赞、鼓掌、任务勾选、密码显示、验证码重发、置顶切换与返回顶部。复制源码即可放进项目。",
     "allLabel": "全部微交互",
-    "subheading": "用 Vue 写的小型动画控件，复制源码即可放进项目。"
+    "subheading": "28 个 Vue 动画控件，复制源码即可放进项目。"
   },
   "sounds": {
     "name": "音效",

@@ -1,5 +1,25 @@
 # beui-vue
 
+## 0.4.0 - 2026-12-17
+
+Follows beUI upstream bffc0da7.
+
+- Add Liquid Action Menu, Flight Seat Map and Swipe Deck.
+- Add six micro-interactions including Clap Button, Password Reveal, Task Check, Resend Button, Pin Button and Back To Top.
+- Add the Sonner-style `toast()` API, `Toaster` and promise toasts while keeping the controlled Animated Toast Stack API.
+- Keep focus inside a dropdown when its active row disappears and let the topmost dialog handle Tab.
+- Preserve the scroll position when selecting an option with a pointer in Select.
+- Match the Animated Sidebar highlight to the active item's corner radius.
+- Preserve Number Ticker spacing, round multiline tooltips and message markers, and keep checkmarks and expanding content steady.
+- Send the correct side from Prediction Market Card and show trending tokens first in the unfiltered Swap picker.
+
+### Upgrading Animated Toast Stack from 0.3.2
+
+- Set `close-button` on `AnimatedToastStack` to show a keyboard-accessible dismiss button, especially for persistent notifications.
+- Actions now dismiss the toast by default. Call `event.preventDefault()` in `onClick(toast, event)` to keep it open.
+- When you manage the list yourself and handle `@dismiss`, the stack expires toasts after 4 seconds by default. Set `:duration="0"` to manage expiry yourself. The `useAnimatedToastStack` hook retains its own timer.
+- The hook applies `limit` to `initialToasts` and new notifications. A limit below one keeps the newest notification.
+
 ## 0.3.2 - 2026-12-03
 
 Follows beUI upstream ac73ea1b.

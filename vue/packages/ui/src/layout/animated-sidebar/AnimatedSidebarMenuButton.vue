@@ -99,7 +99,7 @@ function select(event: MouseEvent) {
 .be-asb-button:focus-visible { background: color-mix(in srgb, var(--beui-muted) 70%, transparent); box-shadow: 0 0 0 2px var(--beui-ring); }
 .be-asb-button-active { color: var(--beui-foreground); }
 .be-asb-button-disabled { cursor: not-allowed; opacity: .4; }
-.be-asb-active-bg { position: absolute; inset: 0; border-radius: 999px; background: var(--beui-muted); }
+.be-asb-active-bg { position: absolute; inset: 0; border-radius: inherit; background: var(--beui-muted); }
 .be-asb-icon { position: relative; z-index: 10; display: grid; flex-shrink: 0; place-items: center; width: 1.25rem; height: 1.25rem; }
 .be-asb-label { position: relative; z-index: 10; flex: 1 1 0%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .be-asb-label-collapsed { pointer-events: none; }

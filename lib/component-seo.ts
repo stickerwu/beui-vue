@@ -258,7 +258,7 @@ export const componentSeo: Record<string, ComponentSeo> = {
   "animated-toast-stack": {
     title: "Animated Toast Notifications for React",
     description:
-      "React toast notifications in one morphing island: a pill that springs into a card and a list, with status morphs, swipe to dismiss and actions. shadcn install.",
+      "Small React toast notifications with a Sonner-style toast() API: pills that stack and fan out on hover, promise toasts, Undo actions and swipe to dismiss.",
   },
   "theme-toggle": {
     title: "Animated Theme Toggle for React (View Transitions)",
@@ -536,6 +536,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Animated tournament bracket for React with round-by-round paging and a radial wheel layout, both from one rounds array. Free source, install with shadcn.",
   },
+  "flight-seat-map": {
+    title: "Flight Seat Selection Map for React",
+    description:
+      "React airline seat picker with rows, aisles, exit rows, taken, extra legroom and premium seats, multiple passengers and prices. Free, shadcn install.",
+  },
   "availability-scheduler": {
     title: "Weekly Availability Scheduler for React",
     description:
@@ -580,6 +585,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     title: "Morphing Tabs Component for React",
     description:
       "Reorderable React tabs whose selected tab grows into its content surface, with a gliding active shape and shared morphs. Free, open source.",
+  },
+  "swipe-deck": {
+    title: "Swipe Card Deck for React",
+    description:
+      "Tinder-style swipe cards for React: drag or flick left and right, tilt and stamps, cards that lean forward, and undo. Free, shadcn install.",
   },
   "swipeable-list": {
     title: "React Swipeable List with Swipe Actions",
@@ -727,6 +737,36 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free React click burst: wrap a checkbox, like or save button and each click throws stars and dots from the click point. Reduced motion, shadcn install.",
   },
+  "clap-button": {
+    title: "React Clap Button with Streak Bubble",
+    description:
+      "Free React clap button: tap or hold to clap, a +N streak bubble, line burst, per-user cap and a rolling count. Framer Motion, shadcn install.",
+  },
+  "password-reveal": {
+    title: "React Password Reveal Input with Eye Toggle",
+    description:
+      "Free React password input: a blinking eye toggle and dots that turn into letters one by one. Built with Framer Motion and Tailwind, shadcn install.",
+  },
+  "task-check": {
+    title: "React Task Check: Animated To-do Checkbox",
+    description:
+      "Free React task check: a round checkbox that draws a check and strikes through the task text. Framer Motion, Tailwind, shadcn install.",
+  },
+  "resend-button": {
+    title: "React Resend Code Button with Cooldown Timer",
+    description:
+      "Free React resend code button: the pill charges as the seconds roll down, then wakes up, sends and confirms. Tailwind, Framer Motion, shadcn install.",
+  },
+  "pin-button": {
+    title: "React Pin Button: Animated Pin Toggle",
+    description:
+      "Free React pin button: the pin lifts, drops in with a bounce and fills, with a label morph and sound. Tailwind, Framer Motion, shadcn install.",
+  },
+  "back-to-top": {
+    title: "React Back To Top Button with Scroll Progress",
+    description:
+      "Free React back to top button: a progress ring fills as you scroll, it fades in past a threshold and scrolls smoothly up. Framer Motion, shadcn install.",
+  },
   confetti: {
     title: "React Confetti Burst for Success Moments",
     description:
@@ -751,6 +791,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     title: "Animated Bloom Menu Button for React",
     description:
       "React button that morphs into a menu and blooms open from its center with radially staggered items. Framer Motion, free source, install with shadcn.",
+  },
+  "liquid-action-menu": {
+    title: "Gooey Floating Action Menu for React",
+    description:
+      "React floating action button whose actions bud off as liquid drops through an SVG goo filter and spread into pills. Framer Motion, install with shadcn.",
   },
   "feedback-widget": {
     title: "Feedback Widget Component for React",

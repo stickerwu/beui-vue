@@ -100,8 +100,9 @@ export function useFocusTrap(
         escape()
         return
       }
+      // A trap or dialog open on top owns Tab wherever focus sits, even on the page body.
       const active = document.activeElement
-      if (event.defaultPrevented || (active && inLayerAbove(layer, active))) return
+      if (event.defaultPrevented || trapAbove(layer) || (active && inLayerAbove(layer, active))) return
       cycleTab(event, element)
     }
     document.addEventListener('focusin', onFocus)

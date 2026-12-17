@@ -1,5 +1,7 @@
 {
  "Language": "语言",
+ "About beui-vue": "关于 beui-vue",
+ "Project background, maintainers, source and license.": "项目背景、维护者、源代码与许可协议。",
  "Theme Studio": "主题工作室",
  "Choose colors and copy tokens for your Vue project.": "为 Vue 项目选色并复制主题变量。",
  "Mute site sounds": "静音站点音效",

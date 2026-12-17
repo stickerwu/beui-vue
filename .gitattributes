@@ -1,0 +1,4 @@
+# The upstream blog parser reads LF-delimited frontmatter.
+content/blog/*.md text eol=lf
+# Keep the published Skill digest identical across checkouts.
+skills/beui-vue/SKILL.md text eol=lf

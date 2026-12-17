@@ -30,5 +30,8 @@
   "not-found-magnetic": {"name":"NotFoundMagnetic","api":"错误码根据指针位置偏移，`code`、`title`、`description` 与两个导航链接可配置。"},
   "not-found-spotlight": {"name":"NotFoundSpotlight","api":"聚光区域跟随指针位置，支持 `code`、页面说明和自定义导航链接。"},
   "not-found-stacked": {"name":"NotFoundStacked","api":"层叠视觉展示 `code`。通过 `homeHref`、`browseHref` 与对应标签设置恢复路径。"},
-  "not-found-terminal": {"name":"NotFoundTerminal","api":"终端样式呈现 `code`，`labels.terminalError` 覆盖命令提示，导航使用 `homeHref` 与 `browseHref`。"}
+  "not-found-terminal": {"name":"NotFoundTerminal","api":"终端样式呈现 `code`，`labels.terminalError` 覆盖命令提示，导航使用 `homeHref` 与 `browseHref`。"},
+  "flight-seat-map": {"name":"FlightSeatMap","api":"用 `layout` 配置机舱，`passengers` 指定乘客，`taken` 标记已占座位。用 `v-model` 绑定每位乘客的座位，`currency` 和 `tilt` 分别设置币种与倾角。"},
+  "liquid-action-menu": {"name":"LiquidActionMenu","api":"`items` 列出操作项，每项提供 `id`、`label` 和可选的 `icon`、`onSelect`、`disabled`。用 `v-model:open` 控制展开，`side`、`align` 和 `gap` 设置方向、对齐与间距。"},
+  "swipe-deck": {"name":"SwipeDeck","api":"`items` 提供卡片，`#card` 插槽渲染卡面，`v-model` 绑定滑动记录。`@swipe` 和 `@undo` 会提供卡片与方向，可用 `#empty` 自定义空状态。"}
 }

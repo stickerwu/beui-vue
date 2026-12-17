@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { AnimatePresence } from 'motion-v'
 import { computed, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, useSlots, type VNodeChild, watch } from 'vue'
 import { useReducedMotion } from './core/reduced-motion'
-import ToastIsland from './core/ToastIsland.vue'
-import { ToastContent, type ToastContext, type ToastLabels, toastContextKey } from './core/toast-island'
-import { type AnimatedToast, animatedToastStackMessages, holdToast, type ToastClassNames, type ToastPosition, type ToastStatus } from './core/toasts'
+import ToastStack from './core/ToastStack.vue'
+import { type ToastContext, type ToastLabels, toastContextKey, ToastNode } from './core/toast-island'
+import { useToastTimers } from './core/toast-timers'
+import type { AnimatedToastStackProps } from './core/toast-props'
+import {
+  type AnimatedToast, animatedToastStackMessages, holdToast, type ToastOffset, type ToastStatus,
+} from './core/toasts'
 
 import { errorSound } from './sounds/error'
 import { notifySound } from './sounds/notify'
@@ -15,56 +18,27 @@ import { useSound } from './sounds/use-sound'
 defineOptions({ inheritAttrs: false })
 
 /** Which status wins when one update brings several: an error is never drowned out. */
-const SOUND_RANK: Record<ToastStatus, number> = { loading: 0, neutral: 1, info: 1, success: 2, error: 3 }
+const SOUND_RANK: Record<ToastStatus, number> = { loading: 0, neutral: 1, info: 1, warning: 1, success: 2, error: 3 }
 
-const props = withDefaults(defineProps<{
-  /** Toasts to show, oldest first. Usually the `toasts` from `useAnimatedToastStack`. */
-  toasts: readonly AnimatedToast[]
-  /** Called with the toast id on close or swipe. Swipe and close work only when set. */
-  onDismiss?: (id: string) => void
-  /** Screen corner or edge the stack anchors to. Default: "bottom-right" */
-  position?: ToastPosition
-  /** How the stack is positioned. Overrides `fixed` when set. */
-  placement?: 'static' | 'fixed' | 'absolute'
-  /** Shorthand for `placement="fixed"`. Default: false */
-  fixed?: boolean
-  /** Render into a portal. Defaults to true when the placement is fixed. */
-  portal?: boolean
-  /** Element (or selector) to portal into. Defaults to `document.body`. */
-  portalRoot?: string | Element | null
-  /** How many toasts the open island lists. Default 4. */
-  maxVisible?: number
-  /** Classes merged onto the root element. */
-  className?: string
-  /** Classes for each inner part, keyed by slot. */
-  classNames?: ToastClassNames
-  /** Icons per status, used in place of the built-in ones. */
-  icons?: Partial<Record<ToastStatus, VNodeChild>>
-  /** Override any built-in string. */
-  labels?: Partial<typeof animatedToastStackMessages>
-  /**
-   * Play a sound for each status: rising mallet notes for success, falling
-   * wooden knocks for an error, a bell for info and neutral, and a soft pop
-   * when a loading toast appears. A loading toast that turns into success or
-   * an error plays that result. One sound per update, error first. Off by
-   * default; a `SoundProvider` can mute it app-wide. Default: false
-   */
-  sound?: boolean
-  /**
-   * Called when the island opens (hover, focus or a tap). Pass the hook's
-   * `pause` (`@pause="pause"`) so toasts don't run out while someone is reading them.
-   */
-  onPause?: () => void
-  /** Called when it closes again. Pass the hook's `resume` (`@resume="resume"`). */
-  onResume?: () => void
-}>(), {
+const props = withDefaults(defineProps<AnimatedToastStackProps>(), {
+  onDismiss: undefined,
+  duration: 4000,
   position: 'bottom-right',
   placement: undefined,
   fixed: false,
   portal: undefined,
   portalRoot: undefined,
+  offset: 24,
+  mobileOffset: 16,
   maxVisible: 4,
+  expand: false,
+  gap: 8,
+  closeButton: false,
+  richColors: false,
+  swipeDirections: undefined,
+  hotkey: () => ['altKey', 'KeyT'],
   labels: undefined,
+  sound: false,
 })
 
 defineSlots<{
@@ -73,7 +47,7 @@ defineSlots<{
   /** Alias of `toast`, named after the React `renderToast` prop. */
   renderToast?(props: { toast: AnimatedToast }): unknown
   /** Replace the status glyph inside the built-in layout. */
-  icon?(props: { toast: AnimatedToast; status: ToastStatus }): unknown
+  icon?(props: { toast: AnimatedToast, status: ToastStatus }): unknown
 }>()
 
 const slots = useSlots()
@@ -107,12 +81,10 @@ watch(() => props.toasts, (toasts) => {
 
 const labels = computed<ToastLabels>(() => {
   const given = props.labels
-  const more = given?.more ?? animatedToastStackMessages.more
   return {
     dismiss: given?.dismiss ?? animatedToastStackMessages.dismiss,
-    // `list` named the old list; it still names the island when `region` is not set.
+    // `list` named the old list; it still names the stack when `region` is not set.
     region: given?.region ?? given?.list ?? animatedToastStackMessages.region,
-    more: count => more.replace('{count}', String(count)),
   }
 })
 
@@ -125,52 +97,87 @@ const renderIcon = computed(() => {
   return slot ? (toast: AnimatedToast, status: ToastStatus) => slot({ toast, status }) as VNodeChild : undefined
 })
 
-// Each island releases exactly the holds it acquired. Take holds on new
-// objects first so an update to a held notification never restarts its timer.
+// Countdowns hold while someone reads the stack and while the tab is hidden.
+// A toast from `useAnimatedToastStack` runs its own countdown there, so the
+// stack holds those through the hook instead (below).
+const reading = shallowRef(false)
+useToastTimers(() => props.toasts, {
+  duration: () => props.duration,
+  paused: () => reading.value,
+  enabled: () => Boolean(props.onDismiss),
+  onExpire: (toast) => {
+    toast.onAutoClose?.(toast)
+    props.onDismiss?.(toast.id)
+  },
+})
+
+// Each stack releases exactly the holds it acquired. Take holds on new objects
+// first so an update to a held notification never restarts its timer.
 const releases = new Map<AnimatedToast, () => void>()
-let islandOpen = false
 function syncHolds() {
-  const visible = new Set(islandOpen ? props.toasts.map(toast => toRaw(toast)) : [])
-  for (const toast of visible) {
+  const held = new Set(reading.value ? props.toasts.map(toast => toRaw(toast)) : [])
+  for (const toast of held) {
     if (releases.has(toast)) continue
     const release = holdToast(toast, () => props.toasts)
     if (release) releases.set(toast, release)
   }
   for (const [toast, release] of releases) {
-    if (visible.has(toast)) continue
+    if (held.has(toast)) continue
     release()
     releases.delete(toast)
   }
 }
-function pause() {
-  islandOpen = true
+function onReadingChange(value: boolean) {
+  if (reading.value === value) return
+  reading.value = value
   syncHolds()
-  props.onPause?.()
-}
-function resume() {
-  islandOpen = false
-  syncHolds()
-  props.onResume?.()
+  if (value) props.onPause?.()
+  else props.onResume?.()
 }
 watch(() => props.toasts.slice(), syncHolds, { flush: 'post' })
-onBeforeUnmount(() => { islandOpen = false; syncHolds() })
+onBeforeUnmount(() => {
+  if (reading.value) props.onResume?.()
+  reading.value = false
+  syncHolds()
+})
+
+function close(toast: AnimatedToast) {
+  toast.onDismiss?.(toast)
+  props.onDismiss?.(toast.id)
+}
 
 const context: ToastContext = {
   get dismiss() { return props.onDismiss },
+  close,
   get classNames() { return props.classNames },
   get icons() { return props.icons },
   get labels() { return labels.value },
   get reduce() { return reduce.value },
+  get closeButton() { return props.closeButton },
+  get richColors() { return props.richColors },
   get renderToast() { return renderToast.value },
   get renderIcon() { return renderIcon.value },
-  get onPause() { return pause },
-  get onResume() { return resume },
+  onReadingChange,
 }
 provide(toastContextKey, context)
 
 const location = computed(() => props.placement ?? (props.fixed ? 'fixed' : 'static'))
 const usePortal = computed(() => props.portal ?? location.value === 'fixed')
-const visible = computed(() => props.toasts.slice(-props.maxVisible))
+const visible = computed(() => props.toasts.slice(-Math.max(1, props.maxVisible)))
+
+const SIDES = ['top', 'right', 'bottom', 'left'] as const
+const px = (value: number | string) => (typeof value === 'number' ? `${value}px` : value)
+function offsetVars(offset: ToastOffset, mobile: ToastOffset) {
+  const vars: Record<string, string> = {}
+  const read = (value: ToastOffset, side: (typeof SIDES)[number], fallback: number) =>
+    typeof value === 'object' ? px(value[side] ?? fallback) : px(value)
+  for (const side of SIDES) {
+    vars[`--be-toast-${side}`] = read(props.offset, side, 24)
+    vars[`--be-toast-m-${side}`] = read(props.mobileOffset, side, 16)
+  }
+  return vars
+}
+const layerStyle = computed(() => (location.value === 'static' ? undefined : offsetVars(props.offset, props.mobileOffset)))
 
 /**
  * The React original resolves its portal target in an effect, so a portalled
@@ -202,37 +209,58 @@ onBeforeUnmount(() => { portalTarget.value = null })
       v-bind="$attrs"
       class="be-toasts"
       :class="[classNames?.root, className]"
+      :style="layerStyle"
       :data-position="position"
       :data-placement="location">
-      <!-- One island cannot announce each toast, so a hidden live region does:
-           every new toast, and every change to one, is read out politely. -->
+      <!-- The stack shows one toast at a time, so a hidden live region reads out
+           every new toast, and every change to one, politely. -->
       <div class="be-toasts-sr" aria-live="polite" aria-atomic="false">
         <p v-for="toast in toasts" :key="toast.id">
-          <ToastContent :value="toast.title" /><template v-if="toast.description">. <ToastContent :value="toast.description" /></template>
+          <ToastNode :value="toast.title" /><template v-if="toast.description">. <ToastNode :value="toast.description" /></template>
         </p>
       </div>
-      <AnimatePresence>
-        <ToastIsland v-if="visible.length > 0" key="island" :toasts="visible" :position="position" />
-      </AnimatePresence>
+      <ToastStack
+        :toasts="visible"
+        :position="position"
+        :expand="expand"
+        :gap="gap"
+        :hotkey="hotkey"
+        :swipe-directions="swipeDirections" />
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-.be-toasts { box-sizing: border-box; display: flex; pointer-events: none; }
+/* A constant width, the widest a toast gets: the stack never resizes or
+   re-centres under a toast, so one that is leaving, measured from the stack's
+   edge, stays exactly where it was drawn. */
+.be-toasts {
+  --be-toast-success: oklch(59.6% 0.145 163.225);
+  --be-toast-warning: oklch(66.6% 0.179 58.318);
+  box-sizing: border-box; display: flex; flex-direction: column; pointer-events: none;
+  width: min(22.5rem, calc(100vw - 2rem));
+}
+:global(.dark) .be-toasts { --be-toast-success: oklch(76.5% 0.177 163.223); --be-toast-warning: oklch(82.8% 0.189 84.429); }
+.be-toasts[data-position$=left] { align-items: flex-start; }
+.be-toasts[data-position$=center] { align-items: center; }
+.be-toasts[data-position$=right] { align-items: flex-end; }
 /* Above dialogs and menus (z-index 100), so a toast fired from one shows;
    below tooltips and popovers (9999). */
 .be-toasts[data-placement=fixed] { position: fixed; z-index: 200; }
 .be-toasts[data-placement=absolute] { position: absolute; z-index: 20; }
 /* The offsets only apply once the stack leaves the flow; a static stack sits
-   wherever its parent put it. The layer is as wide as the card, and the
-   island sits in it toward its own edge. */
-.be-toasts:not([data-placement=static]) { width: 22rem; max-width: calc(100vw - 2rem); }
-.be-toasts:not([data-placement=static])[data-position^=top] { top: max(1rem, env(safe-area-inset-top)); }
-.be-toasts:not([data-placement=static])[data-position^=bottom] { bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-.be-toasts:not([data-placement=static])[data-position$=left] { left: max(1rem, env(safe-area-inset-left)); justify-content: flex-start; }
-.be-toasts:not([data-placement=static])[data-position$=center] { left: 50%; translate: -50% 0; justify-content: center; }
-.be-toasts:not([data-placement=static])[data-position$=right] { right: max(1rem, env(safe-area-inset-right)); justify-content: flex-end; }
+   wherever its parent put it. */
+.be-toasts:not([data-placement=static])[data-position^=top] { top: max(var(--be-toast-m-top), env(safe-area-inset-top)); }
+.be-toasts:not([data-placement=static])[data-position^=bottom] { bottom: max(var(--be-toast-m-bottom), env(safe-area-inset-bottom)); }
+.be-toasts:not([data-placement=static])[data-position$=left] { left: max(var(--be-toast-m-left), env(safe-area-inset-left)); }
+.be-toasts:not([data-placement=static])[data-position$=right] { right: max(var(--be-toast-m-right), env(safe-area-inset-right)); }
+.be-toasts:not([data-placement=static])[data-position$=center] { left: 50%; translate: -50% 0; }
+@media (min-width: 640px) {
+  .be-toasts:not([data-placement=static])[data-position^=top] { top: max(var(--be-toast-top), env(safe-area-inset-top)); }
+  .be-toasts:not([data-placement=static])[data-position^=bottom] { bottom: max(var(--be-toast-bottom), env(safe-area-inset-bottom)); }
+  .be-toasts:not([data-placement=static])[data-position$=left] { left: max(var(--be-toast-left), env(safe-area-inset-left)); }
+  .be-toasts:not([data-placement=static])[data-position$=right] { right: max(var(--be-toast-right), env(safe-area-inset-right)); }
+}
 .be-toasts-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
 .be-toasts-sr p { margin: 0; }
 </style>

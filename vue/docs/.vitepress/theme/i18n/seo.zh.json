@@ -48,7 +48,7 @@
  "number": "Vue 数字动画：滚动计数器与数字翻牌",
  "animated-badge": "Vue 状态徽标组件：带动画的 Badge",
  "action-swap": "Vue 按钮文字与图标切换动画",
- "animated-toast-stack": "Vue 消息通知组件：堆叠动画 Toast",
+ "animated-toast-stack": "Vue 胶囊通知与 Toast 消息堆叠",
  "theme-toggle": "Vue 主题切换按钮：视图过渡切换深色模式",
  "bouncy-accordion": "Vue 手风琴组件：弹性展开动画",
  "drawer": "Vue 侧边抽屉组件：带动画的 Drawer",
@@ -195,5 +195,14 @@
  "timer-sound": "Vue 木鱼计时音效：倒计时与节拍",
  "trash-sound": "Vue 垃圾桶丢弃音效：木金属坠落声",
  "unlock-sound": "Vue 解锁音效：锁芯弹开的咔嗒声",
- "whisper-sound": "Vue 悬停提示音效：极轻的气声"
+ "whisper-sound": "Vue 悬停提示音效：极轻的气声",
+ "flight-seat-map": "Vue 航班选座组件与 3D 机舱座位图",
+ "liquid-action-menu": "Vue 液态悬浮操作菜单与胶囊按钮",
+ "swipe-deck": "Vue 滑动卡片堆叠与撤销交互",
+ "clap-button": "Vue 连续鼓掌按钮与计数器",
+ "password-reveal": "Vue 密码输入框与显示隐藏切换",
+ "task-check": "Vue 待办任务复选框与删除线动画",
+ "resend-button": "Vue 验证码重发按钮与倒计时",
+ "pin-button": "Vue 置顶切换按钮与图钉动画",
+ "back-to-top": "Vue 返回顶部按钮与滚动进度环"
 }

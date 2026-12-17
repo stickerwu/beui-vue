@@ -74,3 +74,40 @@ test('voice note sends from the bar and announces the sent note', async ({ page 
   await expect(note.locator('[aria-live]')).toHaveText('Voice note sent')
   await expect(mic).toBeFocused()
 })
+
+test('swipe deck keeps keyboard focus and announces its empty state', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const demo = await openDemo(page, 'swipe-deck')
+  const top = demo.locator('[data-swipe-top]')
+  const undo = demo.getByRole('button', { name: 'Undo', exact: true })
+  const announcements = demo.locator('.be-deck-sr')
+
+  await top.focus()
+  for (const label of ['Lake Cabin', 'Studio Loft', 'Concrete House']) {
+    await expect(top).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(announcements).toHaveText('Liked ' + label)
+  }
+
+  await expect(top).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(undo).toBeFocused()
+  await expect(demo.getByText('No more cards', { exact: true })).toBeVisible()
+  await expect(announcements).toHaveText('Liked Valley Retreat No more cards')
+
+  await page.keyboard.press('Backspace')
+  await expect(top).toContainText('Valley Retreat')
+  await expect(top).toBeFocused()
+  await expect(announcements).toHaveText('Brought back Valley Retreat')
+
+  await undo.press('Enter')
+  await expect(top).toContainText('Concrete House')
+  await expect(undo).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(top).toContainText('Studio Loft')
+  await expect(undo).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(top).toContainText('Lake Cabin')
+  await expect(undo).toBeDisabled()
+  await expect(top).toBeFocused()
+})

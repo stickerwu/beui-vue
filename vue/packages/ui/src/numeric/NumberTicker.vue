@@ -99,7 +99,7 @@ onBeforeUnmount(() => clearTimeout(enteredTimer))
   <span ref="root" class="be-ticker" :class="className">
     <span class="be-ticker-spoken">{{ readableText }}</span>
     <span aria-hidden="true" class="be-ticker-row">
-      <span v-if="prefix">{{ prefix }}</span>
+      <span v-if="prefix" class="be-ticker-affix">{{ prefix }}</span>
       <template v-for="(glyph, index) in glyphs" :key="glyph.id">
         <span v-if="!/\d/.test(glyph.char)" class="be-ticker-char">{{ glyph.char }}</span>
         <span
@@ -115,7 +115,7 @@ onBeforeUnmount(() => clearTimeout(enteredTimer))
           <TickColumn :digit="armed ? Number(glyph.char) : 0" :delay="entered ? 0 : index * stagger" :duration="duration" :blur="blur" />
         </span>
       </template>
-      <span v-if="suffix">{{ suffix }}</span>
+      <span v-if="suffix" class="be-ticker-affix">{{ suffix }}</span>
     </span>
   </span>
 </template>
@@ -124,7 +124,9 @@ onBeforeUnmount(() => clearTimeout(enteredTimer))
 .be-ticker { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
 .be-ticker-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .be-ticker-row { display: inline-flex; align-items: baseline; }
-.be-ticker-char { display: inline-block; }
+/* white-space: pre — a flex row drops the leading space of " people", and a lone space between digits would collapse. */
+.be-ticker-char { display: inline-block; white-space: pre; }
+.be-ticker-affix { white-space: pre; }
 .be-ticker-digit { position: relative; display: inline-block; flex: none; text-align: center; clip-path: inset(0); }
 .be-ticker-slot-text { visibility: hidden; }
 </style>

@@ -1,6 +1,6 @@
 ---
 name: beui-vue
-description: Pick and install beui-vue (@beui-vue) animated Vue 3 components through the beui-vue MCP server or the shadcn-vue registry. Use when building motion UI in Vue or Nuxt, agent/chat interfaces, toasts, docks, bottom sheets, drawers, popovers, sliders, loaders, micro-interactions, wave transitions, voice notes, Web Audio interface sounds, animated QR codes, 404 pages, or any component from beui.stickerwu.net. Maps user intent to exact @beui-vue install slugs instead of inventing custom widgets.
+description: Use when building animated Vue 3 or Nuxt interfaces with beui-vue, @beui-vue, the shadcn-vue registry or beui.stickerwu.net. Covers agent chat, promise toasts, liquid action menus, flight seat maps, swipe decks, docks, drawers, popovers, sliders, loaders, micro-interactions, wave transitions, voice notes, Web Audio sounds, animated QR codes and 404 pages.
 ---
 
 # beui-vue
@@ -38,11 +38,13 @@ Projects that prefer a dependency can install the `beui-vue` package instead (`n
 
 The live registry is the source of truth. Use the table below only to resolve common lookalikes.
 
+For global notifications, install `animated-toast-stack` and mount one `<Toaster />` near the app root. With the npm package, import `{ Toaster, toast }` from `beui-vue`. With copied source, import `Toaster` from `@/components/beui/Toaster.vue` and `{ toast }` from `@/components/beui/core/toast-store`. Call `toast.success('Saved')` or use `toast.promise` for async work.
+
 ## Picker
 
 | User asks for | Install `@beui-vue/...` | Avoid |
 | --- | --- | --- |
-| Toast or snackbar | `animated-toast-stack` | `notification-stack` |
+| Toast, snackbar, Sonner-style toast() or promise feedback | `animated-toast-stack` | `notification-stack` |
 | Expanding notification inbox | `notification-stack` | `animated-toast-stack` |
 | Mobile bottom sheet, Vaul-style panel | `bottom-sheet` | `drawer` |
 | Side panel or app drawer | `drawer` | `bottom-sheet` |
@@ -73,6 +75,7 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Cmd+K palette | `command-palette` | `combobox` |
 | Right-click or long-press menu | `context-menu` | `bloom-menu` |
 | Button that blooms into a menu | `bloom-menu` | `context-menu` |
+| Liquid floating action button, gooey speed dial with labeled actions | `liquid-action-menu` | `bloom-menu` |
 | Press button | `button-base` | custom `motion.button` (motion-v) |
 | Loading/success/error button | `button-stateful` | spinner button |
 | Magnetic button | `button-magnetic` | custom pointer tracking |
@@ -107,10 +110,18 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Preview ticks or rail | `preview-rail` | `bounce-sidebar` |
 | Dynamic Island | `dynamic-island` | `notification-stack` |
 | Swipe row actions | `swipeable-list` | `slide-action-button` |
+| Swipe cards left or right with undo | `swipe-deck` | `swipeable-list` |
+| Aircraft cabin and passenger seat picker | `flight-seat-map` | generic grid |
 | Pull to refresh | `pull-to-refresh` | custom touch math |
 | Basic upload queue | `file-upload` | `attachment-upload` |
 | Mixed file, audio, image attachments | `attachment-upload` | `file-upload` |
 | OTP or PIN boxes | `otp-input` | `input` |
+| Cooldown for resending a verification code | `resend-button` | `otp-input` |
+| Password field with an eye toggle | `password-reveal` | `input` |
+| Hold to applaud or clap repeatedly | `clap-button` | `like-button` |
+| Check a task and strike out its text | `task-check` | `todo-list` |
+| Pin or unpin an item | `pin-button` | `bookmark-button` |
+| Scroll to the top with a progress ring | `back-to-top` | `scroll-progress` |
 | Sign-up form | `signup-form` | manual form assembly |
 | Like, save or upvote a post | `like-button`, `bookmark-button`, `upvote-button` | `button-base` |
 | Pick an emoji reaction or rate with stars | `reaction-picker`, `star-rating` | `like-button` |

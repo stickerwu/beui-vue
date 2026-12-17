@@ -197,7 +197,7 @@
  },
  "animated-toast-stack": {
   "title": "Animated Toast Notifications for Vue",
-  "description": "Stacked Vue toast notifications with status morphs, swipe to dismiss, actions and layout-aware motion. styled, free source, shadcn-vue install."
+  "description": "Show compact Vue notifications with toast() and Toaster. Expand the stack on hover or focus, track promises, offer an undo action and swipe to dismiss."
  },
  "theme-toggle": {
   "title": "Animated Theme Toggle for Vue (View Transitions)",
@@ -786,5 +786,41 @@
  "whisper-sound": {
   "title": "Subtle Tooltip Sound Effect for Vue Hover Hints",
   "description": "An ultra-soft acoustic puff for subtle Vue hover hints, tooltips and badges, synthesized with Web Audio. No audio file. Install with shadcn-vue."
+ },
+ "flight-seat-map": {
+  "title": "Flight Seat Selection Map for Vue",
+  "description": "Choose seats for one or more passengers in a 3D cabin with aisles, exit rows, seat classes, availability and a running price total."
+ },
+ "liquid-action-menu": {
+  "title": "Liquid Floating Action Menu for Vue",
+  "description": "Expand a floating action button into labeled actions with an SVG liquid effect. Supports keyboard navigation, controlled state and reduced motion."
+ },
+ "swipe-deck": {
+  "title": "Swipe Card Deck for Vue",
+  "description": "Drag or flick cards left and right with tilt, choice stamps and a spring return. Pass, like and undo with keyboard-accessible buttons."
+ },
+ "clap-button": {
+  "title": "Vue Clap Button with Streak Bubble",
+  "description": "Tap or hold to clap. Show the total, a streak bubble and a per-person limit with animated feedback."
+ },
+ "password-reveal": {
+  "title": "Vue Password Reveal Input with Eye Toggle",
+  "description": "Toggle a masked input with a blinking eye and a character-by-character reveal. Supports controlled input and visibility."
+ },
+ "task-check": {
+  "title": "Vue Task Check for To-do Lists",
+  "description": "Mark a task complete with a bouncy check, ripple and animated strikethrough. Toggle it again to undo."
+ },
+ "resend-button": {
+  "title": "Vue Resend Code Button with Cooldown Timer",
+  "description": "Show a rolling cooldown, handle an asynchronous resend and confirm delivery before the next countdown."
+ },
+ "pin-button": {
+  "title": "Animated Pin Toggle for Vue",
+  "description": "Pin and unpin an item with a bouncing pin, a pulse at the tip and optional text or an icon-only tooltip."
+ },
+ "back-to-top": {
+  "title": "Vue Back to Top Button with Scroll Progress",
+  "description": "Track a window or scrollable container with a progress ring and scroll back to the top once the button appears."
  }
 }

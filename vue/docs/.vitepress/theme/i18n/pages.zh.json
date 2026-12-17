@@ -197,7 +197,7 @@
   },
   "animated-toast-stack": {
     "title": "Animated Toast Stack",
-    "description": "堆叠式轻提示，状态图标可变形，支持滑动关闭、操作按钮，动画会感知整体布局变化。"
+    "description": "挂载 Toaster 后可用 toast() 显示通知，支持异步任务、操作和取消按钮、状态音效与滑动关闭。也可用 AnimatedToastStack 自行管理列表。"
   },
   "theme-toggle": {
     "title": "Theme Toggle",
@@ -786,5 +786,41 @@
   "whisper-sound": {
     "title": "Whisper Sound",
     "description": "极轻的声学吐气声，适合悬停提示、Tooltip 和小徽标。"
+  },
+  "flight-seat-map": {
+    "title": "Flight Seat Map",
+    "description": "用座位列、过道、舱区、出口排和跳过的行定义机舱。切换乘客，用方向键浏览座位并确认选择，底部会汇总每位乘客的座位和费用。"
+  },
+  "liquid-action-menu": {
+    "title": "Liquid Action Menu",
+    "description": "圆形按钮展开时，操作项像液滴一样依次分离，伸展成带图标和文字的胶囊按钮。选择操作、按 Esc 或点击外部即可收起。开启减少动态效果后，菜单使用淡入淡出。"
+  },
+  "swipe-deck": {
+    "title": "Swipe Deck",
+    "description": "拖动顶层卡片时，卡面跟随手势倾斜，下层卡片向前靠拢。划过阈值或快速轻扫即可做出选择，也可以用按钮跳过、喜欢或撤销。"
+  },
+  "clap-button": {
+    "title": "Clap Button",
+    "description": "每次鼓掌时双手合拢并迸出短线，气泡显示本轮连击次数。长按可连续鼓掌，达到个人上限后再次按下会轻轻晃动。"
+  },
+  "password-reveal": {
+    "title": "Password Reveal",
+    "description": "在输入框中切换密码可见性。眼睛图标随状态睁开或闭合，字符逐个显现，隐藏时从右向左恢复为圆点。"
+  },
+  "task-check": {
+    "title": "Task Check",
+    "description": "勾选时圆形复选框弹出对勾与涟漪，波浪形笔画划过任务文字后拉直。取消完成时，删除线迅速收回。"
+  },
+  "resend-button": {
+    "title": "Resend Button",
+    "description": "胶囊按钮的底色随倒计时推进。冷却结束后即可重发验证码，发送时显示进度，成功后短暂展示确认状态并再次倒计时。"
+  },
+  "pin-button": {
+    "title": "Pin Button",
+    "description": "置顶时图钉抬起、倾斜并落下，针尖的阴影与光圈同步变化。取消置顶时图钉恢复为轮廓，可搭配文字或只显示图标。"
+  },
+  "back-to-top": {
+    "title": "Back To Top",
+    "description": "滚动超过指定距离后显示按钮，圆环随阅读进度填充。点击后箭头向上飞出，页面或指定的滚动容器回到顶部。"
   }
 }

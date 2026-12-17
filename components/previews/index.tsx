@@ -332,6 +332,24 @@ export const previews: Record<string, ComponentType> = {
   "micro-interactions/click-burst": dynamic(() =>
     import("./micro-interactions/click-burst.preview").then((m) => m.ClickBurstPreview),
   ),
+  "micro-interactions/clap-button": dynamic(() =>
+    import("./micro-interactions/clap-button.preview").then((m) => m.ClapButtonPreview),
+  ),
+  "micro-interactions/password-reveal": dynamic(() =>
+    import("./micro-interactions/password-reveal.preview").then((m) => m.PasswordRevealPreview),
+  ),
+  "micro-interactions/task-check": dynamic(() =>
+    import("./micro-interactions/task-check.preview").then((m) => m.TaskCheckPreview),
+  ),
+  "micro-interactions/resend-button": dynamic(() =>
+    import("./micro-interactions/resend-button.preview").then((m) => m.ResendButtonPreview),
+  ),
+  "micro-interactions/pin-button": dynamic(() =>
+    import("./micro-interactions/pin-button.preview").then((m) => m.PinButtonPreview),
+  ),
+  "micro-interactions/back-to-top": dynamic(() =>
+    import("./micro-interactions/back-to-top.preview").then((m) => m.BackToTopPreview),
+  ),
   "sounds/sound-kit": dynamic(() =>
     import("./sounds/sound-kit.preview").then((m) => m.SoundKitPreview),
   ),
@@ -485,6 +503,9 @@ export const previews: Record<string, ComponentType> = {
   "blocks/bloom-menu": dynamic(() =>
     import("./blocks/bloom-menu.preview").then((m) => m.BloomMenuPreview),
   ),
+  "blocks/liquid-action-menu": dynamic(() =>
+    import("./blocks/liquid-action-menu.preview").then((m) => m.LiquidActionMenuPreview),
+  ),
   "blocks/expandable-action-bar": dynamic(() =>
     import("./blocks/expandable-action-bar.preview").then((m) => m.ExpandableActionBarPreview),
   ),
@@ -496,6 +517,9 @@ export const previews: Record<string, ComponentType> = {
   ),
   "blocks/morphing-tabs": dynamic(() =>
     import("./blocks/morphing-tabs.preview").then((m) => m.MorphingTabsPreview),
+  ),
+  "blocks/swipe-deck": dynamic(() =>
+    import("./blocks/swipe-deck.preview").then((m) => m.SwipeDeckPreview),
   ),
   "blocks/swipeable-list": dynamic(() =>
     import("./blocks/swipeable-list.preview").then((m) => m.SwipeableListPreview),
@@ -524,6 +548,11 @@ export const previews: Record<string, ComponentType> = {
   "blocks/availability-scheduler": dynamic(() =>
     import("./blocks/availability-scheduler.preview").then(
       (m) => m.AvailabilitySchedulerPreview,
+    ),
+  ),
+  "blocks/flight-seat-map": dynamic(() =>
+    import("./blocks/flight-seat-map.preview").then(
+      (m) => m.FlightSeatMapPreview,
     ),
   ),
   "motion/table": dynamic(() =>

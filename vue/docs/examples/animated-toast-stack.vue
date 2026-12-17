@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { AnimatedToastStack, useAnimatedToastStack, type ToastInput, type ToastPosition } from 'beui-vue'
+import { AnimatedToastStack, Toaster, toast, useAnimatedToastStack, type ToastInput, type ToastPosition } from 'beui-vue'
 import { h, onBeforeUnmount, shallowRef } from 'vue'
 
 const positions: ToastPosition[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
 const position = shallowRef<ToastPosition>('bottom-right')
+// The stack below is driven by the hook; the global `toast()` calls further down
+// show through their own <Toaster /> at the top, so the two never share a region.
 const { toasts, showToast, updateToast, dismissToast, clearToasts, pause, resume } = useAnimatedToastStack({ defaultDuration: 3600, limit: 5 })
 const timers = new Set<number>()
 // Lucide's megaphone at 14px for neutral toasts, as the upstream preview passes.
@@ -35,18 +37,39 @@ function move(next: ToastPosition) {
   position.value = next
   showToast({ status: 'info', title: 'Position changed', description: `New toasts open from ${next}.` })
 }
-onBeforeUnmount(() => { for (const timer of timers) window.clearTimeout(timer) })
+
+// The global API: no hook and no list, just `toast()` anywhere and one <Toaster />.
+const wait = (ms: number) => new Promise<void>(resolve => {
+  const timer = window.setTimeout(() => { timers.delete(timer); resolve() }, ms)
+  timers.add(timer)
+})
+const globals: { label: string, run: () => void }[] = [
+  { label: 'toast()', run: () => { toast('Link copied') } },
+  { label: 'toast.warning', run: () => { toast.warning('Storage almost full', { description: 'Free up space before the next sync.' }) } },
+  { label: 'Undo action', run: () => { toast('Moved 4 items to trash', { action: { label: 'Undo', onClick: () => { toast.success('Restored 4 items') } } }) } },
+  { label: 'Confirm cancel', run: () => { toast('Delete this draft?', { duration: 8000, cancel: { label: 'Keep', onClick: () => {} }, action: { label: 'Delete', onClick: () => { toast('Draft deleted') } } }) } },
+  { label: 'toast.promise', run: () => { toast.promise(wait(1600).then(() => 'beui.dev'), { loading: 'Publishing', success: site => `Published to ${site}`, error: 'Could not publish' }) } },
+]
+onBeforeUnmount(() => {
+  for (const timer of timers) window.clearTimeout(timer)
+  toast.dismiss()
+})
 </script>
 
 <template>
   <div class="toast-demo">
-    <AnimatedToastStack sound :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :icons="icons" @dismiss="dismissToast" @pause="pause" @resume="resume" />
-    <div class="copy"><strong>Open a real toast</strong><p>Toasts render fixed on the screen. Change position to open a toast from that edge.</p></div>
+    <AnimatedToastStack sound close-button :hotkey="['altKey', 'KeyN']" :toasts="toasts" :position="position" placement="fixed" :max-visible="4" :icons="icons" @dismiss="dismissToast" @pause="pause" @resume="resume" />
+    <Toaster position="top-center" sound close-button :labels="{ region: 'Global notifications' }" />
+    <div class="copy"><strong>Open a real toast</strong><p>Hover, focus or tap to expand the stack. Press Alt+N for local notifications or Alt+T for global notifications.</p></div>
     <div class="row">
       <button v-for="example in examples" :key="example.label" type="button" class="action" @click="show(example)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in glyph(example.status)" :key="d" :d="d" /></svg>{{ example.label }}
       </button>
       <button type="button" class="clear" @click="clearToasts">Clear</button>
+    </div>
+    <div class="row" role="group" aria-label="Global toast()">
+      <button v-for="item in globals" :key="item.label" type="button" class="action" @click="item.run">{{ item.label }}</button>
+      <button type="button" class="clear" @click="toast.dismiss()">Dismiss all</button>
     </div>
     <div class="row edges" role="group" aria-label="Toast position">
       <button v-for="edge in positions" :key="edge" type="button" :aria-pressed="position === edge" @click="move(edge)">{{ edge }}</button>

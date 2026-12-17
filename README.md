@@ -8,7 +8,7 @@
 
 **beUI 动效组件与界面区块的 Vue 3 实现**
 
-用 Vue 3 和 motion-v 构建的复制粘贴式组件。235 个可安装条目，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
+用 Vue 3 和 motion-v 构建的复制粘贴式组件。244 个可安装条目，TypeScript 源码，支持 Nuxt SSR，可以一条命令装进你的项目。
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
@@ -81,7 +81,7 @@ Nuxt 项目把 `beui-vue/style.css` 加进 `nuxt.config.ts` 的 `css` 数组。�
 
 ## 为什么用它
 
-- **整套都有**：当前上游基线的 235 个安装条目全部有 Vue 实现，组件、区块、AI 对话界面、图表、游戏、微交互和音效在同一套目录里。
+- **整套都有**：当前上游基线的 244 个安装条目全部有 Vue 实现，组件、区块、AI 对话界面、图表、游戏、微交互和音效在同一套目录里。
 - **逐项对照**：间距、字号、弹簧参数和演示内容与 [beui.dev](https://beui.dev) 对齐，目录按变体记录还原进度。
 - **Vue 的写法**：`<script setup>` + TypeScript，复杂组件支持受控与非受控 `v-model`，用插槽组合结构；Nuxt SSR 开箱可用，包里自带编译好的 CSS。
 - **照顾到每个用户**：跟随系统的“减弱动态效果”设置，支持键盘和屏幕阅读器，自带深浅色主题；界面文案可以通过 `labels` 本地化。

@@ -1,47 +1,47 @@
 import type { PanInfo } from 'motion-v'
 import { inject, type FunctionalComponent, type InjectionKey, type VNode, type VNodeChild } from 'vue'
 import { easeOut } from './motion'
-import type { AnimatedToast, ToastClassNames, ToastPosition, ToastStatus } from './toasts'
+import type { AnimatedToast, ToastClassNames, ToastContent, ToastPosition, ToastStatus, ToastSwipeDirection } from './toasts'
 
-// Internal to the toast stack (not exported from the package): the island's
-// motion constants, the context its parts share, and two DOM helpers.
+// Internal to the toast stack (not exported from the package): its motion
+// constants, the context its parts share, and the DOM helpers.
 
-/** The island blooms out of a dot this size and folds back into one. */
-export const DOT = 40
-/**
- * One radius, never animated: the browser clamps it to half the height, so the
- * dot, the pill and the card all fall out of the size spring.
- */
-export const RADIUS = 20
-/** Closing waits a beat, so a shell resizing under the pointer never flaps. */
+/** Older toasts tuck behind the newest: each one this many px further back... */
+export const TUCK = 6
+/** ...and this much smaller. */
+export const SHRINK = 0.05
+/** Back layers drawn behind the newest toast while the stack is closed. */
+export const BACK_LAYERS = 2
+/** Toasts rise this far as they arrive and drop it again as they leave. */
+export const RISE = 8
+/** Closing waits a beat, so moving the pointer across the gap between two toasts never folds the list. */
 export const COLLAPSE_DELAY = 120
-/**
- * The island's size spring. Less bounce than SPRING_MORPH: a toast resizes
- * often, and an overshooting height reads as a wobble. Local because only this
- * shell morphs between so many sizes (upstream `ISLAND_SPRING`).
- */
-export const ISLAND_SPRING = { type: 'spring', duration: 0.45, bounce: 0.08 } as const
-export const FOLD = { duration: 0.25, ease: easeOut } as const
+export const ENTER = { duration: 0.22, ease: easeOut } as const
+export const EXIT = { duration: 0.16, ease: easeOut } as const
 export const FADE = { duration: 0.12, ease: easeOut } as const
-/**
- * New content blooms in once the shell is most of the way open, instead of
- * riding the whole spring, so it is never seen half clipped.
- */
-export const CONTENT_IN = {
-  default: ISLAND_SPRING,
-  opacity: { duration: 0.18, delay: 0.05, ease: easeOut },
-  filter: { duration: 0.22, delay: 0.05, ease: easeOut },
-} as const
-/** Overlaps the incoming fade, so a swap is a crossfade and never a blank blink. */
-export const CONTENT_OUT = { duration: 0.1, ease: easeOut } as const
-/** A status change (loading to success) morphs the icon and text in place. */
-export const SWAP = { duration: 0.24, ease: easeOut } as const
+/** A status change (loading to success) swaps the icon and text in place. */
+export const SWAP = { duration: 0.2, ease: easeOut } as const
 
 /** A swipe this far (px) or this fast (px/s) dismisses. */
-const SWIPE_DISTANCE = 72
-const SWIPE_SPEED = 520
-export const swiped = (info: PanInfo) =>
-  Math.abs(info.offset.x) > SWIPE_DISTANCE || Math.abs(info.velocity.x) > SWIPE_SPEED
+const SWIPE_DISTANCE = 48
+const SWIPE_SPEED = 500
+
+/** The direction a drag ended in, or null when it was too short and slow, or not an allowed direction. */
+export function swipeOf(info: PanInfo, directions: readonly ToastSwipeDirection[]): ToastSwipeDirection | null {
+  const { x, y } = info.offset
+  const along = Math.abs(x) >= Math.abs(y)
+  const direction: ToastSwipeDirection = along ? (x < 0 ? 'left' : 'right') : y < 0 ? 'top' : 'bottom'
+  const distance = along ? Math.abs(x) : Math.abs(y)
+  const speed = Math.abs(along ? info.velocity.x : info.velocity.y)
+  if (!directions.includes(direction) || (distance < SWIPE_DISTANCE && speed < SWIPE_SPEED)) return null
+  return direction
+}
+
+/** Where a swiped toast flies to. */
+export function flingOf(direction: ToastSwipeDirection) {
+  const sign = direction === 'left' || direction === 'top' ? -1 : 1
+  return direction === 'left' || direction === 'right' ? { x: sign * 120, y: 0 } : { x: 0, y: sign * 48 }
+}
 
 export type AnchorX = 'left' | 'right'
 export type AnchorY = 'top' | 'bottom'
@@ -49,26 +49,29 @@ export type AnchorY = 'top' | 'bottom'
 export function anchorsOf(position: ToastPosition) {
   const anchorX: AnchorX = position.endsWith('right') ? 'right' : 'left'
   const anchorY: AnchorY = position.startsWith('bottom') ? 'bottom' : 'top'
-  // Outgoing content holds the corner it was pinned to while it fades.
-  const origin = `${anchorY} ${position.endsWith('center') ? 'center' : anchorX}`
-  return { anchorX, anchorY, origin }
+  return { anchorX, anchorY }
 }
 
-export type ToastLabels = { dismiss: string; region: string; more: (count: number) => string }
+export type ToastLabels = { dismiss: string, region: string }
 
 /** What every part of one stack reads: the stack's props, strings and slots. */
 export type ToastContext = {
+  /** Set when the stack can close toasts: swipes and close buttons work only then. */
   readonly dismiss?: (id: string) => void
+  /** Closes a toast by hand: its own `onDismiss`, then the stack's. */
+  readonly close: (toast: AnimatedToast) => void
   readonly classNames?: ToastClassNames
   readonly icons?: Partial<Record<ToastStatus, VNodeChild>>
   readonly labels: ToastLabels
   readonly reduce: boolean
+  readonly closeButton: boolean
+  readonly richColors: boolean
   /** The `toast` / `renderToast` slot, when the stack was given one. */
   readonly renderToast?: (toast: AnimatedToast) => VNodeChild
   /** The `icon` slot, when the stack was given one. */
   readonly renderIcon?: (toast: AnimatedToast, status: ToastStatus) => VNodeChild
-  readonly onPause?: () => void
-  readonly onResume?: () => void
+  /** Someone started or stopped reading the stack (hover, focus or a tap). */
+  readonly onReadingChange: (reading: boolean) => void
 }
 
 export const toastContextKey: InjectionKey<ToastContext> = Symbol('animated-toast-stack')
@@ -79,19 +82,26 @@ export function injectToastContext(): ToastContext {
   return context
 }
 
-/** The island's `popAnchor().pin`, for the parts that leave through popLayout inside it. */
+/** The stack's `popAnchor().pin`, for the parts that leave through popLayout inside it. */
 export const toastPinKey: InjectionKey<(vnode: VNode) => void> = Symbol('animated-toast-pin')
 
-/** Renders a `VNodeChild` (a string, a number or vnodes) handed over in data. */
-export const ToastContent: FunctionalComponent<{ value: VNodeChild }> = ({ value }) => value
-ToastContent.props = ['value']
+/**
+ * Read by a row when it leaves, not when it renders: the ids still in the stack
+ * tell a row that stepped back from one that was dismissed. Mutated by the stack.
+ */
+export type ToastExitState = { ids: Set<string> }
+export const toastExitKey: InjectionKey<ToastExitState> = Symbol('animated-toast-exit')
+
+/** Renders content handed over in data: a string, a number, vnodes, or a function returning them. */
+export const ToastNode: FunctionalComponent<{ value: ToastContent }> = ({ value }) => (typeof value === 'function' ? value() : value)
+ToastNode.props = ['value']
 
 /** A stable key for content that may be a vnode: only strings and numbers name themselves. */
-export const textKey = (value: VNodeChild) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '')
+export const textKey = (value: ToastContent) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '')
 
-type PopBox = { width: number; height: number; top: number; left: number; right: number; bottom: number }
+type PopBox = { width: number, height: number, top: number, left: number, right: number, bottom: number }
 
-/** Marks an element that may leave through `popLayout`: `corner` pins it to the island's corner, `start` to the top left. */
+/** Marks an element that may leave through `popLayout`: `corner` pins it to the stack's corner, `start` to the top left. */
 export const POP_ATTR = 'data-toast-pop'
 
 /**
@@ -101,10 +111,10 @@ export const POP_ATTR = 'data-toast-pop'
  * exact computed size. motion-v measures each one as Vue removes it (so a
  * second leaving row is measured after the first already left the flow) and
  * pins by the top edge only, at whole pixels. This finishes the job the React
- * way: `measure` every candidate in the island's `onBeforeUpdate`, then `pin`
+ * way: `measure` every candidate in the stack's `onBeforeUpdate`, then `pin`
  * from the leaving element's `@vue:unmounted`, once motion-v has popped it.
  */
-export function popAnchor(anchors: () => { x: AnchorX; y: AnchorY }) {
+export function popAnchor(anchors: () => { x: AnchorX, y: AnchorY }) {
   const boxes = new WeakMap<Element, PopBox>()
   function box(element: HTMLElement): PopBox {
     const parent = element.offsetParent

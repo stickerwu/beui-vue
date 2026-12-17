@@ -6346,14 +6346,21 @@
      "type": "((id: string) => void)",
      "required": false,
      "defaultValue": null,
-     "description": "Called with the toast id on close or swipe. Swipe and close work only when set."
+     "description": "Called with the toast id when it closes: by hand, by swipe or when its time runs out. Closing works only when set."
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "required": false,
+     "defaultValue": "4000",
+     "description": "Time before a toast without its own `duration` closes, in ms; 0 keeps toasts open. Default: 4000"
     },
     {
      "name": "position",
      "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
      "required": false,
-     "defaultValue": "bottom-right",
-     "description": "Screen corner or edge the stack anchors to. Default: \"bottom-right\""
+     "defaultValue": "bottom-center",
+     "description": "Screen corner or edge the stack anchors to. Default: \"bottom-center\""
     },
     {
      "name": "placement",
@@ -6384,11 +6391,67 @@
      "description": "Element to portal into. Defaults to `document.body`."
     },
     {
+     "name": "offset",
+     "type": "ToastOffset",
+     "required": false,
+     "defaultValue": "24",
+     "description": "Space from the viewport edges at 640px and wider. Default: 24"
+    },
+    {
+     "name": "mobileOffset",
+     "type": "ToastOffset",
+     "required": false,
+     "defaultValue": "16",
+     "description": "Space from the viewport edges below 640px. Default: 16"
+    },
+    {
      "name": "maxVisible",
      "type": "number",
      "required": false,
-     "defaultValue": "4",
-     "description": "How many toasts the open island lists. Default 4."
+     "defaultValue": "3",
+     "description": "How many toasts the stack holds on screen; the open list shows them all. Default: 3"
+    },
+    {
+     "name": "expand",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Show the toasts as an open list all the time instead of tucked behind each other. Default: false"
+    },
+    {
+     "name": "gap",
+     "type": "number",
+     "required": false,
+     "defaultValue": "8",
+     "description": "Space between toasts in the open list, in px. Default: 8"
+    },
+    {
+     "name": "closeButton",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Show a close button on every toast. A toast's own `closeButton` wins. Default: false"
+    },
+    {
+     "name": "richColors",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Tint each toast in its status colour. A toast's own `richColors` wins. Default: false"
+    },
+    {
+     "name": "swipeDirections",
+     "type": "ToastSwipeDirection[]",
+     "required": false,
+     "defaultValue": null,
+     "description": "Directions a toast can be swiped away in. Default: left, right and toward the stack's edge"
+    },
+    {
+     "name": "hotkey",
+     "type": "string[]",
+     "required": false,
+     "defaultValue": "[\"altKey\", \"KeyT\"]",
+     "description": "Keys that move focus to the stack and open it, as `KeyboardEvent` flags and codes. Empty turns it off. Default: [\"altKey\", \"KeyT\"]"
     },
     {
      "name": "className",
@@ -6416,11 +6479,11 @@
      "type": "((toast: AnimatedToast) => ReactNode)",
      "required": false,
      "defaultValue": null,
-     "description": "Renders a toast's whole body in place of the built-in layout."
+     "description": "Renders a toast's whole body in place of the built-in pill."
     },
     {
      "name": "labels",
-     "type": "Partial<{ dismiss: string; region: string; more: string; }>",
+     "type": "Partial<{ dismiss: string; region: string; }>",
      "required": false,
      "defaultValue": null,
      "description": "Override any built-in string."
@@ -6430,23 +6493,194 @@
      "type": "boolean",
      "required": false,
      "defaultValue": "false",
-     "description": "Play a two-note chime when a new toast arrives. Off by default; a\n`SoundProvider` can mute it app-wide."
+     "description": "Play a sound for each status: rising mallet notes for success, falling\nwooden knocks for an error, a bell for info, warning and neutral, and a\nsoft pop when a loading toast appears. A loading toast that turns into\nsuccess or an error plays that result. One sound per update, error first.\nOff by default; a `SoundProvider` can mute it app-wide. Default: false"
     },
     {
      "name": "onPause",
      "type": "(() => void)",
      "required": false,
      "defaultValue": null,
-     "description": "Called when the island opens (hover, focus or a tap). Pass the hook's\n`pause` so toasts don't run out while someone is reading them."
+     "description": "Called when someone starts reading the stack (hover, focus or a tap). Countdowns hold until it closes."
     },
     {
      "name": "onResume",
      "type": "(() => void)",
      "required": false,
      "defaultValue": null,
-     "description": "Called when it closes again. Pass the hook's `resume`."
+     "description": "Called when they stop and the countdowns run again."
     }
    ]
+  },
+  {
+   "displayName": "Toaster",
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Name for this toaster; toasts with a matching `toasterId` show here. Default: none, for toasts without one"
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    },
+    {
+     "name": "onPause",
+     "type": "(() => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called when someone starts reading the stack (hover, focus or a tap). Countdowns hold until it closes."
+    },
+    {
+     "name": "gap",
+     "type": "number",
+     "required": false,
+     "defaultValue": null,
+     "description": "Space between toasts in the open list, in px. Default: 8"
+    },
+    {
+     "name": "offset",
+     "type": "ToastOffset",
+     "required": false,
+     "defaultValue": null,
+     "description": "Space from the viewport edges at 640px and wider. Default: 24"
+    },
+    {
+     "name": "position",
+     "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+     "required": false,
+     "defaultValue": "bottom-center",
+     "description": "Screen corner or edge the stack anchors to. Default: \"bottom-center\""
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "required": false,
+     "defaultValue": null,
+     "description": "Time before a toast without its own `duration` closes, in ms; 0 keeps toasts open. Default: 4000"
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ dismiss: string; region: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string."
+    },
+    {
+     "name": "closeButton",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Show a close button on every toast. A toast's own `closeButton` wins. Default: false"
+    },
+    {
+     "name": "richColors",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Tint each toast in its status colour. A toast's own `richColors` wins. Default: false"
+    },
+    {
+     "name": "classNames",
+     "type": "ToastClassNames",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes for each inner part, keyed by slot."
+    },
+    {
+     "name": "portal",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Render into a portal. Defaults to true when the placement is fixed."
+    },
+    {
+     "name": "portalRoot",
+     "type": "Element | null",
+     "required": false,
+     "defaultValue": null,
+     "description": "Element to portal into. Defaults to `document.body`."
+    },
+    {
+     "name": "mobileOffset",
+     "type": "ToastOffset",
+     "required": false,
+     "defaultValue": null,
+     "description": "Space from the viewport edges below 640px. Default: 16"
+    },
+    {
+     "name": "maxVisible",
+     "type": "number",
+     "required": false,
+     "defaultValue": null,
+     "description": "How many toasts the stack holds on screen; the open list shows them all. Default: 3"
+    },
+    {
+     "name": "expand",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Show the toasts as an open list all the time instead of tucked behind each other. Default: false"
+    },
+    {
+     "name": "swipeDirections",
+     "type": "ToastSwipeDirection[]",
+     "required": false,
+     "defaultValue": null,
+     "description": "Directions a toast can be swiped away in. Default: left, right and toward the stack's edge"
+    },
+    {
+     "name": "hotkey",
+     "type": "string[]",
+     "required": false,
+     "defaultValue": null,
+     "description": "Keys that move focus to the stack and open it, as `KeyboardEvent` flags and codes. Empty turns it off. Default: [\"altKey\", \"KeyT\"]"
+    },
+    {
+     "name": "icons",
+     "type": "Partial<Record<ToastStatus, ReactNode>>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Icons per status, used in place of the built-in ones."
+    },
+    {
+     "name": "renderToast",
+     "type": "((toast: AnimatedToast) => ReactNode)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Renders a toast's whole body in place of the built-in pill."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Play a sound for each status: rising mallet notes for success, falling\nwooden knocks for an error, a bell for info, warning and neutral, and a\nsoft pop when a loading toast appears. A loading toast that turns into\nsuccess or an error plays that result. One sound per update, error first.\nOff by default; a `SoundProvider` can mute it app-wide. Default: false"
+    },
+    {
+     "name": "onResume",
+     "type": "(() => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called when they stop and the countdowns run again."
+    }
+   ]
+  },
+  {
+   "displayName": "ToastContent",
+   "props": []
+  },
+  {
+   "displayName": "ToastOffset",
+   "props": []
+  },
+  {
+   "displayName": "ToastOptions",
+   "props": []
   },
   {
    "displayName": "useAnimatedToastStack",
@@ -6462,8 +6696,8 @@
      "name": "defaultDuration",
      "type": "number",
      "required": false,
-     "defaultValue": "4200",
-     "description": "Time before a toast without its own `duration` closes, in ms. Default: 4200"
+     "defaultValue": "4000",
+     "description": "Time before a toast without its own `duration` closes, in ms. Default: 4000"
     },
     {
      "name": "limit",
@@ -6845,6 +7079,48 @@
      "required": false,
      "defaultValue": null,
      "description": "Override any built-in string. `{count}` fills `showMore`."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
+ "components/motion/back-to-top.tsx": [
+  {
+   "displayName": "BackToTop",
+   "props": [
+    {
+     "name": "target",
+     "type": "RefObject<HTMLElement | null>",
+     "required": false,
+     "defaultValue": null,
+     "description": "The scroll container to watch and scroll. Default: the window"
+    },
+    {
+     "name": "threshold",
+     "type": "number",
+     "required": false,
+     "defaultValue": "300",
+     "description": "How far the content must scroll before the button shows, in px. Default: 300"
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ backToTop: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Play a rising lift when pressed. Off by default; a `SoundProvider` can mute it app-wide."
     },
     {
      "name": "className",
@@ -8585,6 +8861,83 @@
      "required": false,
      "defaultValue": null,
      "description": "IntersectionObserver root margin used by the viewport trigger."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
+ "components/motion/clap-button.tsx": [
+  {
+   "displayName": "ClapButton",
+   "props": [
+    {
+     "name": "count",
+     "type": "number",
+     "required": false,
+     "defaultValue": null,
+     "description": "Total claps from everyone, including the viewer's, for controlled use."
+    },
+    {
+     "name": "defaultCount",
+     "type": "number",
+     "required": false,
+     "defaultValue": "0",
+     "description": "Total claps it starts with when uncontrolled. Default: 0"
+    },
+    {
+     "name": "onCountChange",
+     "type": "((count: number) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the new total after each clap."
+    },
+    {
+     "name": "claps",
+     "type": "number",
+     "required": false,
+     "defaultValue": null,
+     "description": "Claps from this viewer, for controlled use."
+    },
+    {
+     "name": "defaultClaps",
+     "type": "number",
+     "required": false,
+     "defaultValue": "0",
+     "description": "Claps from this viewer it starts with when uncontrolled. Default: 0"
+    },
+    {
+     "name": "onClapsChange",
+     "type": "((claps: number) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the viewer's new clap count after each clap."
+    },
+    {
+     "name": "maxClaps",
+     "type": "number",
+     "required": false,
+     "defaultValue": "50",
+     "description": "Most claps one viewer can give. At the cap a press shakes the hands instead. Default: 50"
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ label: string; labelMax: string; streak: string; max: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a pop per clap, rising with the streak, and a low tap at the cap. Off by default; a `SoundProvider` can mute it app-wide."
     },
     {
      "name": "className",
@@ -12221,6 +12574,90 @@
    ]
   }
  ],
+ "components/motion/flight-seat-map.tsx": [
+  {
+   "displayName": "FlightSeatMap",
+   "props": [
+    {
+     "name": "layout",
+     "type": "SeatMapLayout",
+     "required": true,
+     "defaultValue": null,
+     "description": "The cabin layout: seat columns, aisles, sections, exit rows and skipped rows."
+    },
+    {
+     "name": "passengers",
+     "type": "SeatPassenger[]",
+     "required": true,
+     "defaultValue": null,
+     "description": "Everyone who needs a seat. One passenger makes it a single-seat picker."
+    },
+    {
+     "name": "taken",
+     "type": "string[]",
+     "required": false,
+     "defaultValue": "[]",
+     "description": "Seat ids that are already taken, such as [\"3C\", \"12A\"]."
+    },
+    {
+     "name": "value",
+     "type": "SeatSelection",
+     "required": false,
+     "defaultValue": null,
+     "description": "Selected seats, for controlled use."
+    },
+    {
+     "name": "defaultValue",
+     "type": "SeatSelection",
+     "required": false,
+     "defaultValue": "{}",
+     "description": "Selected seats at first, when uncontrolled. Default: {}"
+    },
+    {
+     "name": "onChange",
+     "type": "((value: SeatSelection) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the whole selection whenever a passenger's seat changes."
+    },
+    {
+     "name": "currency",
+     "type": "string",
+     "required": false,
+     "defaultValue": "USD",
+     "description": "ISO 4217 currency code for seat prices. Default: \"USD\""
+    },
+    {
+     "name": "tilt",
+     "type": "number",
+     "required": false,
+     "defaultValue": "42",
+     "description": "How far the cabin floor tips away from the viewer, in degrees. 0 draws it flat from above. Default: 42"
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a pop when a head lands in a seat, a flick when a seat is given up, a click when switching passengers and a buzz on a taken seat. Off by default; a `SoundProvider` can mute it app-wide. Default: false"
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ map: string; row: string; aisleColumn: string; seat: string; window: string; middle: string; aisle: string; standard: string; \"extra-legroom\": string; premium: string; available: string; taken: string; ... 10 more ...; hint: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
  "components/motion/follow-button.tsx": [
   {
    "displayName": "FollowButton",
@@ -12735,6 +13172,104 @@
      "required": false,
      "defaultValue": null,
      "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
+ "components/motion/liquid-action-menu.tsx": [
+  {
+   "displayName": "LiquidActionMenu",
+   "props": [
+    {
+     "name": "items",
+     "type": "LiquidActionItem[]",
+     "required": true,
+     "defaultValue": null,
+     "description": "Actions, listed top to bottom."
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Whether the menu is open (controlled)."
+    },
+    {
+     "name": "defaultOpen",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Initial open state when uncontrolled. Default: false."
+    },
+    {
+     "name": "onOpenChange",
+     "type": "((open: boolean) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called when the menu opens or closes."
+    },
+    {
+     "name": "side",
+     "type": "\"top\" | \"bottom\"",
+     "required": false,
+     "defaultValue": "top",
+     "description": "Side of the trigger the actions rise toward. Default: \"top\"."
+    },
+    {
+     "name": "align",
+     "type": "\"start\" | \"center\" | \"end\"",
+     "required": false,
+     "defaultValue": "end",
+     "description": "How the pills line up against the trigger. Default: \"end\"."
+    },
+    {
+     "name": "gap",
+     "type": "number",
+     "required": false,
+     "defaultValue": "10",
+     "description": "Space between pills and between the trigger and the nearest pill, in px. Default: 10."
+    },
+    {
+     "name": "closeOnSelect",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "true",
+     "description": "Close the menu after an action is picked. Default: true."
+    },
+    {
+     "name": "icon",
+     "type": "ReactNode",
+     "required": false,
+     "defaultValue": null,
+     "description": "Icon in the trigger, turned 45 degrees while open. Default: a plus."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ trigger: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Translated strings."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Class names for the root."
+    },
+    {
+     "name": "triggerClassName",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Class names for the trigger button."
+    },
+    {
+     "name": "itemClassName",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Class names for every action pill."
     }
    ]
   }
@@ -15409,6 +15944,153 @@
    ]
   }
  ],
+ "components/motion/password-reveal.tsx": [
+  {
+   "displayName": "PasswordReveal",
+   "props": [
+    {
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "The password, for controlled use."
+    },
+    {
+     "name": "defaultValue",
+     "type": "string",
+     "required": false,
+     "defaultValue": "",
+     "description": "The starting password when uncontrolled. Default: \"\""
+    },
+    {
+     "name": "onValueChange",
+     "type": "((value: string) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the new text on every edit."
+    },
+    {
+     "name": "visible",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Whether the password shows as plain text, for controlled use."
+    },
+    {
+     "name": "defaultVisible",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Whether it starts shown when uncontrolled. Default: false"
+    },
+    {
+     "name": "onVisibleChange",
+     "type": "((visible: boolean) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the next state when the eye button is pressed."
+    },
+    {
+     "name": "autoComplete",
+     "type": "string",
+     "required": false,
+     "defaultValue": "current-password",
+     "description": "Browser autofill hint for the input. Default: \"current-password\""
+    },
+    {
+     "name": "inputClassName",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes for the input itself; `className` styles the outer wrapper."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ password: string; show: string; hide: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a glassy reveal on show and a light tap on hide. Off by default; a `SoundProvider` can mute it app-wide."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
+ "components/motion/pin-button.tsx": [
+  {
+   "displayName": "PinButton",
+   "props": [
+    {
+     "name": "pinned",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Whether the item is pinned, for controlled use."
+    },
+    {
+     "name": "defaultPinned",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Whether it starts pinned when uncontrolled. Default: false"
+    },
+    {
+     "name": "onPinnedChange",
+     "type": "((pinned: boolean) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the next state when the pin is toggled."
+    },
+    {
+     "name": "showLabel",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "true",
+     "description": "Show Pin / Pinned next to the icon. Icon only, with a tooltip, when false. Default: true"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "What is being pinned, for the accessible name (\"Pin {name}\")."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ pin: string; pinned: string; pinName: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a snap on pin and a soft lift on unpin. Off by default; a `SoundProvider` can mute it app-wide."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
  "components/motion/plinko.tsx": [
   {
    "displayName": "Plinko",
@@ -17211,6 +17893,62 @@
    ]
   }
  ],
+ "components/motion/resend-button.tsx": [
+  {
+   "displayName": "ResendButton",
+   "props": [
+    {
+     "name": "seconds",
+     "type": "number",
+     "required": false,
+     "defaultValue": "30",
+     "description": "Length of the cooldown, in seconds. Default: 30"
+    },
+    {
+     "name": "onResend",
+     "type": "(() => unknown)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Sends the code again. Return a promise to show Sending until it settles; Code sent shows once it resolves, then the cooldown restarts."
+    },
+    {
+     "name": "startOnMount",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "true",
+     "description": "Start in the cooldown, as right after the first code was sent. Default: true"
+    },
+    {
+     "name": "onAvailable",
+     "type": "(() => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called once the cooldown ends and the button can be pressed again."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ resend: string; cooldown: string; sending: string; sent: string; wait: string; available: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a send on press and a ping once it can resend. Off by default; a `SoundProvider` can mute it app-wide."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
  "components/motion/scroll-progress.tsx": [
   {
    "displayName": "ScrollProgress",
@@ -18467,6 +19205,139 @@
    ]
   }
  ],
+ "components/motion/swipe-deck.tsx": [
+  {
+   "displayName": "SwipeDeck",
+   "props": [
+    {
+     "name": "items",
+     "type": "T[]",
+     "required": true,
+     "defaultValue": null,
+     "description": "Every card, top of the deck first. Swiped cards stay in the list and are skipped."
+    },
+    {
+     "name": "renderCard",
+     "type": "(item: T) => ReactNode",
+     "required": true,
+     "defaultValue": null,
+     "description": "The card's content. Fills the card frame."
+    },
+    {
+     "name": "value",
+     "type": "SwipeDeckDecision[]",
+     "required": false,
+     "defaultValue": null,
+     "description": "Swipes made so far, oldest first, for controlled use."
+    },
+    {
+     "name": "defaultValue",
+     "type": "SwipeDeckDecision[]",
+     "required": false,
+     "defaultValue": "[]",
+     "description": "Swipes already made when uncontrolled. Default: []"
+    },
+    {
+     "name": "onValueChange",
+     "type": "((value: SwipeDeckDecision[]) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with every swipe made so far after a swipe or an undo."
+    },
+    {
+     "name": "onSwipe",
+     "type": "((item: T, direction: SwipeDirection) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the card and direction when a card is swiped away."
+    },
+    {
+     "name": "onUndo",
+     "type": "((item: T, direction: SwipeDirection) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the card and the direction it had left in when an undo brings it back."
+    },
+    {
+     "name": "threshold",
+     "type": "number",
+     "required": false,
+     "defaultValue": "110",
+     "description": "Drag distance that swipes a card away on release (px). A fast flick needs less. Default: 110"
+    },
+    {
+     "name": "visible",
+     "type": "number",
+     "required": false,
+     "defaultValue": "3",
+     "description": "Cards drawn in the stack, the top card included. Default: 3"
+    },
+    {
+     "name": "controls",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "true",
+     "description": "Show the pass, undo and like buttons under the deck. Default: true"
+    },
+    {
+     "name": "leftIcon",
+     "type": "ReactNode",
+     "required": false,
+     "defaultValue": null,
+     "description": "Icon for the pass button. Default: an X icon"
+    },
+    {
+     "name": "rightIcon",
+     "type": "ReactNode",
+     "required": false,
+     "defaultValue": null,
+     "description": "Icon for the like button. Default: a heart icon"
+    },
+    {
+     "name": "empty",
+     "type": "ReactNode",
+     "required": false,
+     "defaultValue": null,
+     "description": "Shown once every card is swiped. Default: the \"No more cards\" message"
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a whoosh on each swipe and a lift on undo. Default: false"
+    },
+    {
+     "name": "aria-label",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Accessible name for the deck. Default: \"Card deck\""
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ label: string; card: string; left: string; right: string; undo: string; swipedLeft: string; swipedRight: string; restored: string; empty: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root element."
+    },
+    {
+     "name": "cardClassName",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto each card frame."
+    }
+   ]
+  }
+ ],
  "components/motion/swipeable-list.tsx": [
   {
    "displayName": "SwipeableList",
@@ -18933,6 +19804,62 @@
      "required": false,
      "defaultValue": null,
      "description": "Classes merged onto the root element."
+    }
+   ]
+  }
+ ],
+ "components/motion/task-check.tsx": [
+  {
+   "displayName": "TaskCheck",
+   "props": [
+    {
+     "name": "checked",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": null,
+     "description": "Whether the task is done, for controlled use."
+    },
+    {
+     "name": "defaultChecked",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Whether the task starts done when uncontrolled. Default: false"
+    },
+    {
+     "name": "onCheckedChange",
+     "type": "((checked: boolean) => void)",
+     "required": false,
+     "defaultValue": null,
+     "description": "Called with the next state when the task is checked or unchecked."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": false,
+     "defaultValue": null,
+     "description": "The task text. It is the checkbox's label and is truncated to one line."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "required": false,
+     "defaultValue": null,
+     "description": "Classes merged onto the root label element."
+    },
+    {
+     "name": "labels",
+     "type": "Partial<{ task: string; }>",
+     "required": false,
+     "defaultValue": null,
+     "description": "Override any built-in string, e.g. for translation."
+    },
+    {
+     "name": "sound",
+     "type": "boolean",
+     "required": false,
+     "defaultValue": "false",
+     "description": "Play a check on done and a light tap on undo. Off by default; a `SoundProvider` can mute it app-wide."
     }
    ]
   }

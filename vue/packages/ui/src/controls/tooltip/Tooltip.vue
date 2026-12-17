@@ -561,7 +561,7 @@ defineExpose({ close, open: () => openNow() })
 .be-tip-host { display: contents; }
 .be-tip-fallback { border: 1px solid var(--beui-border); background: var(--beui-card); color: var(--beui-foreground); border-radius: .55rem; padding: .5rem .85rem; font: inherit; font-size: .8rem; cursor: pointer; }
 .be-tip-positioner { pointer-events: none; position: fixed; left: 0; top: 0; z-index: 9999; width: max-content; max-width: calc(100vw - 16px); }
-.be-tip-surface { display: block; box-sizing: border-box; max-width: min(20rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); padding: .25rem .75rem; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16);
+.be-tip-surface { display: block; box-sizing: border-box; max-width: min(20rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: break-word; border: 1px solid var(--beui-border); border-radius: 13px; /* half a one-line tooltip: one line reads as a pill, taller content gets rounded corners */ background: var(--beui-background); padding: .25rem .75rem; font-size: .75rem; line-height: 1rem; font-weight: 500; color: var(--beui-foreground); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16);
   transform-origin: var(--tooltip-origin, center); opacity: 0; transform: scale(.97); transition: opacity .12s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }
 .be-tip-surface.reduced { transform: none; }
 .be-tip-surface[data-open] { opacity: 1; transform: none; transition-duration: .18s; }

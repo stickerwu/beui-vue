@@ -8,7 +8,7 @@
 
 **beUI's motion components and interface blocks, rebuilt for Vue 3**
 
-Copy-paste components built with Vue 3 and motion-v. 235 installable items, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
+Copy-paste components built with Vue 3 and motion-v. 244 installable items, TypeScript source, Nuxt SSR ready, one command to add any of them to your project.
 
 [![MIT](https://img.shields.io/badge/license-MIT-41b883?style=flat-square)](./LICENSE)
 [![Vue 3.5+](https://img.shields.io/badge/Vue-3.5%2B-41b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
@@ -81,7 +81,7 @@ For Nuxt, add `beui-vue/style.css` to the `css` array in `nuxt.config.ts`. See t
 
 ## Why use it
 
-- **The whole library**: all 235 installable items in the current upstream baseline have a Vue implementation, across components, blocks, AI chat interfaces, charts, games, micro-interactions and sounds in one catalog.
+- **The whole library**: all 244 installable items in the current upstream baseline have a Vue implementation, across components, blocks, AI chat interfaces, charts, games, micro-interactions and sounds in one catalog.
 - **Matched item by item**: spacing, type, spring settings and demo content follow [beui.dev](https://beui.dev), and the catalog tracks review progress per variant.
 - **Written for Vue**: `<script setup>` with TypeScript, controlled and uncontrolled `v-model` on larger components, and slots for composition. Nuxt SSR works out of the box, and the package ships compiled CSS.
 - **For every user**: follows the system reduced-motion setting, works with the keyboard and screen readers, has light and dark themes, and user-facing strings can be localised through `labels`.

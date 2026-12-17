@@ -139,7 +139,7 @@ onBeforeUnmount(() => { if (frame) cancelAnimationFrame(frame) })
 
 <style>
 .chart-tip-position { position: fixed; left: 0; top: 0; z-index: 9999; width: max-content; max-width: calc(100vw - 16px); pointer-events: none; }
-.chart-tip { display: block; box-sizing: border-box; max-width: min(16rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: anywhere; padding: 4px 12px; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); transform-origin: var(--chart-tip-origin, center); }
+.chart-tip { display: block; box-sizing: border-box; max-width: min(16rem, calc(100vw - 16px)); white-space: normal; overflow-wrap: anywhere; padding: 4px 12px; border: 1px solid var(--beui-border); border-radius: 13px; background: var(--beui-background); color: var(--beui-foreground); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); transform-origin: var(--chart-tip-origin, center); }
 .chart-tip-enter-active { transition: opacity .18s cubic-bezier(.16, 1, .3, 1), transform .18s cubic-bezier(.16, 1, .3, 1); }
 .chart-tip-leave-active { transition: opacity .12s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }
 .chart-tip-enter-from, .chart-tip-leave-to { opacity: 0; transform: scale(.97); }

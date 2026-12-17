@@ -10,15 +10,14 @@ import { registryUsage } from './registry-usage.mjs'
 import { copiedImport, copiedStyles } from './registry-imports.mjs'
 import { apiDocs } from './api-docs.mjs'
 import { npmUsage, publishedApi, publishedInstallSlugs, publishedVersion } from './published-api.mjs'
+import { baseline, upstreamFile } from './upstream.mjs'
 
-// The root sync commit in this repository's history, so CI checkouts can resolve it.
-const baseline = '2e9eb6cd9e69c0afcdba5ab27a0c4155bc6cb444'
 const root = new URL('../', import.meta.url)
 const repo = fileURLToPath(new URL('../', root))
 const ports = await readPorts()
 
 function pinnedModule(path) {
-  const file = execFileSync('git', ['show', `${baseline}:${path}`], {cwd: repo, encoding: 'utf8'})
+  const file = upstreamFile(path)
   return ts.transpileModule(file, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
 }
 
@@ -182,7 +181,7 @@ if (process.argv.includes('--docs')) {
     agents: ['AI Agents', '/components/agents', 'Animated AI agent components', 'Build clear, responsive AI experiences with open-source Vue components for agent reasoning, progress, tool activity, and conversation states.', 'All agent components'],
     charts: ['Charts', '/charts', 'Animated Vue charts', 'Explore interactive activity heatmaps, monthly returns, and price target charts. Copy the Vue source and customize it for your data.', 'All charts'],
     casino: ['Casino', '/casino', 'Animated Vue casino games', 'Explore animated crash, mines, plinko and slide games with fair built-in outcomes or server-decided results. Copy the Vue source and wire it to your own game logic.', 'All casino games'],
-    'micro-interactions': ['Micro Interactions', '/micro-interactions', 'Micro Interactions', 'Small animated controls for Vue: likes, votes, saves, follows, polls, reactions, sharing, downloads, deletes and more. Copy the source and drop them in.', 'All micro interactions', 'Small animated controls for Vue. Copy the source and drop them in.'],
+    'micro-interactions': ['Micro Interactions', '/micro-interactions', 'Micro Interactions', 'Twenty-eight animated controls for Vue, from likes and votes to clap, task check-off, password reveal, resend code, pin and back to top. Copy the source and drop them in.', 'All micro interactions', 'Twenty-eight animated controls for Vue, ready to copy into your app.'],
     sounds: ['Sounds', '/sounds', 'Sounds', 'Forty-eight interface sounds for Vue: tap, press, type, select, toggle, open, close, success, error, notify, check, send and more. Synthesized live with Web Audio, no audio files. Install one or all.', 'All sounds', 'Interface sounds for the web, synthesized live. Press one to hear it.'],
   }
   // Section <title>s, after beui.dev's ("Animated React Components: Free Framer Motion UI").
@@ -197,12 +196,12 @@ if (process.argv.includes('--docs')) {
   }
   const guidesZh = await readJson('.vitepress/theme/i18n/guides.zh.json').catch(() => ({}))
   const {componentDates} = await import(moduleURL(pinnedModule('lib/component-dates.ts')))
-  const nativeCatalog = JSON.parse(execFileSync('git', ['show', `${baseline}:lib/native/catalog.json`], {cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28}))
+  const nativeCatalog = JSON.parse(upstreamFile('lib/native/catalog.json'))
   const isNewBadge = item => item.badge === 'new' && Date.parse(`${item.launchedAt}T00:00:00Z`) + 7 * 86400000 > Date.now()
   const creditOf = credit => credit ? {name: credit.name, url: credit.url, avatar: credit.avatar ?? null} : null
   // Home tiles show what beui.dev's LandingComponentCard shows: the page-level preview
   // (`<category>/<page slug>`) when one exists, otherwise the first example.
-  const previewKeys = new Set([...execFileSync('git', ['show', `${baseline}:components/previews/index.tsx`], {cwd: repo, encoding: 'utf8'}).matchAll(/^\s*"([a-z-]+\/[a-z0-9-]+)":/gm)].map(match => match[1]))
+  const previewKeys = new Set([...upstreamFile('components/previews/index.tsx').matchAll(/^\s*"([a-z-]+\/[a-z0-9-]+)":/gm)].map(match => match[1]))
   const tileOf = (category, page, group) => {
     const examples = group.flatMap(entry => (entry.examples ?? []).map(example => ({slug: entry.slug, variant: entry.examples.length > 1 ? example.slug : null, key: example.previewKey})))
     const pageKey = `${category}/${page.slug}`

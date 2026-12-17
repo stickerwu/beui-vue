@@ -311,6 +311,11 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
         answer:
           "The shortcut is Cmd or Ctrl plus B, defined as a constant at the top of the source file. Since you own the code, change it there.",
       },
+      {
+        question: "How do I change a menu item's corners?",
+        answer:
+          "Pass a radius utility such as rounded-2xl to AnimatedSidebarMenuButton's className. The selected highlight inherits the radius of the button or link.",
+      },
     ],
   },
 
@@ -368,6 +373,11 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
         question: "Can I use my own button as the trigger?",
         answer:
           "Yes. Pass a button element, or a component that forwards its props and ref to a button, to the render prop of CollapsibleTrigger. It receives the aria attributes, the click handler and the ref.",
+      },
+      {
+        question: "Why does the content below the collapsible jump when it opens?",
+        answer:
+          "The collapsible animates with transforms only and never animates height, so content outside it moves to its new place in one step. To make it glide with the box, wrap the Collapsible and the content below in a LayoutGroup from motion/react, and wrap the content below in a motion.div with layout=\"position\" and transition={{ layout: SPRING_LAYOUT }} from @/lib/ease.",
       },
     ],
   },
@@ -913,7 +923,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A news, ticker or announcement bar loops short messages across the top of a page.",
     ],
     accessibility:
-      "The content is duplicated to make the loop seamless, and the copy is hidden from screen readers and made inert, so assistive technology reads each item once and keyboard users do not tab through duplicates. Pause on hover is on by default, which gives mouse users time to read moving content.",
+      "The content is duplicated to make the loop seamless, and the copy is hidden from screen readers and made inert, so assistive technology reads each item once and keyboard users do not tab through duplicates. Pause on hover is on by default, which gives mouse users time to read moving content. With reduced motion turned on, the track stops, the copy is removed, and the row scrolls by hand so items past the edge stay reachable.",
     faq: [
       {
         question: "How do I make an infinite scrolling logo marquee in React?",
@@ -1000,7 +1010,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A product page or card wants a select that grows into its menu instead of opening a separate floating panel.",
     ],
     accessibility:
-      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape or a click outside closes the menu and returns focus to the trigger, and the closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
+      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
     faq: [
       {
         question: "How do I make a custom animated select in React?",
@@ -1573,29 +1583,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "animated-toast-stack": {
     overview:
-      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, which grows to fit a long title on up to two lines before an ellipsis, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
+      "Animated Toast Stack is a small React toast notification component built with Framer Motion, with the same API as Sonner. Render one Toaster and call toast() from anywhere: toast.success, info, warning, error, loading, promise, custom and dismiss. Each toast is a 36px pill with a status icon, a one-line title and optional action, cancel and close buttons; a description turns it into a small two-line card, and rich colors tint it in its status colour. Older toasts tuck 6px behind the newest and shrink, and hover, focus or a tap fans the stack out into a list, or set expand to keep it open. toast.promise shows loading, then success or error, and a toast updated by id swaps its icon and text in place. Toasts swipe away sideways or toward their edge. Set a position per toast, offsets, a gap and several named toasters. For state you own, useAnimatedToastStack with AnimatedToastStack does the same. With sound on, each status has its own sound.",
     useWhen: [
       "A form or settings page confirms a save, then shows an error with a retry action if the request fails.",
-      "An upload or export starts with a loading toast that updates in place to success when it finishes.",
-      "A dashboard shows short notifications in a screen corner without blocking the page.",
+      "An upload or export runs through toast.promise: loading while it works, then success or error.",
+      "A delete or archive offers Undo in the toast instead of a confirm dialog.",
     ],
     accessibility:
-      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the island shows one at a time. The island is a labeled Notifications region that Tab reaches; focusing it opens the list, where each close control is a real button labeled Dismiss toast and actions render as buttons, and Escape closes it. Countdowns pause while the island is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, the island resizes at once and toasts change with opacity fades only; swipe to dismiss still works.",
+      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the stack shows one at a time. The stack is a labeled Notifications region that Tab reaches, and Alt+T (the hotkey prop) moves focus to it from anywhere; focusing it fans out the list, where actions, cancel and close are real buttons (close is labeled Dismiss toast), and Escape folds it back. Countdowns hold while the stack is open and while the tab is hidden, and a loading toast never times out. With reduced motion enabled, toasts appear and leave with opacity fades only; swipe to dismiss still works.",
     faq: [
       {
         question: "How do I add toast notifications in React?",
         answer:
-          "Install the component with the shadcn CLI, call useAnimatedToastStack, and render AnimatedToastStack with the returned toasts and dismissToast as onDismiss. Call showToast with a title, description and status to add one.",
+          "Install the component with the shadcn CLI, render <Toaster /> once near the root of your app, and call toast(\"Saved\") or toast.success(\"Saved\") from any handler. It is the same call shape as Sonner, so most Sonner code works as is.",
       },
       {
-        question: "How do I update a loading toast to success?",
+        question: "How do I show a loading toast that turns into success?",
         answer:
-          "showToast returns an id. Call updateToast with that id and a patch such as a new status and title, and the toast morphs in place instead of being replaced.",
+          "Call toast.promise(promise, { loading, success, error }). success and error can be text or a function of the result. Or call toast.loading, keep the id it returns, and later call toast.success with { id } to update that toast in place.",
+      },
+      {
+        question: "How do I add an Undo button?",
+        answer:
+          "Pass action: { label: \"Undo\", onClick } in the options. Pressing it closes the toast; call event.preventDefault() in onClick to keep it open. cancel adds a quieter second button, and closeButton adds a close icon.",
       },
       {
         question: "How do I change where toasts appear and how long they stay?",
         answer:
-          "Set position, such as bottom-right or top-center, and placement to fixed for a page overlay. Each toast takes a duration in milliseconds, defaultDuration sets the hook default, and a duration of 0 keeps the toast until it is dismissed. Pass the hook's pause and resume to the stack's onPause and onResume so opening the island holds the countdowns.",
+          "Set position on the Toaster (bottom-center by default) or on one toast, and offset and mobileOffset for the space from the edges. duration sets the default time in milliseconds (4 seconds), each toast can set its own, and 0 or Infinity keeps it until it is dismissed.",
       },
     ],
   },
@@ -3067,6 +3082,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "flight-seat-map": {
+    overview:
+      "Flight Seat Map is an airline seat selection component for React, built with Framer Motion and Tailwind CSS. The cabin is drawn in 3D: the floor tips away from you like a view down the aisle, every seat is a cushion, padded armrests and a seatback with a winged headrest, screen, tray table and seat pocket, and travellers already seated show as heads over the seatbacks. You describe the cabin once: seat letters with aisles between them, row ranges with a seat type and price, exit rows and rows the airline skips. Seats show as available, taken, extra legroom or premium. Picking a passenger in the summary chooses who you are seating, and a head with their initials pops up over the seat they pick while it reclines and a ring spreads over the floor. Moving seats sinks the head in one and raises it in the next, then the next passenger without a seat is picked for you. The seats stand up row by row when the cabin scrolls into view, and hovering or focusing a seat shows a tooltip with its number, position, type and price. Set sound to hear a pop when a head lands in a seat, a flick when it is given up and a buzz on a taken seat. A summary lists each passenger's seat, position and price with a running total.",
+    useWhen: [
+      "A flight, train or bus booking flow lets travellers pick their own seats.",
+      "A group booking needs one seat per passenger, with paid seats added to the total.",
+      "You need a seat grid for a cinema, venue or classroom with rows, aisles and taken seats.",
+    ],
+    accessibility:
+      "The map is a grid with one tab stop. Arrow keys move between seats, Up and Down keep the seat letter, Home and End jump to the ends of the row, Ctrl with Home or End to the first or last seat, and Page Up and Page Down move 5 rows. Each seat is a button named with its number, position, type, price and status, such as Seat 12A, Window, Standard, Included, Available. Taken seats stay focusable so they are announced, but cannot be chosen. Each passenger in the summary is a toggle button, pressed for the one being seated. A polite live region announces each seat chosen or removed. With reduced motion the seats stand from the start, and heads fade in place.",
+    faq: [
+      {
+        question: "How do I describe a wide-body cabin?",
+        answer:
+          "Put an empty string wherever an aisle runs, such as [\"A\", \"C\", \"\", \"D\", \"E\", \"F\", \"G\", \"\", \"H\", \"K\"] for a 2-4-2 layout. Window, middle and aisle positions are worked out from it.",
+      },
+      {
+        question: "Can I use it for a single traveller?",
+        answer:
+          "Yes. Pass one passenger and the summary row stops being a switcher. The value is still a map from passenger id to seat id, so { p1: \"12A\" }.",
+      },
+      {
+        question: "What happens when I click a seat another passenger holds?",
+        answer:
+          "That passenger becomes the one you are seating, so you can move them. Clicking the active passenger's own seat removes it.",
+      },
+    ],
+  },
   "availability-scheduler": {
     overview:
       "Availability Scheduler is a weekly availability editor for React, built with Framer Motion and Tailwind CSS. Each day has a switch that springs it between available and unavailable, time ranges add and remove with a short blur and slide while the rows reflow, and start and end times pick from a scrollable dropdown that only offers valid times. A copy menu on every day clones its hours to selected days or to every day at once.",
@@ -3299,6 +3342,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "swipe-deck": {
+    overview:
+      "Swipe Deck is a swipeable card stack for React, built with Framer Motion and Tailwind CSS. The top card follows the pointer and tilts from where you grabbed it on a soft spring, so it wobbles like a held card when you stop or change direction, and stretches less the further you pull it up or down. Like or Pass stamps fade in as it nears the threshold. Release past the threshold, or flick it fast, and the card flies off with the speed you threw it; let go early and it bounces back to the center. The cards behind lean forward while you drag and settle into place once it goes. Undo brings the last card back in from the side it left, even mid-throw. You render each card's content, and the deck reports every swipe through onSwipe and a controllable value list. Set sound for a whoosh on each swipe and a lift on undo.",
+    useWhen: [
+      "A dating, discovery or matching app asks people to say yes or no to one profile at a time.",
+      "A shopping or travel app lets people sort products or places into liked and passed.",
+      "A review queue, flashcard drill or triage flow needs quick one-card-at-a-time decisions.",
+    ],
+    accessibility:
+      "Pass, Undo and Like are real buttons with tooltips, so every swipe works from the keyboard or a switch. The top card is a group named with its position, such as Card 2 of 4, and the cards behind it are hidden from assistive technology and cannot be focused. A polite live region announces each result, such as Liked Lake Cabin or Brought back Lake Cabin. With reduced motion the card still follows your finger, but it does not tilt, wobble or bounce, swiped cards fade out in place and undone cards fade back in.",
+    faq: [
+      {
+        question: "How do I make Tinder-style swipe cards in React?",
+        answer:
+          "Install the block and pass items, each with an id and a label, plus renderCard to draw each card. Handle the result in onSwipe, which gets the card and \"left\" or \"right\".",
+      },
+      {
+        question: "Can I keep the swipes in my own state?",
+        answer:
+          "Yes. Pass value and onValueChange. The value is the list of swipes made so far, oldest first, each with the card id and direction. Removing the last one is an undo.",
+      },
+      {
+        question: "How do I change how far a card has to move?",
+        answer:
+          "Set threshold in pixels. A fast flick needs less distance, so short throws still count.",
+      },
+    ],
+  },
   "swipeable-list": {
     overview:
       "Swipeable List is a React list whose rows swipe left or right to reveal contextual action buttons, built with Framer Motion. Each row can carry its own leftActions and rightActions, and a release settles the row open or closed on a spring that carries the swipe velocity, so short flicks and slow drags both feel direct. Only one row is open at a time, and rows support a title, description, leading element, meta text or fully custom content.",
@@ -3665,6 +3736,35 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
         question: "Does it work with Next.js?",
         answer:
           "Yes. It is a client component with no portal or browser-only setup, so it renders inside any Next.js page or layout.",
+      },
+    ],
+  },
+
+  "liquid-action-menu": {
+    overview:
+      "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop pinches off the button through an SVG goo filter, rises straight up, stretching as it speeds, bounces a little past its row, then spreads into a pill that wobbles like jelly as its icon and label come out of a light blur; pressing a pill squashes it the same way; the farthest one leaves first. Closing pulls the drops back into the button, nearest first, and an action you pick goes back last. Turning it around mid-flight carries on from where each drop is. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",
+    useWhen: [
+      "A notes, files or chat app needs a create button that opens a short list of new item types.",
+      "A mobile layout wants a floating quick actions button in a screen corner.",
+      "A landing page or demo wants a playful menu reveal that shows off motion.",
+    ],
+    accessibility:
+      "The trigger is a button with aria-expanded and aria-controls pointing at the list of actions, each a real button with a visible label. Tab moves from the trigger into the actions in order, Escape closes the menu and returns focus to the trigger, and a press outside closes it. While closed the actions are inert, so they are out of the tab order and hidden from screen readers. With reduced motion the goo is skipped, the actions simply fade in and out, and the trigger icon swaps instead of turning.",
+    faq: [
+      {
+        question: "How do I make a gooey floating action button in React?",
+        answer:
+          "Install the block and render LiquidActionMenu with an items array of id, label, icon and onSelect. The menu closes after a pick unless closeOnSelect is false.",
+      },
+      {
+        question: "Can it open downward or line up on the left?",
+        answer:
+          "Yes. Set side to bottom to send the actions below the button, and align to start, center or end to line the pills up against it.",
+      },
+      {
+        question: "Can I control when it opens?",
+        answer:
+          "Yes. Pass open and onOpenChange to control it, or defaultOpen to start it open.",
       },
     ],
   },
@@ -4092,6 +4192,142 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       {
         question: "Can I rename it?",
         answer: "Yes. Pass labels with mute, for example Mute sound effects.",
+      },
+    ],
+  },
+  "clap-button": {
+    overview:
+      "A pill button with hand-drawn clapping hands and a total count. Each clap swings the two hands together until the fingertips meet, pops them, and sends out five short lines. A +N bubble springs up above the button, kicks on every clap of the streak, and hides after about a second of quiet. Holding the button keeps clapping at a steady rate. Each viewer has a cap (maxClaps, 50 by default); a press at the cap shakes the hands and the bubble shows the cap. The total and the viewer's claps can be controlled or left to the component.",
+    useWhen: [
+      "Readers can show how much they liked a post, not just that they liked it.",
+      "You want a counter that rewards rapid taps with visible feedback.",
+      "You need a per-user limit on repeated reactions.",
+    ],
+    accessibility:
+      "It is a real button. Its accessible name carries the current total, like Clap, 128 claps, and adds limit reached at the cap, so the name stays current without announcing every tap. The streak bubble, the burst and the visible digits are hidden from assistive tech. Enter and Space clap, and holding Enter repeats. Focus shows a visible ring. With reduced motion the press scale, hand swing and pop, shake, line burst and bubble rise and kick are dropped; the bubble and count still change with opacity only.",
+    faq: [
+      {
+        question: "How do I save claps to my backend?",
+        answer:
+          "Pass claps and count, and update them in onClapsChange and onCountChange. Both fire once per clap, including claps from a hold, so you can debounce the save.",
+      },
+      {
+        question: "Can I change the limit per user?",
+        answer:
+          "Yes. Set maxClaps. When the viewer reaches it, further presses shake the hands and show the cap instead of adding claps.",
+      },
+    ],
+  },
+  "password-reveal": {
+    overview:
+      "A password input with a show and hide button. The eye morphs as it switches: hiding drops the upper lid shut and fans out lashes, and showing springs it open with a little overshoot while the pupil pops back. While the eye is open, the pupil follows the mouse anywhere on the page, and glances at the caret as you type or move it; on touch it rests centered. Revealing bursts each masked dot and bounces its letter in from left to right; hiding squashes the letters back into dots from right to left, a little faster. The animation plays on a layer over the real input, so typing, the caret, selection and autofill keep working, and any edit ends it at once. Value and visibility can each be controlled or left to the component.",
+    useWhen: [
+      "Sign in and sign up forms that need a show password button.",
+      "Settings pages where people confirm or change a password.",
+      "Fields for API keys or secrets that people want to check before saving.",
+    ],
+    accessibility:
+      "The field is a real input that switches between type password and text, with an accessible name of Password unless you pass aria-label or aria-labelledby. The toggle is a real button with the steady name Show password, aria-pressed for its state and aria-controls pointing at the input; a tooltip shows Show password or Hide password. The letter layer is aria-hidden. With reduced motion the lids swap without springing, the pupil stays centered and only fades, as do the lashes, and the dots do not stagger: the text swaps at once.",
+    faq: [
+      {
+        question: "Does the animation get in the way of typing?",
+        answer:
+          "No. It plays on a layer over the real input, and any change to the value ends it straight away. Long values that scroll inside the field, and non ASCII text, skip the letter animation and just swap.",
+      },
+      {
+        question: "Can I control whether the password is shown?",
+        answer:
+          "Yes. Pass visible and onVisibleChange to control it, or defaultVisible to let the component hold it. The value works the same way with value, defaultValue and onValueChange.",
+      },
+    ],
+  },
+  "task-check": {
+    overview:
+      "Task Check is a to-do row: a round checkbox and the task text. Checking pops the primary fill out from the center with a bounce, springs the check mark in as it draws, and sends a ring rippling out. Then a pen stroke draws through the text from left to right, wavy at first, and springs straight as the text dims and gives a small nudge. Unchecking runs it in reverse and faster: the line retracts right to left, then the mark and fill shrink away. The strike is a drawn line, not text-decoration, and the text stays on one line with an ellipsis.",
+    useWhen: [
+      "Checking off items in a to-do list or checklist.",
+      "Marking steps done in an onboarding or setup list.",
+      "Ticking off subtasks inside a card or drawer.",
+    ],
+    accessibility:
+      "It is a native checkbox input labelled by the task text, so clicking the text toggles it, Space toggles it from the keyboard, and screen readers announce it as checked or not checked. A focus ring shows around the circle on keyboard focus. With no text it falls back to the name Task, which can be translated through labels. With reduced motion the press, bounce, ripple, nudge and drawing movement are dropped, and the strike is straight from the start: the fill, check mark and strike line fade in and out, and the text color still changes.",
+    faq: [
+      {
+        question: "Does the strike line follow wrapped text?",
+        answer: "No. The text stays on one line and is truncated with an ellipsis, and the line spans the visible text.",
+      },
+      {
+        question: "Can I control the checked state?",
+        answer:
+          "Yes. Pass checked and onCheckedChange for controlled use, or defaultChecked to let it manage its own state.",
+      },
+    ],
+  },
+  "resend-button": {
+    overview:
+      "A button for one-time code screens. The button is its own timer: after a code is sent it shows Resend in 0:30 while a primary tint charges across the pill from left to right and the seconds roll down. Fully charged, the button turns solid primary, the arrow spins a full turn with a wobble and the label morphs to Resend code. Pressing calls onResend; if it returns a promise a spinner shows with Sending until it resolves. Then a check pops in with Code sent, and the charge starts again from empty.",
+    useWhen: [
+      "Sign in or sign up flows that send a one-time code by SMS or email.",
+      "Email verification screens with a rate limit on resends.",
+      "Any action that must wait a set time before it can run again.",
+    ],
+    accessibility:
+      "It is a real button with a steady name, Resend code. During the cooldown it uses aria-disabled instead of disabled, so it stays focusable, and an aria-describedby text reads the time left. While sending it sets aria-busy. A polite live region speaks when the button becomes available and when a code is sent, never on each second. The labels are stacked in one cell so the width never shifts. With reduced motion the charge steps once a second instead of filling smoothly, icons fade without scaling or spinning, the spinner stays still and the press scale is dropped.",
+    faq: [
+      {
+        question: "How do I change the cooldown length?",
+        answer: "Pass seconds, for example seconds={60}. It shows as m:ss and the button width is reserved for that length.",
+      },
+      {
+        question: "What happens if onResend fails?",
+        answer:
+          "If the promise rejects, the button goes back to Resend code right away without starting a new cooldown, so the user can try again.",
+      },
+    ],
+  },
+  "pin-button": {
+    overview:
+      "Pin Button is a toggle for pinning an item to the top of a list. Pinning lifts the pin and leans it back, then drops it straight down on a bouncy spring. A small shadow under the tip grows as it falls, a ring pulses where it lands, and the head fills with the primary color. Unpinning yanks the pin up and back to the outline in a shorter beat. With showLabel the text morphs between Pin and Pinned; without it the button is icon only and shows a tooltip.",
+    useWhen: [
+      "Pinning notes, chats or files to the top of a list.",
+      "Keeping a key item in view in a feed or sidebar.",
+      "An icon-only pin action on list rows.",
+    ],
+    accessibility:
+      "It is a real button with aria-pressed, and its name stays Pin (or Pin {name} when you pass name), so screen readers announce the state change instead of a new label. The icon and the morphing label are hidden from assistive tech. Icon-only mode adds a tooltip with the same name. Focus shows a visible ring. With reduced motion the pin does not lift, lean, bounce or pulse, and the press does not scale; the fill and color still change.",
+    faq: [
+      {
+        question: "How do I move a pinned row to the top?",
+        answer:
+          "Keep the pinned ids in state, pass pinned and onPinnedChange to each button, sort pinned rows first, and give the rows motion layout so they glide.",
+      },
+      {
+        question: "Can I hide the label?",
+        answer:
+          "Set showLabel to false. The button becomes a round icon button with a tooltip, and name gives each row its own accessible name.",
+      },
+    ],
+  },
+  "back-to-top": {
+    overview:
+      "Back To Top is a round icon button with a progress ring drawn from useScroll. It watches the window, or a scroll container passed as target, and mounts only once the content has scrolled past threshold (300px by default), springing up into place with a small bounce. When the ring fills at the end of the content, the arrow turns primary and hops once. Pressing it launches the arrow up and out of the button and scrolls to the top. It is not fixed by default, so place it with className, for example fixed right-6 bottom-6, or absolute inside a relative wrapper around a scroll box.",
+    useWhen: [
+      "Long pages like docs, blogs or changelogs where readers need a quick way back up.",
+      "Scrollable panels, feeds or chat logs that should show how far down the reader is.",
+      "Any place that wants a compact scroll progress cue without a full width bar.",
+    ],
+    accessibility:
+      "It is a real button with an accessible name, Back to top, that you can translate through labels, plus a tooltip with the same text. It has a visible focus ring. The ring and icon are hidden from screen readers. While the button leaves, it is made inert so it cannot be clicked or focused mid exit. With reduced motion the button fades in and out without rising, the arrow does not hop or launch (it still turns primary), there is no press scale, and the jump to the top is instant instead of smooth; the ring still tracks scroll position.",
+    faq: [
+      {
+        question: "How do I use it with a scroll container instead of the window?",
+        answer:
+          "Pass a ref to the scrolling element as target. The ring tracks that element and pressing the button scrolls it to the top. Position the button absolute inside a relative wrapper around the container.",
+      },
+      {
+        question: "Why is it not fixed to the corner by default?",
+        answer:
+          "So it works inside panels and cards too. For a page level button add fixed right-6 bottom-6 (or your own offsets) through className.",
       },
     ],
   },

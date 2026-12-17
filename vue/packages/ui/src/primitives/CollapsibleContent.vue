@@ -38,7 +38,7 @@ const boxHeight = computed(() => (open.value ? (height.value ? `${height.value}p
     class="be-collapse-content" :initial="false" :layout="!reduce" :transition="{ layout: layoutSpring }" :style="{ height: boxHeight, transformOrigin: '50% 0%' }"
   >
     <motion.div
-      ref="inner" class="be-collapse-body" :class="contentClassName" :layout="!reduce" :style="{ transformOrigin: '50% 0%' }" :initial="false"
+      ref="inner" class="be-collapse-body" :class="contentClassName" :layout="reduce ? false : 'position'" :style="{ transformOrigin: '50% 0%' }" :initial="false"
       :animate="{ opacity: open ? 1 : 0 }" :transition="{ opacity: { duration: open ? 0.18 : 0.12, ease: easeOut }, layout: layoutSpring }"
     ><slot /></motion.div>
   </motion.div>

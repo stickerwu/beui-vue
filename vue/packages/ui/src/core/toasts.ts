@@ -1,48 +1,97 @@
 import { inject, nextTick, onMounted, onScopeDispose, shallowReactive, shallowRef, ssrContextKey, toRaw, useId, type VNodeChild, watch } from 'vue'
+import { trackPromise, upsertToast } from './toast-core'
 
-export type ToastStatus = 'neutral' | 'info' | 'loading' | 'success' | 'error'
+export type ToastStatus = 'neutral' | 'info' | 'loading' | 'success' | 'warning' | 'error'
 export type ToastPosition = `${'top' | 'bottom'}-${'left' | 'center' | 'right'}`
+export type ToastSwipeDirection = 'top' | 'right' | 'bottom' | 'left'
+
+/** A node, or a function that returns one when the toast renders. */
+export type ToastContent = VNodeChild | (() => VNodeChild)
 
 export type AnimatedToastAction = {
-  /** Text of the action button under the description. */
+  /** Text of the button. */
   label: VNodeChild
-  /** Fires when the action button is pressed, with the toast it belongs to. */
-  onClick: (toast: AnimatedToast) => void
+  /**
+   * Fires on press, with the toast and the click. The toast then closes; call
+   * `event.preventDefault()` to keep it open (actions only).
+   */
+  onClick: (toast: AnimatedToast, event: MouseEvent) => void
 }
 
 export type AnimatedToast = {
   /** Unique key, used to update or dismiss the toast. */
   id: string
-  /** Main line, shown in the closed island and the open list. */
-  title: VNodeChild
-  /** Muted second line, up to 2 lines, hidden in the closed island. */
-  description?: VNodeChild
-  /** Sets the icon and its colour; `loading` spins the icon. Default: `neutral` */
+  /** Main line, one line that truncates. */
+  title: ToastContent
+  /** Muted second line, up to 2 lines. Turns the pill into a small card. */
+  description?: ToastContent
+  /** Sets the icon and its colour; `neutral` shows no icon and `loading` spins and never times out. Default: `neutral` */
   status?: ToastStatus
-  /** Icon in the leading chip, used when the stack's `icons` has none for the status. */
+  /** Icon shown before the title, used when the stack's `icons` has none for the status. */
   icon?: VNodeChild
-  /** Optional button shown under the description. */
-  action?: AnimatedToastAction
-  /** Time before the toast closes, in ms; 0 keeps it open. Default: the stack's `defaultDuration` */
+  /** Pill button at the end, such as Undo, or your own element. Pressing it closes the toast. */
+  action?: AnimatedToastAction | VNodeChild
+  /** Quiet button before the action, such as Cancel, or your own element. Pressing it closes the toast. */
+  cancel?: AnimatedToastAction | VNodeChild
+  /** Your own content in place of the built-in pill. `toast.custom` sets it. */
+  jsx?: VNodeChild
+  /** Time before the toast closes, in ms; 0 or Infinity keeps it open. Default: the stack's `duration` */
   duration?: number
-  /** Set to false to hide the close button. Default: true */
+  /** Set to false so the toast can't be swiped or closed by hand. Default: true */
   dismissible?: boolean
+  /** Show a close button at the end of the toast. Default: the stack's `closeButton` */
+  closeButton?: boolean
+  /** Tint the toast in its status colour. Default: the stack's `richColors` */
+  richColors?: boolean
+  /** Screen edge for this toast; `Toaster` shows it in its own stack there. Default: the toaster's `position` */
+  position?: ToastPosition
+  /** Which `Toaster` shows it, matched to the toaster's `id`. Default: the toaster without an id */
+  toasterId?: string
+  /** Classes merged onto this toast's surface. */
+  className?: string
+  /** Classes for this toast's inner parts, keyed by slot. */
+  classNames?: ToastClassNames
+  /** Called when someone closes the toast: the close button, a swipe, the action or cancel. */
+  onDismiss?: (toast: AnimatedToast) => void
+  /** Called when the toast closes because its time ran out. */
+  onAutoClose?: (toast: AnimatedToast) => void
   /** When the countdown started, in ms since epoch. Set by the stack. */
   createdAt?: number
 }
 
 export type ToastInput = Omit<AnimatedToast, 'id' | 'createdAt'> & { id?: string }
 
+/** Options for one toast from the `toast()` functions: every field of a toast but its title. */
+export type ToastCallOptions = Partial<Omit<ToastInput, 'title'>>
+
+type PromiseResult<Data> = ToastContent | ((data: Data) => ToastContent | Promise<ToastContent>)
+type PromiseResultWithOptions<Data> =
+  | (ToastCallOptions & { title: ToastContent })
+  | ((data: Data) => (ToastCallOptions & { title: ToastContent }) | Promise<ToastCallOptions & { title: ToastContent }>)
+
+export type ToastPromiseOptions<Data = unknown> = Omit<ToastCallOptions, 'description' | 'status'> & {
+  /** Title while the promise runs. Without it no toast shows until it settles. */
+  loading?: ToastContent
+  /** Title once it resolves: a node, a function of the result, or options with a `title`. */
+  success?: PromiseResult<Data> | PromiseResultWithOptions<Data>
+  /** Title once it rejects: a node, a function of the error, or options with a `title`. */
+  error?: PromiseResult<unknown> | PromiseResultWithOptions<unknown>
+  /** Description for every state, or a function of the result or error. */
+  description?: PromiseResult<unknown>
+  /** Runs after it settles, either way. */
+  finally?: () => void | Promise<void>
+}
+
 export type ToastClassNames = {
-  /** The anchored layer the island sits in. */
+  /** The anchored layer the stack sits in. */
   root?: string
-  /** One row of the open list. */
+  /** One toast's list item, which carries its motion. */
   item?: string
-  /** The island itself. */
+  /** The toast's pill or card. */
   surface?: string
-  /** The round chip around the status icon. */
+  /** The box around the status icon. */
   iconWrap?: string
-  /** The column holding the title, description and action. */
+  /** The column holding the title and description. */
   content?: string
   /** The title text. */
   title?: string
@@ -50,18 +99,27 @@ export type ToastClassNames = {
   description?: string
   /** The action button. */
   action?: string
+  /** The cancel button. */
+  cancel?: string
   /** The close button. */
   close?: string
   /** Not applied yet; the toast has no progress bar. */
   progress?: string
 }
 
+/** Space between the stack and the viewport edges: one value, or per side. In px when a number. */
+export type ToastOffset =
+  | number
+  | string
+  | { top?: number | string, right?: number | string, bottom?: number | string, left?: number | string }
+
+/** Options of `useAnimatedToastStack`. */
 export interface ToastOptions {
   /** Toasts in the stack on first render. */
   initialToasts?: readonly ToastInput[]
   /** Time before a toast without its own `duration` closes, in ms. Default: 4200 */
   defaultDuration?: number
-  /** Most toasts kept. Older ones drop off when a new one arrives. */
+  /** Most toasts kept, at least one. Older ones drop off when a new one arrives. */
   limit?: number
 }
 
@@ -71,9 +129,9 @@ export type UseAnimatedToastStackOptions = ToastOptions
 /** English defaults. Override per instance with `labels`. */
 export const animatedToastStackMessages = {
   dismiss: 'Dismiss toast',
-  /** Accessible name of the island (a labelled region). */
+  /** Accessible name of the stack (a labelled region). */
   region: 'Notifications',
-  /** Screen-reader text for the +N count of toasts waiting behind the newest. */
+  /** @deprecated The stack no longer prints a +N count; kept so existing `labels` still type-check. */
   more: '{count} more',
   /** @deprecated The stack is no longer a list; use `region`. Still honoured when `region` is not set. */
   list: 'Notifications',
@@ -113,6 +171,15 @@ function lifetimeOf(toast: AnimatedToast, list?: readonly AnimatedToast[]) {
   return (owner ?? members[0]).get(toast.id)
 }
 
+/**
+ * Whether a `useAnimatedToastStack` hook is running this toast's countdown. A stack
+ * that is handed such a toast leaves its clock to the hook.
+ * @internal
+ */
+export function isManagedToast(toast: AnimatedToast) {
+  return Boolean(users.get(toRaw(toast))?.length)
+}
+
 function changeHold(life: ToastLifetime, held: boolean) {
   if (held) {
     if (++life.holds === 1) life.onHoldChange?.(true)
@@ -129,7 +196,7 @@ function acquire(life: ToastLifetime | undefined) {
   }
 }
 
-/** Hold one notification until release. An island follows the lifetime in its displayed list. */
+/** Hold one notification until release. A stack follows the lifetime in its displayed list. */
 export function holdToast(toast: AnimatedToast, list?: () => readonly AnimatedToast[]): (() => void) | undefined {
   if (!list) return acquire(lifetimeOf(toast))
   return watch(
@@ -174,18 +241,9 @@ export function useAnimatedToastStack({ initialToasts = [], defaultDuration = 42
   const hold = { open: false, hidden: false }
   const held = () => hold.open || hold.hidden
 
-  function create(input: ToastInput): AnimatedToast {
-    return {
-      duration: defaultDuration,
-      dismissible: true,
-      ...input,
-      id: input.id ?? `${prefix}-toast-${++counter}`,
-      createdAt: Date.now(),
-    }
-  }
-  // Only `showToast` trims to `limit`: the initial list and `setToasts` are
-  // handed over untouched, exactly as React's state setter takes them.
-  const toasts = shallowRef(initialToasts.map(create))
+  const nextId = () => `${prefix}-toast-${++counter}`
+  const toasts = shallowRef(initialToasts.reduce<AnimatedToast[]>((list, input) =>
+    upsertToast(list, { duration: defaultDuration, ...input, id: input.id ?? nextId() }, limit), []))
 
   function dismissToast(id: string) {
     toasts.value = toasts.value.filter(item => item.id !== id)
@@ -193,32 +251,39 @@ export function useAnimatedToastStack({ initialToasts = [], defaultDuration = 42
   function clearToasts() {
     toasts.value = []
   }
+  /** Add a toast, or update the one with the same `id`. Returns its id. */
   function showToast(input: ToastInput) {
-    const toast = create(input)
-    const next = [...toasts.value, toast]
-    toasts.value = typeof limit === 'number' ? next.slice(-limit) : next
-    return toast.id
+    const id = input.id ?? nextId()
+    const exists = toasts.value.some(item => item.id === id)
+    const toast = exists ? { ...input, id } : { duration: defaultDuration, ...input, id }
+    toasts.value = upsertToast(toasts.value, toast, limit)
+    return id
   }
+  /** Change a toast in place. A new `duration` restarts its countdown. */
   function updateToast(id: string, patch: Partial<ToastInput>) {
-    toasts.value = toasts.value.map(item => item.id === id
-      ? {
-          ...item,
-          ...patch,
-          id,
-          // A new duration restarts the countdown from now; a title or status
-          // swap alone must not hand the reader a fresh one.
-          createdAt: patch.duration === undefined ? item.createdAt : Date.now(),
-        }
-      : item)
+    if (!toasts.value.some(item => item.id === id)) return
+    // A new duration restarts the countdown from now; a title or status
+    // swap alone must not hand the reader a fresh one.
+    toasts.value = upsertToast(toasts.value, { ...(patch as ToastInput), id })
   }
   function setToasts(next: AnimatedToast[] | ((items: AnimatedToast[]) => AnimatedToast[])) {
     toasts.value = typeof next === 'function' ? next(toasts.value) : next
+  }
+  /** Loading while the promise runs, then success or error. */
+  function promise<Data>(work: Promise<Data> | (() => Promise<Data>), options: ToastPromiseOptions<Data>) {
+    return trackPromise(work, options, {
+      upsert: showToast,
+      dismiss: dismissToast,
+      get: id => toasts.value.find(item => item.id === id),
+    })
   }
 
   function run(id: string, timer: Timer) {
     timer.deadline = Date.now() + timer.remaining
     timer.handle = window.setTimeout(() => {
       timers.delete(id)
+      const current = toasts.value.find(item => item.id === id)
+      current?.onAutoClose?.(current)
       dismissToast(id)
     }, Math.max(0, timer.remaining))
   }
@@ -292,8 +357,9 @@ export function useAnimatedToastStack({ initialToasts = [], defaultDuration = 42
       const duration = toast.duration ?? defaultDuration
       const existing = timers.get(toast.id)
 
-      // `0` (or a negative) means the toast stays until something dismisses it.
-      if (duration <= 0) {
+      // `0` (or a negative) means the toast stays until something dismisses it,
+      // and a loading toast never times out: it gets its time once it settles.
+      if (toast.status === 'loading' || !(duration > 0) || duration === Number.POSITIVE_INFINITY) {
         if (existing) {
           window.clearTimeout(existing.handle)
           timers.delete(toast.id)
@@ -359,5 +425,5 @@ export function useAnimatedToastStack({ initialToasts = [], defaultDuration = 42
     startAll()
   }
 
-  return { toasts, showToast, updateToast, dismissToast, clearToasts, setToasts, pause, resume }
+  return { toasts, showToast, updateToast, dismissToast, clearToasts, setToasts, promise, pause, resume }
 }

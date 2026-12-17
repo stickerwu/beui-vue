@@ -9,7 +9,12 @@ import { useMountedMedia } from '../core/mounted-media'
 import { formatMessage, predictionMarketCardMessages } from './messages'
 
 export interface PredictionMarketCardOutcome { id: string, label: string, probability: number, color?: string }
-export interface PredictionMarketCardSelection { outcomeId: string, side: 'yes' | 'no' }
+export interface PredictionMarketCardSelection {
+  /** The `id` of the outcome that was picked. */
+  outcomeId: string
+  /** The side picked: the button's own label, "yes" on the 1st, 3rd, … outcome and "no" on the others. */
+  side: 'yes' | 'no'
+}
 
 const props = withDefaults(defineProps<{
   title: string
@@ -139,7 +144,7 @@ function hideTip(wait = 0) {
               type="button" class="be-pmc-odds" :class="index % 2 === 0 ? 'is-positive' : 'is-negative'"
               :aria-label="formatMessage(t.trade, { outcome: outcome.label, percent: cents(outcome) })"
               :while-press="reduce ? undefined : { scale: 0.96 }" :transition="pressSpring"
-              @click="emit('outcomeClick', { outcomeId: outcome.id, side: 'yes' })"
+              @click="emit('outcomeClick', { outcomeId: outcome.id, side: index % 2 === 0 ? 'yes' : 'no' })"
               @pointerenter="(event: PointerEvent) => { if (event.pointerType !== 'touch') hovered = outcome.id }"
               @pointerleave="hovered = null"
               @focus="(event: FocusEvent) => { focused = (event.currentTarget as HTMLElement).matches(':focus-visible') ? outcome.id : null }"
@@ -245,5 +250,5 @@ function hideTip(wait = 0) {
 
 <style>
 /* The tooltip is teleported to <body>, outside this component's scope. */
-.be-pmc-tip.be-pmc-tip.be-pmc-tip { box-sizing: border-box; width: 11rem; padding: .25rem .75rem; border: 1px solid var(--beui-border); border-radius: 9999px; background: var(--beui-background); color: var(--beui-foreground); font-size: .75rem; line-height: 1.625; font-weight: 500; text-align: center; white-space: normal; overflow: visible; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); }
+.be-pmc-tip.be-pmc-tip.be-pmc-tip { box-sizing: border-box; width: 11rem; padding: .25rem .75rem; border: 1px solid var(--beui-border); border-radius: 13px; background: var(--beui-background); color: var(--beui-foreground); font-size: .75rem; line-height: 1.625; font-weight: 500; text-align: center; white-space: normal; overflow: visible; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .16); }
 </style>

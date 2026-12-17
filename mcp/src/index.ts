@@ -15,6 +15,7 @@ import { createProServer } from "./pro-server.js";
 interface Env extends OAuthEnv {
   REGISTRY_URL?: string;
   PRO_REGISTRY_URL?: string;
+  ICONS_URL?: string;
 }
 
 const LANDING = `beUI MCP server
@@ -23,11 +24,15 @@ Animated components and premium blocks for React and Next.js.
 
 Connect your MCP client to:
   https://mcp.beui.dev/mcp   (stateless Streamable HTTP)
-  https://mcp.beui.dev/pro/mcp   (beUI Pro, bearer token required)
+  https://mcp.beui.dev/pro/mcp   (beUI Pro, OAuth or license key)
+  Pro setup: https://pro.beui.dev/components/agents#mcp
 
-Tools: list_components, search_components, get_component, get_install_command,
-       list_native_components, get_native_component
+Tools: list_components, search_components, get_component, get_component_docs,
+       get_install_command, get_setup,
+       list_native_components, get_native_component,
+       list_icon_styles, search_icons, get_icon_install, get_icon_draw_guide
 Docs:  https://beui.dev
+Icons: https://icons.beui.dev
 `;
 
 class ProMcpHandler extends WorkerEntrypoint<Env, McpOAuthProps> {

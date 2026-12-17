@@ -75,7 +75,7 @@ export const componentSummaries: Record<string, string> = {
   "animated-badge": "Status badges with animated icons and a pulse on change.",
   "action-swap":
     "Swap a button's label and icon with blur, roll or cascade motion.",
-  "animated-toast-stack": "Toasts in one island that springs from pill to card to list.",
+  "animated-toast-stack": "Small pill toasts that stack and fan out on hover.",
   "theme-toggle":
     "Switch themes with a full-page wipe, circle or shutter reveal.",
   "wave-reveal": "A colourful wave that carries one screen into the next.",
@@ -166,6 +166,12 @@ export const componentSummaries: Record<string, string> = {
   "status-icon": "One icon that spins while syncing, then closes into its result.",
   confetti: "A confetti burst you call like a toast, from any button.",
   "click-burst": "A burst of stars and dots from wherever you click.",
+  "clap-button": "Tap or hold to clap, with a streak bubble and a rolling total.",
+  "password-reveal": "A password field whose dots turn into letters as the eye blinks open.",
+  "task-check": "A to-do row that checks off and strikes through its text.",
+  "resend-button": "A resend code button that charges up as the countdown rolls down.",
+  "pin-button": "A pin toggle that drops into place with a bounce and a pulse at its tip.",
+  "back-to-top": "A back to top button with a ring that fills as you scroll.",
   "voice-orb": "A breathing liquid orb that reacts to voice level.",
   "voice-note": "A mic button that opens into a recording bar with a live waveform.",
   "context-meter": "A ring that shows how full an AI chat's context window is.",
@@ -212,6 +218,8 @@ export const componentSummaries: Record<string, string> = {
     "Tournament fixtures as a paging bracket or a wheel around the winner.",
   "availability-scheduler":
     "A weekly hours editor where days toggle and time ranges add in place.",
+  "flight-seat-map":
+    "A 3D aircraft cabin where your head pops up over the seat you pick.",
   swap: "A cross-chain swap with chain and token pickers and a live quote.",
   "dynamic-island": "An iOS-style pill that morphs between live activity views.",
   "command-palette":
@@ -226,6 +234,7 @@ export const componentSummaries: Record<string, string> = {
     "Icon tabs where the active one widens into a labeled pill.",
   "morphing-tabs":
     "Reorderable tabs where the selected one grows into its content.",
+  "swipe-deck": "A card stack you fling left or right, with undo that throws it back.",
   "swipeable-list": "List rows you swipe left or right to reveal actions.",
   "file-upload": "Attach files, links and audio, or track uploads with retry.",
   "prediction-market":
@@ -239,6 +248,8 @@ export const componentSummaries: Record<string, string> = {
     "Cards that arc and flip between a deck, a fanned hand and a discard pile.",
   "bloom-menu":
     "A button that blooms open from its center into a grid of items.",
+  "liquid-action-menu":
+    "Action pills that bud off a round button like drops of liquid.",
   "feedback-widget":
     "A corner button that morphs into a feedback form with send states.",
   "not-found": "404 pages in five styles, from glitch text to a typed terminal.",

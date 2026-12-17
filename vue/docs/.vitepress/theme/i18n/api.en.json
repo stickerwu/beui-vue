@@ -157,7 +157,16 @@
   "button-base": "Set the content with the default slot; pass `href` to render a link, and other native attributes are forwarded to the interactive element.",
   "tabs": "`items` defines the tab items; `v-model` syncs the selected value, `defaultValue` sets the initial one, and `variant` controls the appearance. Customize content with the `#trigger`, `#icon` and `#panel` slots.",
   "before-after-slider": "`#before` and `#after` provide the comparison content. `v-model` syncs the divider position, `defaultValue` sets the initial position, `disabled` disables interaction, and `labels` customizes the text.",
-  "animated-toast-stack": "`toasts` provides the notification list, and `@dismiss` handles closing. `position`, `placement`, `portal` and `maxVisible` can be set. `useAnimatedToastStack` manages the notification lifecycle.",
+  "animated-toast-stack": "The legacy controlled `toasts` and `useAnimatedToastStack` API remains supported. Alternatively, mount `Toaster` and call `toast()` anywhere. Use `toast.promise` for async work, with optional action and cancel buttons.",
   "line-chart": "`series` defines the data series. `v-model:active-id` and `v-model:hidden-series` are supported, and the chart, legend and tooltip layers can be composed.",
-  "shader-background": "`variant` picks the render preset, and `params` passes that preset's parameters. The background is a decorative layer; place the foreground content in a sibling element."
+  "shader-background": "`variant` picks the render preset, and `params` passes that preset's parameters. The background is a decorative layer; place the foreground content in a sibling element.",
+  "flight-seat-map": "`layout` defines seat columns, aisles and sections; `passengers` lists travellers and `taken` provides occupied seats. `v-model` syncs each passenger selection. `currency` and `tilt` configure price formatting and cabin perspective.",
+  "liquid-action-menu": "Pass `items` with stable IDs, labels and optional icons, `onSelect` callbacks or disabled states. Bind `v-model:open` to control the menu. Use `side`, `align` and `gap` to position actions.",
+  "swipe-deck": "`items` provides the cards and the `#card` slot renders each one. `v-model` syncs decisions. Drag or use pass, like and undo buttons. `threshold` sets the drag distance, and `#empty` replaces the empty message.",
+  "clap-button": "`v-model:count` syncs the total and `v-model:claps` syncs this viewer’s claps. `maxClaps` sets the personal limit. Press or hold to clap.",
+  "password-reveal": "`v-model` syncs the input and `v-model:visible` controls whether it is shown. `autoComplete` sets the browser autofill hint and `inputClass` styles the field.",
+  "task-check": "`v-model:checked` syncs whether the task is done. The default slot supplies the task text and accessible name.",
+  "resend-button": "`seconds` sets the cooldown length. `onResend` may return a Promise to show a sending state. The `@available` event fires when the next resend is available.",
+  "pin-button": "`v-model:pinned` syncs the state. `name` sets the accessible name. Set `showLabel` to false for an icon with a tooltip.",
+  "back-to-top": "`target` sets a scrollable element to track. Defaults to the window. The button appears after scrolling past `threshold` pixels."
 }
