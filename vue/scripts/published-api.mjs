@@ -4,9 +4,9 @@ import ts from 'typescript'
 import { parse as parseSfc } from 'vue/compiler-sfc'
 import { vueApi } from './vue-api.mjs'
 
-// Source snapshot bundled with the public beui-vue 0.3.2 release.
-export const publishedRef = '434eacafaa4b0b197995a3b017a545f15aed6d99'
-export const publishedVersion = '0.3.2'
+// Source snapshot bundled with the public beui-vue 0.4.0 release.
+export const publishedRef = '03460420f87dd32721c3283bb1e51d68034df0cb'
+export const publishedVersion = '0.4.0'
 
 export function publishedInstallSlugs() {
   const repo = new URL('../../', import.meta.url)
